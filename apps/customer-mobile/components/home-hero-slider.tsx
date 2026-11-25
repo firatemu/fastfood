@@ -1,17 +1,15 @@
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
 
 import type { VitrineProduct } from '../lib/schemas';
-import { colors, fonts, minTouch, radius, space } from '../theme';
+import { colors, radius, space } from '../theme';
 
 import { HomeHeroCard } from './home-hero';
 
@@ -104,66 +102,22 @@ export function HomeHeroSlider(props: {
       </ScrollView>
 
       {props.products.length > 1 ? (
-        <View style={styles.controls}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Önceki vitrin ürünü"
-            disabled={!props.loop && activeIndex === 0}
-            onPress={() =>
-              goTo(activeIndex > 0 ? activeIndex - 1 : props.loop ? props.products.length - 1 : 0)
-            }
-            style={({ pressed }) => [
-              styles.arrow,
-              pressed && styles.pressed,
-              !props.loop && activeIndex === 0 && styles.disabled,
-            ]}
-          >
-            <MaterialCommunityIcons name="chevron-left" size={21} color={colors.onSurface} />
-          </Pressable>
-          <View style={styles.centerControls}>
-            <View
-              style={styles.dots}
-              accessibilityRole="tablist"
-              accessibilityLabel="Vitrin slaytları"
-            >
-              {props.products.map((product, index) => (
-                <Pressable
-                  key={product.id}
-                  accessibilityRole="tab"
-                  accessibilityLabel={`${index + 1}. slayt: ${product.name}`}
-                  accessibilityState={{ selected: index === activeIndex }}
-                  hitSlop={8}
-                  onPress={() => goTo(index)}
-                  style={[styles.dot, index === activeIndex && styles.activeDot]}
-                />
-              ))}
-            </View>
-            <Text style={styles.counter}>
-              {String(activeIndex + 1).padStart(2, '0')} /{' '}
-              {String(props.products.length).padStart(2, '0')}
-            </Text>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Sonraki vitrin ürünü"
-            disabled={!props.loop && activeIndex === props.products.length - 1}
-            onPress={() =>
-              goTo(
-                activeIndex < props.products.length - 1
-                  ? activeIndex + 1
-                  : props.loop
-                    ? 0
-                    : activeIndex,
-              )
-            }
-            style={({ pressed }) => [
-              styles.arrow,
-              pressed && styles.pressed,
-              !props.loop && activeIndex === props.products.length - 1 && styles.disabled,
-            ]}
-          >
-            <MaterialCommunityIcons name="chevron-right" size={21} color={colors.onSurface} />
-          </Pressable>
+        <View
+          style={styles.dots}
+          accessibilityRole="tablist"
+          accessibilityLabel="Vitrin slaytları"
+        >
+          {props.products.map((product, index) => (
+            <Pressable
+              key={product.id}
+              accessibilityRole="tab"
+              accessibilityLabel={`${index + 1}. slayt: ${product.name}`}
+              accessibilityState={{ selected: index === activeIndex }}
+              hitSlop={10}
+              onPress={() => goTo(index)}
+              style={[styles.dot, index === activeIndex && styles.activeDot]}
+            />
+          ))}
         </View>
       ) : null}
     </View>
@@ -171,28 +125,22 @@ export function HomeHeroSlider(props: {
 }
 
 const styles = StyleSheet.create({
-  root: { gap: space.sm },
-  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  arrow: {
-    width: minTouch,
-    height: minTouch,
+  root: { gap: 10 },
+  dots: {
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    backgroundColor: colors.surfaceLow,
+    gap: 6,
   },
-  pressed: { opacity: 0.7 },
-  disabled: { opacity: 0.35 },
-  centerControls: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  dots: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  dot: { width: 8, height: 8, borderRadius: radius.full, backgroundColor: colors.surfaceHighest },
-  activeDot: { width: 24, backgroundColor: colors.mustard },
-  counter: {
-    color: colors.onSurfaceVariant,
-    fontFamily: fonts.jakartaBold,
-    fontSize: 11,
-    fontVariant: ['tabular-nums'],
+  dot: {
+    width: 6,
+    height: 6,
+    borderRadius: radius.full,
+    backgroundColor: colors.surfaceHighest,
+  },
+  activeDot: {
+    width: 22,
+    height: 6,
+    backgroundColor: colors.mustard,
   },
 });

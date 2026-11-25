@@ -55,6 +55,7 @@ export function isA5Path(pathname: string): boolean {
 }
 
 export function isOpsShellPath(pathname: string): boolean {
+  if (pathname === '/ui-kit') return true;
   return (
     isA1Path(pathname) ||
     isA2Path(pathname) ||
@@ -62,6 +63,13 @@ export function isOpsShellPath(pathname: string): boolean {
     isA4Path(pathname) ||
     isA5Path(pathname)
   );
+}
+
+/** Authenticated admin surfaces that render inside the corporate shell (Faz 2). */
+export function isCorporateShellPath(pathname: string): boolean {
+  if (pathname === '/login' || pathname.startsWith('/invite/')) return false;
+  if (pathname === '/access-denied') return false;
+  return true;
 }
 
 /** Login and access-denied are not OpsShell production routes. */

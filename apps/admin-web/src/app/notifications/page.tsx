@@ -5,9 +5,14 @@ import { z } from 'zod';
 
 import { OpsIcon } from '../../components/ops/ops-icon';
 import { useOpsToast } from '../../components/ops/ops-toast';
+import { PilotListPageHeader, PilotPage } from '../../components/pilot/list-page-chrome';
+import { Button } from '../../components/ui/button';
+import { Card } from '../../components/ui/card';
+import { Field } from '../../components/ui/field';
+import { Input } from '../../components/ui/input';
+import { StatusBadge } from '../../components/ui/status-badge';
 import { createAdminClient } from '../../lib/api';
-
-import styles from './notifications.module.css';
+import { cn } from '../../lib/cn';
 
 const notificationItemSchema = z.object({
   id: z.string(),
@@ -108,224 +113,191 @@ export default function NotificationsAdminPage() {
   };
 
   return (
-    <div className={styles.page}>
-      <div className={styles.pageHeader}>
-        <div>
-          <div className={styles.breadcrumb}>
-            PAZARLAMA & FİNANS <span>/</span> BİLDİRİM YÖNETİMİ
-          </div>
-          <h1>BİLDİRİM YÖNETİMİ</h1>
-          <p>Müşteri mobil uygulamalarına anlık push bildirimi ve kampanya duyuruları gönderin.</p>
-        </div>
-      </div>
+    <PilotPage>
+      <PilotListPageHeader
+        title="Bildirim yönetimi"
+        description="Müşteri mobil uygulamalarına anlık push bildirimi ve kampanya duyuruları gönderin."
+      />
 
-      <div className={styles.gridContainer}>
-        {/* Form Card */}
-        <div className={styles.card}>
-          <h2 className={styles.cardTitle}>
-            <OpsIcon name="send" /> Yeni Push Bildirimi Gönder
+      <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+        <Card className="space-y-4 p-6">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+            <OpsIcon name="send" /> Yeni push bildirimi gönder
           </h2>
 
-          <form onSubmit={handleSubmit}>
-            <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Hedef Kitle</label>
-              <div className={styles.radioGroup}>
-                <label
-                  htmlFor="target-all"
-                  className={`${styles.radioOption} ${target === 'all' ? styles.active : ''}`}
-                >
-                  <input
-                    id="target-all"
-                    type="radio"
-                    name="target"
-                    value="all"
-                    checked={target === 'all'}
-                    onChange={() => setTarget('all')}
-                  />
-                  <span>Tüm Kullanıcılar (Broadcast)</span>
-                </label>
-                <label
-                  htmlFor="target-user"
-                  className={`${styles.radioOption} ${target === 'user' ? styles.active : ''}`}
-                >
-                  <input
-                    id="target-user"
-                    type="radio"
-                    name="target"
-                    value="user"
-                    checked={target === 'user'}
-                    onChange={() => setTarget('user')}
-                  />
-                  <span>Belirli Müşteri (User ID)</span>
-                </label>
+          <form className="space-y-4" onSubmit={handleSubmit}>
+            <Field id="notif-target" label="Hedef kitle">
+              <div className="grid gap-2 sm:grid-cols-2">
+                {(
+                  [
+                    ['all', 'Tüm kullanıcılar (broadcast)'],
+                    ['user', 'Belirli müşteri (user ID)'],
+                  ] as const
+                ).map(([value, label]) => (
+                  <label
+                    key={value}
+                    htmlFor={`target-${value}`}
+                    className={cn(
+                      'flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface-sunken px-3 py-2.5 text-sm',
+                      target === value && 'border-primary bg-primary/10',
+                    )}
+                  >
+                    <input
+                      id={`target-${value}`}
+                      type="radio"
+                      name="target"
+                      value={value}
+                      checked={target === value}
+                      onChange={() => setTarget(value)}
+                      className="accent-primary"
+                    />
+                    <span>{label}</span>
+                  </label>
+                ))}
               </div>
-            </div>
+            </Field>
 
-            {target === 'user' && (
-              <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Müşteri ID (UUID)</label>
-                <input
-                  type="text"
-                  className={styles.input}
-                  placeholder="01900000-0000-7000-8000-000000000001"
+            {target === 'user' ? (
+              <Field id="notif-user-id" label="Müşteri ID (UUID)">
+                <Input
+                  id="notif-user-id"
                   value={userId}
                   onChange={(e) => setUserId(e.target.value)}
+                  placeholder="01900000-0000-7000-8000-000000000001"
                 />
-              </div>
-            )}
+              </Field>
+            ) : null}
 
-            <div className={styles.formGroup}>
-              <label htmlFor="notif-title" className={styles.formLabel}>Bildirim Başlığı</label>
-              <input
+            <Field id="notif-title-field" label="Bildirim başlığı">
+              <Input
                 id="notif-title"
-                type="text"
-                className={styles.input}
-                placeholder="Örn: Akşam Menüsü İndirimi! 🔥"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
+                placeholder="Örn: Akşam menüsü indirimi! 🔥"
                 maxLength={128}
                 required
               />
-            </div>
+            </Field>
 
-            <div className={styles.formGroup}>
-              <label htmlFor="notif-body" className={styles.formLabel}>Bildirim Metni</label>
+            <Field id="notif-body-field" label="Bildirim metni">
               <textarea
                 id="notif-body"
-                className={styles.textarea}
+                className="min-h-[88px] w-full rounded-lg border border-border bg-surface-sunken px-3 py-2 text-sm text-foreground"
                 rows={3}
-                placeholder="Bildirimde görünecek detaylı mesaj..."
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
                 maxLength={500}
                 required
               />
-            </div>
+            </Field>
 
-            <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Uygulama İçi Yönlendirme (Deep Link)</label>
+            <Field id="notif-href-field" label="Uygulama içi yönlendirme (deep link)">
               <select
-                className={styles.select}
+                id="notif-href"
+                className="min-h-10 w-full rounded-lg border border-border bg-surface-sunken px-3 text-sm"
                 value={href}
                 onChange={(e) => setHref(e.target.value)}
               >
-                <option value="/">Ana Sayfa</option>
-                <option value="/deals">Fırsatlar & Kampanyalar (/deals)</option>
+                <option value="/">Ana sayfa</option>
+                <option value="/deals">Fırsatlar &amp; kampanyalar (/deals)</option>
                 <option value="/account/club">Burger Club (/account/club)</option>
                 <option value="/orders">Siparişlerim (/orders)</option>
               </select>
-            </div>
+            </Field>
 
-            <button
-              type="submit"
-              className={styles.primaryButton}
-              disabled={isSubmitting}
-            >
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
               <OpsIcon name="send" />
-              {isSubmitting ? 'Gönderiliyor...' : 'Şimdi Bildirimi Gönder'}
-            </button>
+              {isSubmitting ? 'Gönderiliyor…' : 'Şimdi bildirimi gönder'}
+            </Button>
           </form>
-        </div>
+        </Card>
 
-        {/* Live Phone Preview Card */}
-        <div className={styles.card}>
-          <h2 className={styles.cardTitle}>
-            <OpsIcon name="devices" /> Canlı Telefon Önizlemesi
+        <Card className="space-y-3 p-6">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+            <OpsIcon name="devices" /> Canlı telefon önizlemesi
           </h2>
-          <p style={{ fontSize: '12px', color: '#889', marginBottom: '16px' }}>
-            Bildirim kullanıcının telefonunun kilit ekranında veya üst çekmecesinde böyle görünür:
+          <p className="text-xs text-foreground-muted">
+            Bildirim kullanıcının telefonunun kilit ekranında veya üst çekmecesinde böyle görünür.
           </p>
-
-          <div className={styles.previewBox}>
-            <div className={styles.previewNotification}>
-              <div className={styles.previewHeader}>
-                <div className={styles.previewBrand}>
+          <div className="rounded-2xl border-2 border-border-strong bg-[#0b0d11] p-4 shadow-lg">
+            <div className="rounded-xl border border-border bg-surface-raised p-3.5">
+              <div className="mb-1.5 flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-xs font-bold tracking-wide text-primary">
                   <span>🍔</span> BURGER HOME
                 </div>
-                <div className={styles.previewTime}>Şimdi</div>
+                <div className="text-xs text-foreground-muted">Şimdi</div>
               </div>
-              <div className={styles.previewTitle}>{title || 'Bildirim Başlığı'}</div>
-              <div className={styles.previewBody}>{body || 'Bildirim mesaj metni burada yer alır...'}</div>
-              {href && <div className={styles.previewTag}>Yönlendirme: {href}</div>}
+              <div className="text-sm font-bold text-foreground">{title || 'Bildirim başlığı'}</div>
+              <div className="mt-1 text-xs leading-snug text-foreground-muted">
+                {body || 'Bildirim mesaj metni burada yer alır…'}
+              </div>
+              {href ? (
+                <div className="mt-2 inline-block rounded bg-surface px-2 py-0.5 text-xs font-semibold text-foreground">
+                  Yönlendirme: {href}
+                </div>
+              ) : null}
             </div>
           </div>
-        </div>
+        </Card>
       </div>
 
-      {/* History Table */}
-      <div className={styles.tableContainer}>
-        <div className={styles.tableHeader}>
-          <h2>Son Gönderilen Bildirimler</h2>
-          <button
-            type="button"
-            onClick={() => void fetchHistory()}
-            style={{
-              background: 'transparent',
-              border: '1px solid var(--line)',
-              color: 'var(--ff-on-surface)',
-              borderRadius: '6px',
-              padding: '6px 12px',
-              fontSize: '12px',
-              cursor: 'pointer',
-            }}
-          >
+      <Card className="overflow-hidden p-0">
+        <div className="flex items-center justify-between border-b border-border px-5 py-4">
+          <h2 className="text-lg font-semibold text-foreground">Son gönderilen bildirimler</h2>
+          <Button type="button" variant="secondary" size="sm" onClick={() => void fetchHistory()}>
             Yenile
-          </button>
+          </Button>
         </div>
 
         {loadingHistory ? (
-          <div style={{ padding: '24px', textAlign: 'center', color: '#889' }}>
-            Yükleniyor...
-          </div>
+          <p className="p-6 text-center text-sm text-foreground-muted">Yükleniyor…</p>
         ) : history.length === 0 ? (
-          <div style={{ padding: '24px', textAlign: 'center', color: '#889' }}>
+          <p className="p-6 text-center text-sm text-foreground-muted">
             Henüz gönderilmiş bildirim bulunmuyor.
-          </div>
+          </p>
         ) : (
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Başlık & Mesaj</th>
-                <th>Hedef</th>
-                <th>Kanal</th>
-                <th>Durum</th>
-                <th>Tarih</th>
-              </tr>
-            </thead>
-            <tbody>
-              {history.map((item) => (
-                <tr key={item.id}>
-                  <td>
-                    <div style={{ fontWeight: 600 }}>{item.title}</div>
-                    <div style={{ fontSize: '12px', color: '#889', marginTop: '2px' }}>
-                      {item.body}
-                    </div>
-                    {item.href && (
-                      <span style={{ fontSize: '11px', color: 'var(--amber)' }}>
-                        Link: {item.href}
-                      </span>
-                    )}
-                  </td>
-                  <td>
-                    <span style={{ textTransform: 'uppercase', fontSize: '11px' }}>
-                      {item.target === 'all' ? 'Tüm Müşteriler' : `Kullanıcı: ${item.userId?.slice(0, 8)}...`}
-                    </span>
-                  </td>
-                  <td>{item.channel}</td>
-                  <td>
-                    <span
-                      className={`${styles.badge} ${item.status === 'SENT' ? styles.badgeSuccess : styles.badgePending}`}
-                    >
-                      {item.status === 'SENT' ? 'İLETİLDİ' : item.status}
-                    </span>
-                  </td>
-                  <td>{new Date(item.createdAt).toLocaleString('tr-TR')}</td>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-border bg-surface-raised text-left text-xs font-semibold uppercase tracking-wide text-foreground-muted">
+                  <th className="px-4 py-3">Başlık &amp; mesaj</th>
+                  <th className="px-4 py-3">Hedef</th>
+                  <th className="px-4 py-3">Kanal</th>
+                  <th className="px-4 py-3">Durum</th>
+                  <th className="px-4 py-3">Tarih</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {history.map((item) => (
+                  <tr key={item.id} className="border-b border-border last:border-0">
+                    <td className="px-4 py-3">
+                      <div className="font-semibold">{item.title}</div>
+                      <div className="mt-0.5 text-xs text-foreground-muted">{item.body}</div>
+                      {item.href ? (
+                        <span className="text-xs text-primary">Link: {item.href}</span>
+                      ) : null}
+                    </td>
+                    <td className="px-4 py-3 text-xs uppercase">
+                      {item.target === 'all'
+                        ? 'Tüm müşteriler'
+                        : `Kullanıcı: ${item.userId?.slice(0, 8)}…`}
+                    </td>
+                    <td className="px-4 py-3">{item.channel}</td>
+                    <td className="px-4 py-3">
+                      <StatusBadge tone={item.status === 'SENT' ? 'success' : 'warning'}>
+                        {item.status === 'SENT' ? 'İletildi' : item.status}
+                      </StatusBadge>
+                    </td>
+                    <td className="px-4 py-3 text-foreground-muted">
+                      {new Date(item.createdAt).toLocaleString('tr-TR')}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
-      </div>
-    </div>
+      </Card>
+    </PilotPage>
   );
 }

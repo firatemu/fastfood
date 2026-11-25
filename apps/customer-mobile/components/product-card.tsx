@@ -18,77 +18,124 @@ import { customizeLabel } from '../lib/customize-label';
 import { haptic } from '../lib/haptics';
 import { formatTryMinor } from '../lib/money';
 import type { VitrineProduct } from '../lib/schemas';
+import { cleanDescription, trUpper } from '../lib/text';
 import { colors, fonts, hitSlop, radius, space } from '../theme';
 
 import { FavoriteHeart } from './favorite-heart';
 
-/**
- * Compact CTA height in dp.
- */
 const CTA_MIN_HEIGHT = 30;
 
-/**
- * Vitrine card. The product's only action is "open it and customize it", which
- * is what the web card does too: the CTA label says what the first tap decides
- * (`lib/customize-label.ts`) and the whole card stays tappable.
- *
- * There is deliberately no quick "+" add-to-cart here any more. Every path into
- * customization is the product route, and the cart is filled from there, so the
- * card no longer carries a second, narrower way to add a product without its
- * modifiers — the exact shortcut that made a customized order impossible.
- */
 export function ProductCard(props: { product: VitrineProduct }): ReactElement {
   const image = props.product.imageUrl ?? props.product.heroImageUrl;
   const href: Href = `/products/${props.product.id}`;
   const label = customizeLabel(props.product);
+  const badgeText = props.product.badge ?? props.product.accentLabel ?? null;
+  const desc = cleanDescription(props.product.description);
+  const ratingText =
+    props.product.averageRatingBps && props.product.averageRatingBps > 0
+      ? (props.product.averageRatingBps / 100).toLocaleString('tr-TR', {
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1,
+        })
+      : null;
+
+  const metaBits: string[] = [];
+  if (props.product.weightGrams != null) metaBits.push(`${props.product.weightGrams}g`);
+  else if (props.product.volumeMl != null) metaBits.push(`${props.product.volumeMl}ml`);
+  if (props.product.kcal != null) metaBits.push(`${props.product.kcal} kcal`);
+
+  const unavailable = !props.product.isAvailable;
+
   return (
-    <View style={styles.card}>
-      {/* The heart lives outside the card link on purpose: nested inside it,
-          the tap would navigate to the product instead of toggling it. */}
-      <View style={styles.media}>
+    <View style={[styles.card, unavailable && styles.cardUnavailable]}>
+      <View style={styles.mediaShell}>
         <CardLink href={href} accessibilityLabel={`${props.product.name} ürününü aç`}>
-          <View style={styles.imageWrap}>
+          <View style={styles.pedestal}>
             {image ? (
               <Image
                 source={{ uri: image }}
                 style={styles.image}
-                contentFit="cover"
+                contentFit="contain"
                 accessibilityLabel={props.product.imageAlt ?? props.product.name}
               />
             ) : (
               <View style={[styles.image, styles.imageFallback]} />
             )}
-            {props.product.badge ? <Text style={styles.badge}>{props.product.badge}</Text> : null}
+
+            {badgeText ? (
+              <View style={styles.badge}>
+                <Text style={styles.badgeText} numberOfLines={1}>
+                  {trUpper(badgeText)}
+                </Text>
+              </View>
+            ) : null}
+
+            {ratingText ? (
+              <View style={styles.ratingPill}>
+                <MaterialCommunityIcons name="star" size={11} color={colors.mustard} />
+                <Text style={styles.ratingText}>{ratingText}</Text>
+              </View>
+            ) : null}
+
+            {unavailable ? (
+              <View style={styles.unavailableScrim}>
+                <Text style={styles.unavailablePill}>{trUpper('Tükendi')}</Text>
+              </View>
+            ) : null}
           </View>
         </CardLink>
         <FavoriteHeart productId={props.product.id} name={props.product.name} />
       </View>
+
       <CardLink href={href} accessibilityLabel={`${props.product.name} detayları`}>
         <View style={styles.body}>
           <Text style={styles.name} numberOfLines={2}>
             {props.product.name}
           </Text>
-          {props.product.description ? (
-            <Text style={styles.desc} numberOfLines={2}>
-              {props.product.description}
+          {metaBits.length > 0 || (props.product.spiceLevel && props.product.spiceLevel > 0) ? (
+            <View style={styles.metaRow}>
+              {metaBits.length > 0 ? (
+                <Text style={styles.metaText} numberOfLines={1}>
+                  {metaBits.join(' · ')}
+                </Text>
+              ) : null}
+              {props.product.spiceLevel && props.product.spiceLevel > 0 ? (
+                <View style={styles.spiceRow}>
+                  <MaterialCommunityIcons name="chili-mild" size={12} color={colors.flame} />
+                  {props.product.spiceLevel > 1 ? (
+                    <Text style={styles.spiceText}>×{props.product.spiceLevel}</Text>
+                  ) : null}
+                </View>
+              ) : null}
+            </View>
+          ) : desc ? (
+            <Text style={styles.desc} numberOfLines={1}>
+              {desc}
             </Text>
           ) : null}
         </View>
       </CardLink>
+
       <View style={styles.footer}>
         <Text style={styles.price} numberOfLines={1}>
           {formatTryMinor(props.product.basePriceMinor, props.product.currency)}
         </Text>
         <CardLink
           href={href}
-          accessibilityLabel={`${props.product.name} — ${label}`}
+          accessibilityLabel={`${props.product.name} — ${unavailable ? 'Tükendi' : label}`}
           hitSlop={hitSlop}
-          style={({ pressed }) => [styles.customize, pressed && styles.customizePressed]}
+          style={({ pressed }) => [
+            styles.customize,
+            unavailable && styles.customizeOff,
+            pressed && !unavailable && styles.customizePressed,
+          ]}
         >
           <View style={styles.customizeContent}>
-            <MaterialCommunityIcons name="plus" size={13} color={colors.onMustard} />
-            <Text style={styles.customizeText} numberOfLines={1}>
-              {label}
+            {!unavailable ? (
+              <MaterialCommunityIcons name="plus" size={13} color={colors.onMustard} />
+            ) : null}
+            <Text style={[styles.customizeText, unavailable && styles.customizeTextOff]} numberOfLines={1}>
+              {unavailable ? 'Tükendi' : label}
             </Text>
           </View>
         </CardLink>
@@ -130,28 +177,143 @@ const styles = StyleSheet.create({
     borderColor: colors.hairline,
     overflow: 'hidden',
   },
-  media: { position: 'relative' },
-  imageWrap: { position: 'relative' },
+  cardUnavailable: {
+    opacity: 0.72,
+  },
+  mediaShell: {
+    position: 'relative',
+    padding: 6,
+    paddingBottom: 2,
+  },
+  pedestal: {
+    height: 126,
+    borderRadius: radius.lg,
+    backgroundColor: colors.pedestal,
+    padding: 6,
+    position: 'relative',
+    overflow: 'hidden',
+  },
   image: {
     width: '100%',
-    height: 136,
-    backgroundColor: colors.surfaceLow,
+    height: '100%',
   },
-  imageFallback: { backgroundColor: colors.surfaceHigh },
+  imageFallback: {
+    backgroundColor: colors.pedestalSoft,
+    borderRadius: radius.md,
+  },
   badge: {
     position: 'absolute',
-    top: 8,
-    left: 8,
-    overflow: 'hidden',
+    top: 7,
+    left: 7,
+    maxWidth: '64%',
     paddingHorizontal: 7,
     paddingVertical: 3,
-    borderRadius: radius.xs,
+    borderRadius: radius.sm,
     backgroundColor: colors.flame,
+  },
+  badgeText: {
     fontFamily: fonts.jakartaBold,
     fontSize: 9,
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
+    letterSpacing: 0.4,
     color: colors.white,
+  },
+  ratingPill: {
+    position: 'absolute',
+    bottom: 7,
+    left: 7,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: radius.full,
+    backgroundColor: colors.glassDark,
+  },
+  ratingText: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 10,
+    color: colors.onSurface,
+    fontVariant: ['tabular-nums'],
+  },
+  unavailableScrim: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: 'rgba(9, 10, 13, 0.52)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  unavailablePill: {
+    backgroundColor: colors.canvas,
+    color: colors.danger,
+    fontFamily: fonts.jakartaBold,
+    fontSize: 10,
+    letterSpacing: 0.6,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: colors.dangerBorder,
+    overflow: 'hidden',
+  },
+  body: {
+    paddingHorizontal: 10,
+    paddingTop: 6,
+    paddingBottom: 8,
+    gap: 4,
+    minHeight: 64,
+  },
+  name: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 13.5,
+    lineHeight: 18,
+    color: colors.onSurface,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  metaText: {
+    flexShrink: 1,
+    fontFamily: fonts.jakartaMedium,
+    fontSize: 11,
+    color: colors.onSurfaceVariant,
+    fontVariant: ['tabular-nums'],
+  },
+  spiceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
+  spiceText: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 10,
+    color: colors.flame,
+  },
+  desc: {
+    fontFamily: fonts.jakarta,
+    fontSize: 11.5,
+    lineHeight: 15,
+    color: colors.ash,
+  },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.xs,
+    paddingHorizontal: 10,
+    paddingBottom: 10,
+    marginTop: 'auto',
+  },
+  price: {
+    flexShrink: 0,
+    fontFamily: fonts.jakartaBold,
+    fontSize: 14.5,
+    color: colors.mustard,
+    fontVariant: ['tabular-nums'],
   },
   customize: {
     flexShrink: 1,
@@ -162,6 +324,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.mustard,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  customizeOff: {
+    backgroundColor: colors.surfaceHigh,
+    borderWidth: 1,
+    borderColor: colors.outlineVariant,
   },
   customizePressed: {
     backgroundColor: colors.mustardPressed,
@@ -175,35 +342,9 @@ const styles = StyleSheet.create({
   customizeText: {
     fontFamily: fonts.jakartaBold,
     fontSize: 11,
-    letterSpacing: 0.1,
     color: colors.onMustard,
   },
-  body: { padding: space.sm, gap: 4, minHeight: 74 },
-  name: {
-    fontFamily: fonts.jakartaBold,
-    fontSize: 14,
-    lineHeight: 19,
-    color: colors.onSurface,
-  },
-  desc: {
-    fontFamily: fonts.jakarta,
-    fontSize: 12,
-    lineHeight: 16,
-    color: colors.ash,
-  },
-  footer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space.sm,
-    paddingHorizontal: space.sm,
-    paddingBottom: space.sm,
-  },
-  price: {
-    flexShrink: 0,
-    fontFamily: fonts.jakartaBold,
-    fontSize: 15,
-    color: colors.mustard,
-    fontVariant: ['tabular-nums'],
+  customizeTextOff: {
+    color: colors.onSurfaceVariant,
   },
 });

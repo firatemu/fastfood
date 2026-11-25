@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { haptic } from '../lib/haptics';
+import { trUpper } from '../lib/text';
 import { colors, fonts, hitSlop, minTouch, radius, space } from '../theme';
 
 export function StackHeader(props: { title: string; onBack?: () => void }): ReactElement {
@@ -26,7 +27,7 @@ export function StackHeader(props: { title: string; onBack?: () => void }): Reac
         <MaterialCommunityIcons name="chevron-left" size={24} color={colors.onSurface} />
       </Pressable>
       <Text style={styles.title} numberOfLines={1}>
-        {props.title}
+        {trUpper(props.title)}
       </Text>
       <View style={styles.spacer} />
     </View>
@@ -39,7 +40,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: space.gutter,
     paddingBottom: space.sm,
-    backgroundColor: 'rgba(15, 16, 20, 0.98)',
+    backgroundColor: 'rgba(9, 10, 13, 0.98)',
     borderBottomWidth: 1,
     borderBottomColor: colors.hairline,
     zIndex: 20,
@@ -64,7 +65,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.anton,
     fontSize: 20,
     color: colors.mustard,
-    textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   spacer: { width: minTouch },

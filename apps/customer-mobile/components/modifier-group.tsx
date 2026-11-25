@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { haptic } from '../lib/haptics';
 import { isRadioGroup, isRequiredGroup, type ModifierGroup } from '../lib/modifiers';
 import { formatDeltaMinor, formatTryMinor } from '../lib/money';
+import { trUpper } from '../lib/text';
 import { colors, fonts, minTouch, radius, space } from '../theme';
 
 export function ModifierGroupCard(props: {
@@ -15,6 +16,7 @@ export function ModifierGroupCard(props: {
 }): ReactElement {
   const radio = isRadioGroup(props.group);
   const required = isRequiredGroup(props.group);
+  const count = props.selectedIds.length;
   return (
     <View style={styles.card}>
       <View style={styles.head}>
@@ -22,11 +24,18 @@ export function ModifierGroupCard(props: {
           <View style={styles.num}>
             <Text style={styles.numText}>{props.index}</Text>
           </View>
-          <Text style={styles.title}>{props.group.name}</Text>
+          <Text style={styles.title}>{trUpper(props.group.name)}</Text>
         </View>
-        <Text style={[styles.badge, required ? styles.badgeReq : styles.badgeOpt]}>
-          {required ? 'Zorunlu' : 'İsteğe bağlı'}
-        </Text>
+        <View style={styles.badgesRow}>
+          {props.group.selectionMax > 1 ? (
+            <Text style={styles.counter}>
+              {count}/{props.group.selectionMax}
+            </Text>
+          ) : null}
+          <Text style={[styles.badge, required ? styles.badgeReq : styles.badgeOpt]}>
+            {trUpper(required ? 'Zorunlu' : 'İsteğe bağlı')}
+          </Text>
+        </View>
       </View>
       {props.group.selectionMax > 1 ? (
         <Text style={styles.hint}>
@@ -83,9 +92,9 @@ export function VariantGroupCard(props: {
           <View style={styles.num}>
             <Text style={styles.numText}>1</Text>
           </View>
-          <Text style={styles.title}>Boy / Varyant</Text>
+          <Text style={styles.title}>{trUpper('Boy / Varyant')}</Text>
         </View>
-        <Text style={[styles.badge, styles.badgeReq]}>Zorunlu</Text>
+        <Text style={[styles.badge, styles.badgeReq]}>{trUpper('Zorunlu')}</Text>
       </View>
       <View style={styles.list}>
         {props.variants.map((variant) => {
@@ -130,7 +139,7 @@ export function RemovalChips(props: {
   if (props.options.length === 0) return <View />;
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>Malzeme Çıkar</Text>
+      <Text style={styles.title}>{trUpper('Malzeme Çıkar')}</Text>
       <Text style={styles.hint}>İstemediğiniz malzemeleri seçerek çıkartabilirsiniz.</Text>
       <View style={styles.chips}>
         {props.options.map((option) => {
@@ -175,6 +184,13 @@ const styles = StyleSheet.create({
     gap: space.sm,
   },
   headLeft: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 },
+  badgesRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  counter: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 11,
+    color: colors.mustard,
+    fontVariant: ['tabular-nums'],
+  },
   num: {
     width: 24,
     height: 24,
@@ -186,16 +202,14 @@ const styles = StyleSheet.create({
   numText: { fontFamily: fonts.jakartaBold, fontSize: 11, color: colors.onMustard },
   title: {
     fontFamily: fonts.jakartaBold,
-    fontSize: 16,
+    fontSize: 15,
     color: colors.onSurface,
-    textTransform: 'uppercase',
     flexShrink: 1,
   },
   badge: {
     fontFamily: fonts.jakartaBold,
-    fontSize: 11,
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
+    fontSize: 10,
+    letterSpacing: 0.5,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: radius.full,

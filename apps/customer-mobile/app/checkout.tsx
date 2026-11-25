@@ -19,6 +19,7 @@ import { EmptyBlock, ErrorBlock, LoadingBlock } from '../components/ui';
 import { addressLine } from '../lib/address-map';
 import { listCustomerAddresses } from '../lib/addresses';
 import { formatApiError } from '../lib/api';
+import { getPreferredBranchId } from '../lib/branch-preference';
 import { fetchCart } from '../lib/cart';
 import { cartLineTitle } from '../lib/cart-present';
 import {
@@ -46,9 +47,21 @@ import { snapshotFromQuote, writePaymentSummary } from '../lib/payment-session';
 import { quotePresentationRows } from '../lib/quote-present';
 import type { Branch, Cart, CheckoutQuote, CustomerAddress, PaymentMethod } from '../lib/schemas';
 import { getCustomerSession } from '../lib/session';
+import { trUpper } from '../lib/text';
 import { colors, fonts, minTouch, radius, space } from '../theme';
 
 const TIP_CHIPS: TipPreset[] = ['none', '15', '25', '50', 'custom'];
+
+function StepCardHeader(props: { step: string; title: string }) {
+  return (
+    <View style={styles.stepHead}>
+      <View style={styles.stepNumBadge}>
+        <Text style={styles.stepNumText}>{props.step}</Text>
+      </View>
+      <Text style={styles.cardTitle}>{trUpper(props.title)}</Text>
+    </View>
+  );
+}
 
 export default function CheckoutRoute() {
   const router = useRouter();
@@ -60,7 +73,7 @@ export default function CheckoutRoute() {
   const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
   const [branches, setBranches] = useState<Branch[]>([]);
-  const [pickupBranchId, setPickupBranchId] = useState<string | null>(null);
+  const [pickupBranchId, setPickupBranchId] = useState<string | null>(() => getPreferredBranchId());
   const [deliveryBranchId, setDeliveryBranchId] = useState<string | null>(null);
   const [scheduleMode, setScheduleMode] = useState<ScheduleMode>('asap');
   const [slots, setSlots] = useState<Array<{ startAt: string; label: string }>>([]);
@@ -96,9 +109,14 @@ export default function CheckoutRoute() {
       ]);
       setCart(nextCart);
       setBranches(nextBranches);
-      setPickupBranchId(
-        (prev) => prev ?? nextBranches.find((item) => item.isAcceptingOrders)?.id ?? null,
-      );
+      const preferredId = getPreferredBranchId();
+      setPickupBranchId((prev) => {
+        if (prev && nextBranches.some((b) => b.id === prev && b.isAcceptingOrders)) return prev;
+        if (preferredId && nextBranches.some((b) => b.id === preferredId && b.isAcceptingOrders)) {
+          return preferredId;
+        }
+        return nextBranches.find((item) => item.isAcceptingOrders)?.id ?? null;
+      });
       setMethods(nextMethods);
       setPayMethod(operationalPayMethod(nextMethods));
       let loc = getDeliveryLocation();
@@ -420,237 +438,210 @@ export default function CheckoutRoute() {
       <StackHeader title="Sipariş & ödeme" />
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[styles.scroll, { paddingBottom: stickyCtaReserve + 24 }]}
+        contentContainerStyle={[styles.scroll, { paddingBottom: stickyCtaReserve + 28 }]}
       >
         <View style={styles.steps}>
-          <Text style={styles.stepOn}>1 Sepet</Text>
-          <Text style={styles.stepOn}>2 Ödeme</Text>
-          <Text style={styles.stepOff}>3 Onay</Text>
+          <Text style={styles.stepOn}>{trUpper('1 Sepet')}</Text>
+          <Text style={styles.stepOn}>{trUpper('2 Ödeme')}</Text>
+          <Text style={styles.stepOff}>{trUpper('3 Onay')}</Text>
         </View>
 
-        <View style={styles.toggle}>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setMode('DELIVERY')}
-            style={[styles.toggleBtn, mode === 'DELIVERY' && styles.toggleOn]}
-          >
-            <MaterialCommunityIcons
-              name="moped"
-              size={18}
-              color={mode === 'DELIVERY' ? colors.onMustard : colors.onSurfaceVariant}
-            />
-            <Text style={[styles.toggleText, mode === 'DELIVERY' && styles.toggleTextOn]}>
-              Adrese teslimat
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setMode('PICKUP')}
-            style={[styles.toggleBtn, mode === 'PICKUP' && styles.toggleOn]}
-          >
-            <MaterialCommunityIcons
-              name="storefront-outline"
-              size={18}
-              color={mode === 'PICKUP' ? colors.onMustard : colors.onSurfaceVariant}
-            />
-            <View>
-              <Text style={[styles.toggleText, mode === 'PICKUP' && styles.toggleTextOn]}>
-                Gel-al
+        {/* 01 Teslimat & Şube */}
+        <View style={styles.card}>
+          <StepCardHeader step="01" title="Teslimat & Şube" />
+          <View style={styles.toggle}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setMode('DELIVERY')}
+              style={[styles.toggleBtn, mode === 'DELIVERY' && styles.toggleOn]}
+            >
+              <MaterialCommunityIcons
+                name="moped"
+                size={18}
+                color={mode === 'DELIVERY' ? colors.onMustard : colors.onSurfaceVariant}
+              />
+              <Text style={[styles.toggleText, mode === 'DELIVERY' && styles.toggleTextOn]}>
+                {trUpper('Adrese teslimat')}
               </Text>
-              <Text style={styles.pickupHint}>Şube indirimi sunucu hesaplar</Text>
-            </View>
-          </Pressable>
-        </View>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setMode('PICKUP')}
+              style={[styles.toggleBtn, mode === 'PICKUP' && styles.toggleOn]}
+            >
+              <MaterialCommunityIcons
+                name="storefront-outline"
+                size={18}
+                color={mode === 'PICKUP' ? colors.onMustard : colors.onSurfaceVariant}
+              />
+              <View>
+                <Text style={[styles.toggleText, mode === 'PICKUP' && styles.toggleTextOn]}>
+                  {trUpper('Gel-al')}
+                </Text>
+                <Text style={[styles.pickupHint, mode === 'PICKUP' && styles.pickupHintOn]}>
+                  -%10 Gel-Al Avantajı
+                </Text>
+              </View>
+            </Pressable>
+          </View>
 
-        {mode === 'DELIVERY' ? (
-          <View style={styles.card}>
-            <View style={styles.addressHead}>
-              <Text style={styles.cardTitle}>Teslimat adresi</Text>
-              <View style={styles.addressActions}>
-                {authenticated ? (
+          {mode === 'DELIVERY' ? (
+            <View style={styles.subSection}>
+              <View style={styles.addressHead}>
+                <Text style={styles.subLabel}>{trUpper('Teslimat adresi')}</Text>
+                <View style={styles.addressActions}>
+                  {authenticated ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => router.push('/account/addresses')}
+                      style={styles.addressActionBtn}
+                    >
+                      <Text style={styles.addressActionText}>{trUpper('Adres Defteri')}</Text>
+                    </Pressable>
+                  ) : null}
                   <Pressable
                     accessibilityRole="button"
-                    onPress={() => router.push('/account/addresses')}
+                    onPress={() => router.push('/address')}
                     style={styles.addressActionBtn}
                   >
-                    <Text style={styles.addressActionText}>Adres Defteri</Text>
+                    <Text style={styles.addressActionText}>
+                      {trUpper(authenticated ? 'Haritadan Seç' : 'Konumu Değiştir')}
+                    </Text>
                   </Pressable>
-                ) : null}
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => router.push('/address')}
-                  style={styles.addressActionBtn}
+                </View>
+              </View>
+              {authenticated && addresses.length > 0 ? (
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.savedAddressRow}
                 >
-                  <Text style={styles.addressActionText}>
-                    {authenticated ? 'Haritadan Seç' : 'Konumu Değiştir'}
-                  </Text>
-                </Pressable>
-              </View>
-            </View>
-            {authenticated && addresses.length > 0 ? (
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.savedAddressRow}
-              >
-                {addresses.map((addr) => {
-                  const selected = selectedAddressId === addr.id;
-                  return (
-                    <Pressable
-                      key={addr.id}
-                      accessibilityRole="radio"
-                      accessibilityState={{ selected }}
-                      onPress={() => onSelectSavedAddress(addr)}
-                      style={[styles.savedAddressChip, selected && styles.savedAddressChipOn]}
-                    >
-                      <Text
-                        style={[styles.savedAddressTitle, selected && styles.savedAddressTitleOn]}
-                        numberOfLines={1}
+                  {addresses.map((addr) => {
+                    const selected = selectedAddressId === addr.id;
+                    return (
+                      <Pressable
+                        key={addr.id}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected }}
+                        onPress={() => onSelectSavedAddress(addr)}
+                        style={[styles.savedAddressChip, selected && styles.savedAddressChipOn]}
                       >
-                        {addr.label || 'Adres'}
-                      </Text>
-                      <Text
-                        style={[styles.savedAddressSub, selected && styles.savedAddressSubOn]}
-                        numberOfLines={1}
-                      >
-                        {addressLine(addr)}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
-            ) : null}
-            <Text style={styles.strong}>{location.label}</Text>
-            <Text style={styles.muted}>
-              {location.serviceable
-                ? 'Bu konum 10 km servis alanında.'
-                : 'Bu konum şubelerimize 10 km üzerinde — servis dışı (ödeme kapalı).'}
-            </Text>
-            {!authenticated ? (
-              <View style={styles.gap}>
-                <TextInput
-                  value={guestName}
-                  onChangeText={setGuestName}
-                  placeholder="Ad soyad"
-                  placeholderTextColor={colors.ash}
-                  style={styles.input}
-                  accessibilityLabel="Ad soyad"
-                />
-                <TextInput
-                  value={guestPhone}
-                  onChangeText={setGuestPhone}
-                  placeholder="Telefon"
-                  placeholderTextColor={colors.ash}
-                  keyboardType="phone-pad"
-                  style={styles.input}
-                  accessibilityLabel="Telefon"
-                />
-              </View>
-            ) : null}
-            <TextInput
-              value={deliveryNote}
-              onChangeText={setDeliveryNote}
-              placeholder="Kuryeye teslimat notu"
-              placeholderTextColor={colors.ash}
-              style={styles.input}
-              accessibilityLabel="Teslimat notu"
-            />
-            <TextInput
-              value={accessCode}
-              onChangeText={setAccessCode}
-              placeholder="Bina / kapı kodu"
-              placeholderTextColor={colors.ash}
-              style={styles.input}
-              accessibilityLabel="Kapı kodu"
-            />
-            {quote?.serviceableBranches && quote.serviceableBranches.length > 1 ? (
-              <View
-                style={[
-                  styles.card,
-                  { marginTop: space.sm, borderColor: colors.mustard, borderWidth: 1 },
-                ]}
-              >
-                <Text style={styles.cardTitle}>Teslimat Şubesi Seçimi</Text>
-                <Text style={styles.muted}>
-                  Adresiniz {quote.serviceableBranches.length} şubemizin azami 10.0 km servis
-                  mesafesi kesişiminde yer alıyor. Sipariş vereceğiniz şubeyi seçebilirsiniz:
-                </Text>
-                {quote.serviceableBranches.map((b) => {
-                  const on = (deliveryBranchId ?? quote.branchId) === b.branchId;
-                  return (
-                    <Pressable
-                      key={b.branchId}
-                      accessibilityRole="radio"
-                      accessibilityState={{ selected: on }}
-                      onPress={() => setDeliveryBranchId(b.branchId)}
-                      style={[styles.row, on && styles.rowOn]}
-                    >
-                      <View style={[styles.radio, on && styles.radioOn]} />
-                      <View style={{ flex: 1 }}>
-                        <View
-                          style={{
-                            flexDirection: 'row',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                          }}
+                        <Text
+                          style={[styles.savedAddressTitle, selected && styles.savedAddressTitleOn]}
+                          numberOfLines={1}
                         >
-                          <Text style={styles.strong}>{b.branchName}</Text>
-                          {b.distanceKm != null ? (
-                            <Text
-                              style={[styles.muted, { color: colors.mustard, fontWeight: '700' }]}
-                            >
-                              {b.distanceKm} km
-                            </Text>
+                          {addr.label || 'Adres'}
+                        </Text>
+                        <Text
+                          style={[styles.savedAddressSub, selected && styles.savedAddressSubOn]}
+                          numberOfLines={1}
+                        >
+                          {addressLine(addr)}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </ScrollView>
+              ) : null}
+              <Text style={styles.strong}>{location.label}</Text>
+              <Text style={styles.muted}>
+                {location.serviceable
+                  ? 'Bu konum 10 km servis alanında.'
+                  : 'Bu konum şubelerimize 10 km üzerinde — servis dışı (ödeme kapalı).'}
+              </Text>
+              {!authenticated ? (
+                <View style={styles.gap}>
+                  <TextInput
+                    value={guestName}
+                    onChangeText={setGuestName}
+                    placeholder="Ad soyad"
+                    placeholderTextColor={colors.ash}
+                    style={styles.input}
+                    accessibilityLabel="Ad soyad"
+                  />
+                  <TextInput
+                    value={guestPhone}
+                    onChangeText={setGuestPhone}
+                    placeholder="Telefon"
+                    placeholderTextColor={colors.ash}
+                    keyboardType="phone-pad"
+                    style={styles.input}
+                    accessibilityLabel="Telefon"
+                  />
+                </View>
+              ) : null}
+              {quote?.serviceableBranches && quote.serviceableBranches.length > 1 ? (
+                <View style={styles.branchSelectBox}>
+                  <Text style={styles.subLabel}>{trUpper('Teslimat Şubesi Seçimi')}</Text>
+                  <Text style={styles.muted}>
+                    Adresiniz {quote.serviceableBranches.length} şube kapsamında yer alıyor:
+                  </Text>
+                  {quote.serviceableBranches.map((b) => {
+                    const on = (deliveryBranchId ?? quote.branchId) === b.branchId;
+                    return (
+                      <Pressable
+                        key={b.branchId}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected: on }}
+                        onPress={() => setDeliveryBranchId(b.branchId)}
+                        style={[styles.row, on && styles.rowOn]}
+                      >
+                        <View style={[styles.radio, on && styles.radioOn]} />
+                        <View style={{ flex: 1 }}>
+                          <View style={styles.sumRow}>
+                            <Text style={styles.strong}>{b.branchName}</Text>
+                            {b.distanceKm != null ? (
+                              <Text style={styles.mustard}>{b.distanceKm} km</Text>
+                            ) : null}
+                          </View>
+                          {b.branchAddressLine ? (
+                            <Text style={styles.muted}>{b.branchAddressLine}</Text>
                           ) : null}
                         </View>
-                        {b.branchAddressLine ? (
-                          <Text style={styles.muted}>{b.branchAddressLine}</Text>
-                        ) : null}
-                      </View>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            ) : quote?.branchName ? (
-              <View style={{ marginTop: space.xs, paddingHorizontal: space.xs }}>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              ) : quote?.branchName ? (
                 <Text style={styles.muted}>
-                  Teslimat Şubesi: <Text style={styles.strong}>{quote.branchName}</Text> (Azami 10.0
-                  km Kapsamında · Otomatik Yönlendirildi)
+                  Teslimat Şubesi: <Text style={styles.strong}>{quote.branchName}</Text>
                 </Text>
-              </View>
-            ) : null}
-          </View>
-        ) : (
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>Gel-al şubesi</Text>
-            {pickupBranches.map((branch) => {
-              const on = pickupBranchId === branch.id;
-              return (
-                <Pressable
-                  key={branch.id}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: on }}
-                  onPress={() => setPickupBranchId(branch.id)}
-                  style={[styles.row, on && styles.rowOn]}
-                >
-                  <View style={[styles.radio, on && styles.radioOn]} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.strong}>{branch.name}</Text>
-                    <Text style={styles.muted}>{branch.addressLine}</Text>
-                  </View>
-                </Pressable>
-              );
-            })}
-            {pickupBranches.length === 0 ? (
-              <Text style={styles.muted}>Sipariş kabul eden şube yok.</Text>
-            ) : null}
-          </View>
-        )}
+              ) : null}
+            </View>
+          ) : (
+            <View style={styles.subSection}>
+              <Text style={styles.subLabel}>{trUpper('Gel-al şubesi')}</Text>
+              {pickupBranches.map((branch) => {
+                const on = pickupBranchId === branch.id;
+                return (
+                  <Pressable
+                    key={branch.id}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: on }}
+                    onPress={() => setPickupBranchId(branch.id)}
+                    style={[styles.row, on && styles.rowOn]}
+                  >
+                    <View style={[styles.radio, on && styles.radioOn]} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.strong}>{branch.name}</Text>
+                      <Text style={styles.muted}>{branch.addressLine}</Text>
+                    </View>
+                  </Pressable>
+                );
+              })}
+              {pickupBranches.length === 0 ? (
+                <Text style={styles.muted}>Sipariş kabul eden şube yok.</Text>
+              ) : null}
+            </View>
+          )}
+        </View>
 
+        {/* 02 Zamanlama & Notlar */}
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>
-            {mode === 'PICKUP' ? 'Hazırlama zamanı' : 'Teslimat zamanı'}
-          </Text>
+          <StepCardHeader
+            step="02"
+            title={mode === 'PICKUP' ? 'Hazırlama Zamanı & Tercihler' : 'Zamanlama & Notlar'}
+          />
           <Pressable
             accessibilityRole="radio"
             accessibilityState={{ selected: scheduleMode === 'asap' }}
@@ -686,9 +677,28 @@ export default function CheckoutRoute() {
           {scheduleMode === 'scheduled' && slots.length === 0 ? (
             <Text style={styles.muted}>Uygun slot yok — hemen teslimatı dene.</Text>
           ) : null}
-        </View>
 
-        <View style={styles.card}>
+          {mode === 'DELIVERY' ? (
+            <View style={styles.gap}>
+              <TextInput
+                value={deliveryNote}
+                onChangeText={setDeliveryNote}
+                placeholder="Kuryeye teslimat notu"
+                placeholderTextColor={colors.ash}
+                style={styles.input}
+                accessibilityLabel="Teslimat notu"
+              />
+              <TextInput
+                value={accessCode}
+                onChangeText={setAccessCode}
+                placeholder="Bina / kapı kodu"
+                placeholderTextColor={colors.ash}
+                style={styles.input}
+                accessibilityLabel="Kapı kodu"
+              />
+            </View>
+          ) : null}
+
           <View style={styles.switchRow}>
             <View style={{ flex: 1 }}>
               <Text style={styles.strong}>Doğa dostu paketleme</Text>
@@ -717,8 +727,9 @@ export default function CheckoutRoute() {
           ) : null}
         </View>
 
+        {/* 03 Ödeme & Bahşiş */}
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Ödeme yöntemi</Text>
+          <StepCardHeader step="03" title="Ödeme & Bahşiş" />
           <Text style={styles.muted}>
             Kart numarası BURGER HOME’da toplanmaz. Ödeme iyzico 3-D Secure / hosted akışında
             tamamlanır.
@@ -747,40 +758,38 @@ export default function CheckoutRoute() {
               );
             })}
           </View>
-        </View>
 
-        {mode === 'DELIVERY' ? (
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>Kuryeye bahşiş</Text>
-            <View style={styles.tipGrid}>
-              {TIP_CHIPS.map((preset) => (
-                <Pressable
-                  key={preset}
-                  onPress={() => setTipPreset(preset)}
-                  style={[styles.tip, tipPreset === preset && styles.tipOn]}
-                >
-                  <Text style={[styles.tipText, tipPreset === preset && styles.tipTextOn]}>
-                    {preset === 'none' ? 'Yok' : preset === 'custom' ? 'Özel' : `+${preset} ₺`}
-                  </Text>
-                </Pressable>
-              ))}
+          {mode === 'DELIVERY' ? (
+            <View style={styles.gap}>
+              <Text style={styles.subLabel}>{trUpper('Kuryeye bahşiş')}</Text>
+              <View style={styles.tipGrid}>
+                {TIP_CHIPS.map((preset) => (
+                  <Pressable
+                    key={preset}
+                    onPress={() => setTipPreset(preset)}
+                    style={[styles.tip, tipPreset === preset && styles.tipOn]}
+                  >
+                    <Text style={[styles.tipText, tipPreset === preset && styles.tipTextOn]}>
+                      {preset === 'none' ? 'Yok' : preset === 'custom' ? 'Özel' : `+${preset} ₺`}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+              {tipPreset === 'custom' ? (
+                <TextInput
+                  value={customTip}
+                  onChangeText={setCustomTip}
+                  keyboardType="decimal-pad"
+                  placeholder="Tutar (₺)"
+                  placeholderTextColor={colors.ash}
+                  style={styles.input}
+                  accessibilityLabel="Özel bahşiş"
+                />
+              ) : null}
             </View>
-            {tipPreset === 'custom' ? (
-              <TextInput
-                value={customTip}
-                onChangeText={setCustomTip}
-                keyboardType="decimal-pad"
-                placeholder="Tutar (₺)"
-                placeholderTextColor={colors.ash}
-                style={styles.input}
-                accessibilityLabel="Özel bahşiş"
-              />
-            ) : null}
-          </View>
-        ) : null}
+          ) : null}
 
-        {authenticated && loyaltyPoints ? (
-          <View style={styles.card}>
+          {authenticated && loyaltyPoints ? (
             <View style={styles.switchRow}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.strong}>Club puanı kullan</Text>
@@ -795,13 +804,15 @@ export default function CheckoutRoute() {
                 thumbColor={colors.white}
               />
             </View>
-          </View>
-        ) : null}
+          ) : null}
+        </View>
 
+        {/* 04 Sipariş Özeti */}
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>
-            Sipariş özeti ({lines.reduce((n, l) => n + l.quantity, 0)} ürün)
-          </Text>
+          <StepCardHeader
+            step="04"
+            title={`Sipariş özeti (${lines.reduce((n, l) => n + l.quantity, 0)} ürün)`}
+          />
           {lines.map((line) => (
             <View key={line.id} style={styles.sumRow}>
               <Text style={styles.muted} numberOfLines={1}>
@@ -860,13 +871,11 @@ const styles = StyleSheet.create({
     fontFamily: fonts.jakartaBold,
     fontSize: 11,
     color: colors.mustard,
-    textTransform: 'uppercase',
   },
   stepOff: {
     fontFamily: fonts.jakartaBold,
     fontSize: 11,
     color: colors.ash,
-    textTransform: 'uppercase',
   },
   toggle: {
     flexDirection: 'row',
@@ -890,24 +899,56 @@ const styles = StyleSheet.create({
     fontFamily: fonts.jakartaBold,
     fontSize: 11,
     color: colors.onSurfaceVariant,
-    textTransform: 'uppercase',
   },
   toggleTextOn: { color: colors.onMustard },
   pickupHint: { fontFamily: fonts.jakartaBold, fontSize: 9, color: colors.mustard },
+  pickupHintOn: { color: colors.onMustard },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     padding: space.md,
     gap: space.sm,
     borderWidth: 1,
     borderColor: colors.hairline,
   },
+  stepHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  stepNumBadge: {
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: radius.sm,
+    backgroundColor: colors.goldSoft,
+    borderWidth: 1,
+    borderColor: colors.goldBorder,
+  },
+  stepNumText: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 11,
+    color: colors.mustard,
+    fontVariant: ['tabular-nums'],
+  },
   cardTitle: {
     fontFamily: fonts.jakartaBold,
     fontSize: 13,
     color: colors.onSurface,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
+    letterSpacing: 0.5,
+  },
+  subSection: { gap: space.sm },
+  subLabel: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 11,
+    color: colors.onSurfaceVariant,
+    letterSpacing: 0.4,
+  },
+  branchSelectBox: {
+    gap: 8,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.goldBorder,
+    padding: space.sm,
   },
   addressHead: {
     flexDirection: 'row',
@@ -933,7 +974,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.jakartaBold,
     fontSize: 11,
     color: colors.mustard,
-    textTransform: 'uppercase',
   },
   savedAddressRow: {
     gap: 8,
@@ -970,7 +1010,7 @@ const styles = StyleSheet.create({
   },
   strong: { fontFamily: fonts.jakartaBold, fontSize: 14, color: colors.onSurface },
   muted: { fontFamily: fonts.jakarta, fontSize: 13, color: colors.ash },
-  mustard: { fontFamily: fonts.jakarta, fontSize: 12, color: colors.mustard },
+  mustard: { fontFamily: fonts.jakartaBold, fontSize: 12, color: colors.mustard },
   gap: { gap: 8 },
   input: {
     minHeight: minTouch,
@@ -1001,7 +1041,7 @@ const styles = StyleSheet.create({
   radioOn: { borderColor: colors.mustard, backgroundColor: colors.mustard },
   slot: { padding: space.sm, borderRadius: radius.md, backgroundColor: colors.surfaceLow },
   slotText: { fontFamily: fonts.jakarta, fontSize: 13, color: colors.onSurface },
-  switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 4 },
   methodGrid: { flexDirection: 'row', gap: 8 },
   method: {
     flex: 1,
@@ -1012,7 +1052,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 8,
   },
-  methodOn: { backgroundColor: colors.surfaceHigh },
+  methodOn: { backgroundColor: colors.surfaceHigh, borderWidth: 1, borderColor: colors.goldBorder },
   methodLabel: {
     fontFamily: fonts.jakartaBold,
     fontSize: 11,

@@ -359,9 +359,9 @@ export function AccountPage() {
                       >
                         <div className="ff-meter-fill" style={{ width: `${progress.percent}%` }} />
                       </div>
-                      <div className="flex justify-between items-center text-xs text-on-surface-variant mt-2">
-                        <span>İlerleme: %{progress.percent}</span>
-                        <span>{club?.nextTier?.displayName ?? 'Ateş'} kademesine {progress.pointsRemaining ?? 0} puan</span>
+                      <div className="flex justify-between items-center gap-2 text-xs text-on-surface-variant mt-2">
+                        <span className="whitespace-nowrap">İlerleme: %{progress.percent}</span>
+                        <span className="text-right">{club?.nextTier?.displayName ?? 'Ateş'} kademesine {progress.pointsRemaining ?? 0} puan</span>
                       </div>
                     </>
                   ) : (
@@ -459,7 +459,7 @@ function RecentOrders({ orders }: { orders: CustomerOrder[] }) {
             <p className="ff-empty-text">
               İlk siparişini verdiğinde burada sipariş numarası, durum ve tutar listelenir.
             </p>
-            <Link href="/" className="ff-btn ff-btn-outline ff-btn-sm">
+            <Link href="/menu" className="ff-btn ff-btn-outline ff-btn-sm">
               Menüye git
             </Link>
           </div>

@@ -38,7 +38,8 @@ This document eliminates implementation ambiguity for human and AI developers. D
 | CI | GitHub Actions |
 | Future deployment target (inactive) | Docker + Coolify on Ubuntu 24.04 LTS VPS; **no deployment is permitted in the current development-only phase** |
 | Object storage contract | S3-compatible, local MinIO |
-| Maps | Google Maps Platform |
+| Maps (in-app rendering) | MapLibre GL JS + OpenFreeMap (configurable tile style URL); see ADR-026 |
+| Maps (courier device navigation) | Google Maps deep links / OS handoff only (not in-app SDK) |
 | Payment | iyzico |
 
 ## 2A. Locked current execution mode
@@ -107,6 +108,8 @@ Concrete decorators/guards are defined in document 39.
 ## 7. Locked UI rule
 
 Feature code cannot create a new foundational component because it is faster. If the design system lacks a required primitive, extend `ui-web` or `ui-native`, then consume it.
+
+**Admin Web exception (ADR-024):** `apps/admin-web` maintains its corporate operations primitives under `apps/admin-web/src/components/ui/`. Admin feature code must extend that tree (Tailwind 4 + Radix wrappers), not `@fastfood/ui-web`. Storefront and customer-mobile continue to follow ADR-007/008 and the `ui-web` / native token rules above.
 
 ## 8. Locked financial rule
 

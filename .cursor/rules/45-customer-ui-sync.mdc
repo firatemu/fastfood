@@ -1,0 +1,77 @@
+---
+description: For every customer-UI change, plan and apply Web + Mobile updates in a single bounded pass.
+alwaysApply: true
+---
+
+# FASTFOOD — Customer UI Sync (Web ↔ Mobile)
+
+For every task that touches `apps/storefront-web/src` or
+`apps/customer-mobile/app` (or shared customer logic in `packages/contracts`
+that those surfaces consume), apply **both** clients in the same pass.
+Single-client implementations are not accepted.
+
+## 1. Sync plan (do this BEFORE editing)
+
+For each customer-UI task, produce a Sync Plan with these sections
+(write it into the work-item report — not into chat):
+
+1. **Capability affected** — the `customer-capability-registry.ts` id(s).
+2. **Web surface** — files in `apps/storefront-web/src/**` that must change.
+3. **Mobile surface** — files in `apps/customer-mobile/app/**` and (when
+   relevant) `apps/customer-mobile/components/**`, `lib/**`.
+4. **Shared contracts** — `packages/contracts/**` and `packages/api-client/**`
+   changes (if any), shared between Web and Mobile.
+5. **Capability registry update** — the `webImpact`, `webStatus`,
+   `mobileImpact`, `mobileStatus` rows that must move.
+6. **Verification gates** — minimum: `pnpm check:customer-platform`,
+   `pnpm --filter @fastfood/storefront-web typecheck`,
+   `pnpm --filter @fastfood/customer-mobile typecheck`, plus the targeted unit
+   and integration runs.
+
+If a surface is genuinely not changed (e.g. `AUTOMATICALLY_SUPPORTED`),
+state that explicitly; do not silently skip.
+
+## 2. Apply in one pass
+
+- Open Web and Mobile sources in the same view; edit, then verify both.
+- If only one client needs a textual change (e.g. localized string), keep
+  it consistent across both before finishing.
+- Capability registry edits happen **before** the implementation diff so
+  the registry reflects the new impact/status pair.
+
+## 3. Do not use shortcut paths
+
+- Do not file a "follow-up task" to update the other client.
+- Do not mark the task complete until `pnpm check:customer-platform`
+  passes and both client typechecks are green.
+- Do not ship a CHANGE_REQUIRED classification as `NOT_APPLICABLE` to
+  claim parity; `NOT_APPLICABLE` is reserved for genuinely platform-only
+  capabilities.
+
+## 4. Failure modes
+
+- **Out of scope** — if the human explicitly defers the other client,
+  record that deferral in the work-item report and the capability matrix,
+  and still mirror the lower-fidelity contract on the deferred side
+  (typecheck-clean no-op or `AUTOMATICALLY_SUPPORTED`).
+- **Drift detected** — if Web and Mobile ever diverge, the operator
+  rule is **sync the lagging client**, do not change the leading one to
+  match.
+- **Verification cost too high** — narrow the diff; do not reduce scope.
+  Run only the gates that exercise the changed files.
+
+## 5. Related rules
+
+- `.cursor/rules/35-customer-capability-impact.mdc` — classification
+  authority; do not contradict.
+- `.cursor/rules/20-autonomous-execution-loop.mdc` — completes a task with
+  evidence; web+mobile evidence must include both clients.
+- `.cursor/rules/30-verification-and-stop-gates.mdc` — never claim PASS
+  without run output; capture both typecheck streams.
+
+## 6. Canonical references
+
+- `docs/customer-platform/README.md`
+- `packages/contracts/src/customer-capability-registry.ts`
+- `docs/customer-platform/CUSTOMER_CAPABILITY_MATRIX.md`
+- `ai-prompts/CUSTOMER_CROSS_PLATFORM_CHANGE_RULE.md`

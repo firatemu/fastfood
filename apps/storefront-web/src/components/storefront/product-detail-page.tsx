@@ -131,10 +131,7 @@ export function ProductDetailPage() {
   const coupon = useStorefrontCoupon(combinedMerchandise, currency);
   const rating = formatRatingBps(product?.averageRatingBps ?? null);
   const hero = product?.media[mediaIndex] ?? product?.media[0];
-  const heroUrl =
-    hero?.url?.includes('home-classic-burger') || product?.name?.toLowerCase().includes('classic')
-      ? '/storefront/assets/brand/hero-smash-golden.jpg'
-      : (hero?.url ?? '/storefront/assets/brand/hero-smash-golden.jpg');
+  const heroUrl = hero?.url ?? '/storefront/assets/brand/hero-smash-golden.jpg';
   const kitchenLive = (home?.kitchenLiveCount ?? 0) > 0;
 
   const stepOffset = variants.length > 1 ? 1 : 0;
@@ -305,7 +302,7 @@ export function ProductDetailPage() {
                       <span className="font-label-sm text-xs text-neutral-400 uppercase tracking-wider">
                         Porsiyon Fiyatı
                       </span>
-                      <span className="pdp-accent-price font-anton text-3xl md:text-4xl text-amber-400 drop-shadow-sm">
+                      <span className="pdp-accent-price font-anton text-3xl md:text-4xl text-amber-400 whitespace-nowrap tabular-nums drop-shadow-sm">
                         {formatTryMinor(previewUnit, currency)}
                       </span>
                     </div>
@@ -377,7 +374,7 @@ export function ProductDetailPage() {
                   <span className="font-label-sm text-xs text-neutral-400 uppercase tracking-wider">
                     Özelleştirilmiş Ürün Toplamı
                   </span>
-                  <span className="pdp-accent-price font-anton text-2xl md:text-3xl text-amber-400 drop-shadow-sm">
+                  <span className="pdp-accent-price font-anton text-2xl md:text-3xl text-amber-400 whitespace-nowrap tabular-nums drop-shadow-sm">
                     {formatTryMinor(previewLine, currency)}
                   </span>
                 </div>

@@ -5,9 +5,11 @@ import { useCallback, useRef, useState, type ComponentProps } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FloatingMiniCart } from '../../components/floating-mini-cart';
 import { FormField } from '../../components/form-field';
 import { ScrollToTopFab, useScrollToTop } from '../../components/scroll-to-top';
 import { ErrorBlock, LoadingBlock, MustardButton, SecondaryButton } from '../../components/ui';
+import { useCartCount } from '../../components/use-cart-count';
 import { fetchCustomerProfile, fetchLoyaltyPoints, patchCustomerProfile } from '../../lib/account';
 import { formatApiError } from '../../lib/api';
 import { logoutCustomer } from '../../lib/auth';
@@ -18,19 +20,12 @@ import { fetchMyOrders } from '../../lib/orders';
 import { profileFormToPatch, profileToForm, type ProfileForm } from '../../lib/profile-map';
 import type { CustomerOrder, CustomerProfile } from '../../lib/schemas';
 import { restoreSession } from '../../lib/session';
+import { trUpper } from '../../lib/text';
 import { useAuthBootstrap, useCustomerSession } from '../../lib/use-session';
 import { colors, fonts, minTouch, radius, space } from '../../theme';
 
 type AccountIcon = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
-/**
- * Customer account hub.
- *
- * Mirrors the Web `/account` information architecture — identity, then a
- * status strip that says what still needs attention, then the one thing people
- * edit most often, then membership, then the destinations. Implemented natively
- * in `StyleSheet` against `theme.ts`; no Web DOM or CSS is shared (ADR-008).
- */
 export default function AccountRoute() {
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<ScrollView>(null);
@@ -38,6 +33,8 @@ export default function AccountRoute() {
   const router = useRouter();
   const session = useCustomerSession();
   const bootstrap = useAuthBootstrap();
+  const cartCount = useCartCount();
+
   const [profile, setProfile] = useState<CustomerProfile | null>(null);
   const [points, setPoints] = useState<string | null>(null);
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
@@ -156,70 +153,75 @@ export default function AccountRoute() {
 
   if (!session) {
     return (
-      <ScrollView
-        contentContainerStyle={[
-          styles.scroll,
-          { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 32 },
-        ]}
-      >
-        <View style={styles.pageHeading}>
-          <Text style={styles.brand}>BURGER HOME</Text>
-          <Text style={styles.headline}>Hesabın burada</Text>
-          <Text style={styles.body}>
-            Giriş yap; adreslerini, tercihlerini ve siparişlerini tek yerden yönet.
-          </Text>
-        </View>
-        <View style={styles.guestPanel}>
-          <View style={styles.guestMark}>
-            <MaterialCommunityIcons name="account-outline" size={28} color={colors.onMustard} />
+      <View style={styles.screenRoot}>
+        <ScrollView
+          contentContainerStyle={[
+            styles.scroll,
+            { paddingTop: insets.top + 18, paddingBottom: cartCount > 0 ? 104 : 32 },
+          ]}
+        >
+          <View style={styles.pageHeading}>
+            <Text style={styles.eyebrow}>{trUpper('BURGER HOME')}</Text>
+            <Text style={styles.headline}>{trUpper('Hesabın Burada')}</Text>
+            <Text style={styles.body}>
+              Giriş yap; adreslerini, tercihlerini, Ateş Çarkı ödüllerini ve siparişlerini tek
+              yerden yönet.
+            </Text>
           </View>
-          <View style={styles.guestCopy}>
-            <Text style={styles.guestTitle}>Üyeliğine devam et</Text>
-            <Text style={styles.body}>Sipariş geçmişin ve avantajların seni bekliyor.</Text>
-          </View>
-          <MustardButton
-            label="Giriş yap / kayıt ol"
-            onPress={() => router.push({ pathname: '/auth', params: { next: '/(tabs)/account' } })}
-          />
-        </View>
-        <View style={styles.menuGroup}>
-          <Text style={styles.section}>Misafir olarak keşfet</Text>
-          <View style={styles.destinationList}>
-            <AccountDestination
-              icon="shopping-outline"
-              title="Siparişler"
-              subtitle="Geçmiş ve takip"
-              onPress={() => router.push('/(tabs)/orders')}
-            />
-            <AccountDestination
-              icon="storefront-outline"
-              title="Şubeler & hikâye"
-              onPress={() => router.push('/branches')}
-            />
-            <AccountDestination
-              icon="tag-outline"
-              title="Fırsatlar"
-              onPress={() => router.push('/deals')}
-            />
-            <AccountDestination
-              icon="qrcode"
-              title="Masa kodu"
-              subtitle="Giriş yapmadan kullan"
-              onPress={() => router.push('/table')}
-            />
-            <AccountDestination
-              icon="file-document-outline"
-              title="Yasal bilgiler"
-              onPress={() => router.push('/legal')}
-            />
-            <AccountDestination
-              icon="information-outline"
-              title="Alerjen rehberi"
-              onPress={() => router.push('/legal/allergens')}
+          <View style={styles.guestPanel}>
+            <View style={styles.guestMark}>
+              <MaterialCommunityIcons name="account-outline" size={28} color={colors.onMustard} />
+            </View>
+            <View style={styles.guestCopy}>
+              <Text style={styles.guestTitle}>Üyeliğine devam et</Text>
+              <Text style={styles.body}>Sipariş geçmişin ve avantajların seni bekliyor.</Text>
+            </View>
+            <MustardButton
+              label="Giriş yap / kayıt ol"
+              onPress={() => router.push({ pathname: '/auth', params: { next: '/(tabs)/account' } })}
             />
           </View>
-        </View>
-      </ScrollView>
+          <View style={styles.menuGroup}>
+            <Text style={styles.section}>{trUpper('Misafir olarak keşfet')}</Text>
+            <View style={styles.destinationList}>
+              <AccountDestination
+                icon="shopping-outline"
+                title="Siparişler"
+                subtitle="Geçmiş ve takip"
+                onPress={() => router.push('/(tabs)/orders')}
+              />
+              <AccountDestination
+                icon="storefront-outline"
+                title="Şubeler & hikâye"
+                subtitle="Şube bulucu, saatler ve yol tarifi"
+                onPress={() => router.push('/branches')}
+              />
+              <AccountDestination
+                icon="tag-outline"
+                title="Fırsatlar"
+                onPress={() => router.push('/(tabs)/deals')}
+              />
+              <AccountDestination
+                icon="qrcode"
+                title="Masa kodu"
+                subtitle="Giriş yapmadan kullan"
+                onPress={() => router.push('/table')}
+              />
+              <AccountDestination
+                icon="file-document-outline"
+                title="Yasal bilgiler"
+                onPress={() => router.push('/legal')}
+              />
+              <AccountDestination
+                icon="information-outline"
+                title="Alerjen rehberi"
+                onPress={() => router.push('/legal/allergens')}
+              />
+            </View>
+          </View>
+        </ScrollView>
+        <FloatingMiniCart bottom={12} />
+      </View>
     );
   }
 
@@ -250,19 +252,17 @@ export default function AccountRoute() {
         onScroll={top.onScroll}
         contentContainerStyle={[
           styles.scroll,
-          { paddingTop: insets.top + 14, paddingBottom: insets.bottom + 36 },
+          { paddingTop: insets.top + 14, paddingBottom: cartCount > 0 ? 104 : 36 },
         ]}
       >
         <View style={styles.pageHeading}>
-          <Text style={styles.eyebrow}>BURGER HOME</Text>
-          <Text style={styles.headline}>HESABIM</Text>
-          <Text style={styles.body}>Profilini, siparişlerini ve üyelik avantajlarını yönet.</Text>
+          <Text style={styles.eyebrow}>{trUpper('BURGER HOME')}</Text>
+          <Text style={styles.headline}>{trUpper('Hesabım')}</Text>
         </View>
 
-        {/* Primary region: the thing people edit most often. */}
         {editing ? (
           <View style={styles.profilePanel}>
-            <Text style={styles.section}>Kişisel bilgiler</Text>
+            <Text style={styles.section}>{trUpper('Kişisel bilgiler')}</Text>
             <FormField
               label="Görünen ad"
               value={form.displayName}
@@ -284,7 +284,7 @@ export default function AccountRoute() {
             <SecondaryButton label="Vazgeç" onPress={() => setEditing(false)} />
           </View>
         ) : (
-          <View style={styles.profilePanel}>
+          <View style={styles.vipCard}>
             <View style={styles.identityRow}>
               <View style={styles.avatar}>
                 <Text style={styles.avatarInitial}>
@@ -299,12 +299,24 @@ export default function AccountRoute() {
                   {profile.email ?? profile.phone ?? 'İletişim bilgisi ekle'}
                 </Text>
               </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Bilgileri düzenle"
+                onPress={() => {
+                  haptic.light();
+                  setEditing(true);
+                }}
+                style={styles.editBadge}
+              >
+                <MaterialCommunityIcons name="pencil-outline" size={16} color={colors.mustard} />
+              </Pressable>
             </View>
-            <View style={styles.readOnlyRow}>
-              <Text style={styles.meta}>Telefon</Text>
-              <View style={styles.readOnlyLine}>
-                <Text style={styles.body} numberOfLines={1}>
-                  {profile.phone ?? 'Telefon eklenmemiş'}
+
+            <View style={styles.vipStatsRow}>
+              <View style={styles.readOnlyBox}>
+                <Text style={styles.meta}>Telefon</Text>
+                <Text style={styles.phoneValue} numberOfLines={1}>
+                  {profile.phone ?? 'Eklenmemiş'}
                 </Text>
                 <View style={styles.dotRow}>
                   <View style={[styles.dot, phoneVerified ? styles.dotOn : styles.dotOff]} />
@@ -313,15 +325,46 @@ export default function AccountRoute() {
                   </Text>
                 </View>
               </View>
+
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  haptic.light();
+                  router.push('/account/club');
+                }}
+                style={styles.clubPointsBox}
+              >
+                <Text style={styles.clubLabel}>{trUpper('Club Puanı')}</Text>
+                <Text style={styles.clubPointsValue}>{points ?? '0'}</Text>
+                <Text style={styles.clubLink}>Ayrıcalıklar →</Text>
+              </Pressable>
             </View>
             {error ? <Text style={styles.error}>{error}</Text> : null}
-            <MustardButton label="Bilgileri düzenle" onPress={() => setEditing(true)} />
           </View>
         )}
 
+        <View style={styles.quickGrid}>
+          <QuickTile
+            icon="map-marker-outline"
+            title="Adreslerim"
+            onPress={() => router.push('/account/addresses')}
+          />
+          <QuickTile
+            icon="heart-outline"
+            title="Favoriler"
+            onPress={() => router.push('/account/favorites')}
+          />
+          <QuickTile
+            icon="creation"
+            title="Ateş Çarkı"
+            onPress={() => router.push('/account/spin')}
+          />
+          <QuickTile icon="qrcode" title="Masa QR" onPress={() => router.push('/table')} />
+        </View>
+
         <View style={styles.ordersPanel}>
           <View style={styles.panelHead}>
-            <Text style={styles.section}>Son siparişler</Text>
+            <Text style={styles.section}>{trUpper('Son siparişler')}</Text>
             <Pressable
               accessibilityRole="button"
               hitSlop={8}
@@ -372,29 +415,9 @@ export default function AccountRoute() {
           )}
         </View>
 
-        {/* Membership band — mirrors the Web wide band. */}
-        <Pressable
-          accessibilityRole="button"
-          style={styles.clubBand}
-          onPress={() => router.push('/account/club')}
-        >
-          <View style={styles.clubMark}>
-            <MaterialCommunityIcons name="fire" size={20} color={colors.onMustard} />
-          </View>
-          <View style={styles.copy}>
-            <Text style={styles.meta}>BURGER HOME CLUB</Text>
-            <Text style={styles.clubTitle}>Ayrıcalıklarını gör</Text>
-          </View>
-          <View style={styles.clubPoints}>
-            <Text style={styles.clubPointsValue}>{points ?? '—'}</Text>
-            <Text style={styles.meta}>puan</Text>
-          </View>
-        </Pressable>
-
         <View style={styles.menuGroup}>
           <View style={styles.panelHead}>
-            <Text style={styles.section}>Hesap</Text>
-            <Text style={styles.groupHint}>Kişisel bilgilerin ve güvenliğin</Text>
+            <Text style={styles.section}>{trUpper('Hesap ve Tercihler')}</Text>
           </View>
           <View style={styles.destinationList}>
             <AccountDestination
@@ -402,12 +425,6 @@ export default function AccountRoute() {
               title="Kişisel bilgiler"
               subtitle={[profile.phone, profile.email].filter(Boolean).join(' · ') || 'Eksik bilgi'}
               onPress={() => setEditing(true)}
-            />
-            <AccountDestination
-              icon="map-marker-outline"
-              title="Adresler"
-              subtitle="Teslimat adreslerin ve bina kodu"
-              onPress={() => router.push('/account/addresses')}
             />
             <AccountDestination
               icon="cog-outline"
@@ -419,35 +436,29 @@ export default function AccountRoute() {
               title="Güvenlik ve şifre"
               onPress={() => router.push('/account/security')}
             />
+            <AccountDestination
+              icon="bell-outline"
+              title="Bildirim kutusu"
+              onPress={() => router.push('/account/notifications')}
+            />
           </View>
         </View>
 
         <View style={styles.menuGroup}>
           <View style={styles.panelHead}>
-            <Text style={styles.section}>Ayrıcalıklar ve destek</Text>
-            <Text style={styles.groupHint}>Üyelik, keşif ve yardım</Text>
+            <Text style={styles.section}>{trUpper('Keşif, Destek ve Yasal')}</Text>
           </View>
           <View style={styles.destinationList}>
             <AccountDestination
-              icon="star-circle-outline"
-              title="BURGER HOME CLUB"
-              subtitle="Puanlarını ve üyelik avantajlarını gör"
-              onPress={() => router.push('/account/club')}
+              icon="storefront-outline"
+              title="Şubeler & hikâye"
+              subtitle="Şube bulucu, saatler ve yol tarifi"
+              onPress={() => router.push('/branches')}
             />
             <AccountDestination
-              icon="creation"
-              title="Ateş Çarkı"
-              onPress={() => router.push('/account/spin')}
-            />
-            <AccountDestination
-              icon="heart-outline"
-              title="Favoriler"
-              onPress={() => router.push('/account/favorites')}
-            />
-            <AccountDestination
-              icon="bell-outline"
-              title="Bildirimler"
-              onPress={() => router.push('/account/notifications')}
+              icon="tag-outline"
+              title="Fırsatlar & kampanyalar"
+              onPress={() => router.push('/(tabs)/deals')}
             />
             <AccountDestination
               icon="lifebuoy"
@@ -455,10 +466,14 @@ export default function AccountRoute() {
               onPress={() => router.push('/account/support')}
             />
             <AccountDestination
-              icon="qrcode"
-              title="Masa kodu"
-              subtitle="Gel-al ve teslimat seçimini etkilemez"
-              onPress={() => router.push('/table')}
+              icon="information-outline"
+              title="Alerjen rehberi"
+              onPress={() => router.push('/legal/allergens')}
+            />
+            <AccountDestination
+              icon="file-document-outline"
+              title="Yasal bilgiler"
+              onPress={() => router.push('/legal')}
             />
           </View>
         </View>
@@ -473,8 +488,30 @@ export default function AccountRoute() {
           <Text style={styles.logoutLabel}>{loggingOut ? 'Çıkış yapılıyor…' : 'Çıkış yap'}</Text>
         </Pressable>
       </ScrollView>
-      <ScrollToTopFab visible={top.visible} scrollRef={scrollRef} bottom={insets.bottom + 88} />
+
+      <FloatingMiniCart bottom={12} />
+      <ScrollToTopFab visible={top.visible} scrollRef={scrollRef} bottom={cartCount > 0 ? 78 : 16} />
     </View>
+  );
+}
+
+function QuickTile(props: { icon: AccountIcon; title: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => {
+        haptic.light();
+        props.onPress();
+      }}
+      style={({ pressed }) => [styles.quickTile, pressed && styles.destinationPressed]}
+    >
+      <View style={styles.quickIcon}>
+        <MaterialCommunityIcons name={props.icon} size={20} color={colors.mustard} />
+      </View>
+      <Text style={styles.quickTitle} numberOfLines={1}>
+        {props.title}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -508,24 +545,30 @@ function AccountDestination(props: {
 const styles = StyleSheet.create({
   screenRoot: { flex: 1, backgroundColor: colors.canvas },
   root: { flex: 1, backgroundColor: colors.canvas, justifyContent: 'center' },
-  scroll: { paddingHorizontal: space.gutter, gap: space.lg },
-  pageHeading: { gap: 5 },
+  scroll: { paddingHorizontal: space.gutter, gap: space.md },
+  pageHeading: { gap: 4 },
   eyebrow: {
     fontFamily: fonts.jakartaBold,
-    fontSize: 11,
-    letterSpacing: 1.5,
+    fontSize: 10,
+    letterSpacing: 1.4,
     color: colors.mustard,
-    textTransform: 'uppercase',
   },
-  brand: { fontFamily: fonts.anton, fontSize: 27, color: colors.mustard, letterSpacing: 0.4 },
   headline: {
     fontFamily: fonts.anton,
-    fontSize: 32,
-    letterSpacing: 0.5,
+    fontSize: 30,
+    letterSpacing: 0.4,
     color: colors.onSurface,
   },
   body: { fontFamily: fonts.jakarta, fontSize: 14, color: colors.ash, lineHeight: 20 },
 
+  vipCard: {
+    gap: 12,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.goldBorder,
+    backgroundColor: colors.surface,
+    padding: space.md,
+  },
   profilePanel: {
     gap: space.md,
     borderRadius: radius.xl,
@@ -534,39 +577,114 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     padding: space.md,
   },
-  identityRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  identityRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   avatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     backgroundColor: colors.mustard,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: colors.mustardGlowSoft,
   },
-  avatarInitial: { fontFamily: fonts.anton, fontSize: 24, color: colors.onMustard },
-  memberCopy: { flex: 1, minWidth: 0, gap: 3 },
+  avatarInitial: { fontFamily: fonts.anton, fontSize: 22, color: colors.onMustard },
+  memberCopy: { flex: 1, minWidth: 0, gap: 2 },
   name: { fontFamily: fonts.jakartaBold, fontSize: 17, color: colors.onSurface },
   meta: { fontFamily: fonts.jakarta, fontSize: 12, color: colors.ash },
-  metaOn: { fontFamily: fonts.jakarta, fontSize: 12, color: colors.ash },
-  metaWarn: { fontFamily: fonts.jakarta, fontSize: 12, color: colors.warn },
-  readOnlyRow: {
-    gap: 6,
+  metaOn: { fontFamily: fonts.jakarta, fontSize: 11.5, color: colors.ok },
+  metaWarn: { fontFamily: fonts.jakarta, fontSize: 11.5, color: colors.warn },
+  editBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.surfaceHigh,
+    borderWidth: 1,
+    borderColor: colors.hairlineBright,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  vipStatsRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  readOnlyBox: {
+    flex: 1.15,
+    gap: 4,
     borderRadius: radius.lg,
     backgroundColor: colors.surfaceLow,
-    padding: space.md,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: colors.hairline,
   },
-  readOnlyLine: {
+  phoneValue: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 13,
+    color: colors.onSurface,
+    fontVariant: ['tabular-nums'],
+  },
+  dotRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  dotOn: { backgroundColor: colors.ok },
+  dotOff: { borderWidth: 1, borderColor: colors.warn },
+  clubPointsBox: {
+    flex: 0.85,
+    borderRadius: radius.lg,
+    backgroundColor: colors.goldSoft,
+    borderWidth: 1,
+    borderColor: colors.goldBorder,
+    padding: 12,
+    justifyContent: 'space-between',
+  },
+  clubLabel: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 9.5,
+    letterSpacing: 0.6,
+    color: colors.mustard,
+  },
+  clubPointsValue: {
+    fontFamily: fonts.anton,
+    fontSize: 26,
+    color: colors.onSurface,
+    lineHeight: 30,
+    fontVariant: ['tabular-nums'],
+  },
+  clubLink: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 11,
+    color: colors.mustard,
+  },
+
+  quickGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  quickTile: {
+    width: '47%',
+    flexGrow: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
+    gap: 10,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+    borderRadius: radius.xl,
+    padding: 12,
+    minHeight: 56,
   },
-  dotRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  dot: { width: 6, height: 6, borderRadius: 3 },
-  dotOn: { backgroundColor: colors.mustard },
-  dotOff: { borderWidth: 1, borderColor: colors.outline },
+  quickIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: radius.md,
+    backgroundColor: colors.surfaceHigh,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quickTitle: {
+    flex: 1,
+    fontFamily: fonts.jakartaBold,
+    fontSize: 13,
+    color: colors.onSurface,
+  },
 
   ordersPanel: {
     gap: space.sm,
@@ -590,30 +708,13 @@ const styles = StyleSheet.create({
   },
   copy: { flex: 1, minWidth: 0, gap: 3 },
   label: { fontFamily: fonts.jakartaSemibold, fontSize: 14, color: colors.onSurface },
-  amount: { fontFamily: fonts.jakartaBold, fontSize: 14, color: colors.onSurface },
+  amount: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 14,
+    color: colors.mustard,
+    fontVariant: ['tabular-nums'],
+  },
   link: { fontFamily: fonts.jakartaBold, fontSize: 12, color: colors.mustard },
-
-  clubBand: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    backgroundColor: colors.surface,
-    padding: space.md,
-  },
-  clubMark: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: colors.flame,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  clubTitle: { fontFamily: fonts.jakartaBold, fontSize: 15, color: colors.onSurface },
-  clubPoints: { alignItems: 'flex-end' },
-  clubPointsValue: { fontFamily: fonts.anton, fontSize: 24, color: colors.mustard },
 
   guestPanel: {
     borderRadius: radius.xl,
@@ -640,9 +741,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     letterSpacing: 0.5,
     color: colors.onSurface,
-    textTransform: 'uppercase',
   },
-  groupHint: { fontFamily: fonts.jakarta, fontSize: 12, color: colors.ash },
   destinationList: {
     overflow: 'hidden',
     borderRadius: radius.xl,
@@ -651,7 +750,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   destination: {
-    minHeight: 64,
+    minHeight: 60,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
@@ -662,19 +761,19 @@ const styles = StyleSheet.create({
   },
   destinationPressed: { backgroundColor: colors.surfaceHigh },
   destinationIcon: {
-    width: 40,
-    height: 40,
+    width: 38,
+    height: 38,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.md,
     backgroundColor: colors.surfaceHigh,
   },
-  destinationCopy: { flex: 1, minWidth: 0, gap: 3 },
+  destinationCopy: { flex: 1, minWidth: 0, gap: 2 },
   destinationTitle: { fontFamily: fonts.jakartaSemibold, fontSize: 14, color: colors.onSurface },
   destinationSubtitle: {
     fontFamily: fonts.jakarta,
     fontSize: 12,
-    lineHeight: 17,
+    lineHeight: 16,
     color: colors.ash,
   },
   error: { fontFamily: fonts.jakarta, fontSize: 13, color: colors.error },
@@ -686,8 +785,8 @@ const styles = StyleSheet.create({
     gap: 9,
     borderRadius: radius.xl,
     borderWidth: 1,
-    borderColor: 'rgba(255,87,34,0.3)',
-    backgroundColor: 'rgba(255,87,34,0.06)',
+    borderColor: colors.dangerBorder,
+    backgroundColor: colors.dangerContainer,
   },
-  logoutLabel: { fontFamily: fonts.jakartaBold, fontSize: 13, color: colors.flame },
+  logoutLabel: { fontFamily: fonts.jakartaBold, fontSize: 13, color: colors.danger },
 });

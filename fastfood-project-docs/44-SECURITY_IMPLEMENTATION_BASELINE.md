@@ -64,7 +64,7 @@ Rate limits consider account/phone, IP, device/session, and endpoint risk as app
 
 ## 8. Headers
 
-Web/API deployments use secure HTTP headers. CSP must explicitly account for iyzico/Google Maps assets and be tested rather than disabled globally.
+Web/API deployments use secure HTTP headers. CSP must explicitly account for iyzico checkout assets, **MapLibre GL** (self-hosted npm bundles and workers), **OpenFreeMap** (or configured) **tile and font endpoints**, and any legacy Google embeds until map migration completes. CSP must be tested rather than disabled globally.
 
 ## 9. File upload
 

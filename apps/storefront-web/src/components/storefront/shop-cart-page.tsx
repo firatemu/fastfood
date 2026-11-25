@@ -212,7 +212,7 @@ function ShopCartContents() {
               </span>
             </div>
             <nav
-              className="flex items-center gap-2 sm:gap-4 font-label-md text-label-md uppercase overflow-x-auto pb-1 sm:pb-0"
+              className="sf-chip-scroll flex items-center gap-2 sm:gap-4 font-label-md text-[11px] sm:text-label-md uppercase overflow-x-auto pb-1 sm:pb-0"
               aria-label="Sipariş adımları"
             >
               {STEPS.map((step, index) => (
@@ -537,10 +537,10 @@ function ShopCartContents() {
                     Genel Toplam
                   </span>
                   <span className="font-label-sm text-[10px] text-neutral-400">
-                    KDV ve Vergiler Dahil · checkout kesinler
+                    KDV ve vergiler dahil · ödemede kesinleşir
                   </span>
                 </div>
-                <span className="font-anton text-3xl md:text-4xl text-amber-400 tracking-tight leading-none drop-shadow-sm">
+                <span className="font-anton text-2xl sm:text-3xl md:text-4xl text-amber-400 tracking-tight leading-none whitespace-nowrap tabular-nums drop-shadow-sm">
                   {formatTryMinor(payable, currency)}
                 </span>
               </div>

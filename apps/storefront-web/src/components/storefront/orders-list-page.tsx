@@ -150,7 +150,7 @@ export function OrdersListPage() {
               <p className="ff-empty-text">
                 İlk siparişini verdiğinde sipariş numarası, durum ve tutar burada listelenir.
               </p>
-              <Link href="/" className="ff-btn ff-btn-outline ff-btn-sm">
+              <Link href="/menu" className="ff-btn ff-btn-outline ff-btn-sm">
                 Menüye git
               </Link>
             </div>

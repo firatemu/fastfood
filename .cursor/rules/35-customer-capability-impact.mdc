@@ -1,0 +1,48 @@
+---
+description: Classify storefront-web vs customer-mobile impact for every customer-facing capability change.
+alwaysApply: true
+---
+
+# FASTFOOD — Customer capability impact (Web + Mobile)
+
+When a task changes a customer-facing capability in Web, Backend, or shared
+customer logic, evaluate **both** clients in the same task. Do not wait for a
+second human prompt to consider Mobile.
+
+| Client | Path |
+| --- | --- |
+| Web | `apps/storefront-web` |
+| Mobile | `apps/customer-mobile` |
+
+Allowed impact labels (exactly one per client):
+
+- `CHANGE_REQUIRED` — this client must be implemented or updated
+- `AUTOMATICALLY_SUPPORTED` — same API/behavior already works; no client change
+- `NOT_APPLICABLE` — platform-specific (e.g. Expo camera, Android Back, FCM)
+
+If `CHANGE_REQUIRED`, implement it in the same task unless an external provider
+blocks it, a platform prerequisite is unavailable, or the human defers it.
+
+Do **not** consider a cross-platform customer capability complete until both
+rows exist. Record the classification in the work-item report.
+
+Before editing customer UI, produce the Sync Plan required by
+`.cursor/rules/45-customer-ui-sync.mdc` (capability id, Web files, Mobile
+files, shared contract deltas, registry row to update, verification gates).
+The plan is recorded in the work-item report.
+
+Do not use `NOT_APPLICABLE` to mean required-but-blocked. Use
+`CHANGE_REQUIRED` + `EXTERNAL_PROVIDER_BLOCKED`.
+
+Update `packages/contracts/src/customer-capability-registry.ts` and
+`docs/customer-platform/CUSTOMER_CAPABILITY_MATRIX.md` when impact or status
+changes. Run `pnpm check:customer-platform`.
+
+Admin, Operations, courier-mobile, and kitchen are out of this rule unless
+the change actually ships a customer UI there.
+
+Do not copy Web DOM/CSS into React Native, or native chrome into Storefront.
+Same backend APIs; independent visual systems (ADR-008).
+
+Canonical policy: `docs/customer-platform/README.md`.
+AI prompt: `ai-prompts/CUSTOMER_CROSS_PLATFORM_CHANGE_RULE.md`.

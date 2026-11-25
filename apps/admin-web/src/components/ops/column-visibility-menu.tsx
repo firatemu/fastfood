@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type RefObject } from 'react';
 
+import { cn } from '../../lib/cn';
 import {
   COLUMNS,
   defaultVisibility,
@@ -12,8 +13,9 @@ import {
   type ColumnId,
   type ColumnVisibility,
 } from '../../lib/column-prefs';
+import { Button } from '../ui/button';
 
-import styles from './column-visibility-menu.module.css';
+import { OpsIcon } from './ops-icon';
 
 export interface ColumnVisibilityMenuProps {
   open: boolean;
@@ -40,76 +42,73 @@ export function ColumnVisibilityMenu(props: ColumnVisibilityMenuProps) {
 
   return (
     <div
-      className={styles.menu}
+      className="fixed z-50 w-[min(20.75rem,calc(100vw-1.5rem))] rounded-lg border border-border bg-surface-raised p-4 shadow-lg"
       role="dialog"
       aria-label="Kolon görünürlüğü"
       aria-modal="false"
       style={{ top: `${props.anchorTop}px`, left: `${props.anchorLeft}px` }}
       data-ff-columns-menu="open"
     >
-      <header className={styles.header}>
-        <span className={styles.headerIcon} aria-hidden="true">
+      <header className="mb-3 flex items-start gap-3">
+        <span
+          className="flex size-9 items-center justify-center rounded-md border border-border bg-surface-sunken text-foreground-muted"
+          aria-hidden="true"
+        >
           <span className="material-symbols-outlined">view_column</span>
         </span>
-        <div className={styles.headerText}>
-          <strong>Tablo kolonları</strong>
-          <span>{visibleCount} alan görünür</span>
+        <div className="min-w-0 flex-1">
+          <strong className="block text-sm text-foreground">Tablo kolonları</strong>
+          <span className="text-xs text-foreground-muted">{visibleCount} alan görünür</span>
         </div>
-        <button type="button" className={styles.close} aria-label="Menüyü kapat" onClick={close}>
-          <span className="material-symbols-outlined" aria-hidden="true">
-            close
-          </span>
-        </button>
+        <Button type="button" variant="ghost" size="sm" aria-label="Menüyü kapat" onClick={close}>
+          <OpsIcon name="close" />
+        </Button>
       </header>
-      <p className={styles.hint}>
+      <p className="mb-3 text-xs text-foreground-muted">
         İş akışına göre alanları açıp kapatın. Seçiminiz bu tarayıcıda saklanır.
       </p>
-      <ul className={styles.list}>
+      <ul className="max-h-64 space-y-1 overflow-auto">
         {COLUMNS.map((col) => {
           const enabled = col.locked ? true : props.visibility[col.id];
           return (
-            <li key={col.id} className={styles.item}>
-              <label className={styles.option}>
+            <li key={col.id}>
+              <label
+                className={cn(
+                  'flex cursor-pointer items-center gap-2 rounded-md border border-transparent px-2 py-2 hover:border-border hover:bg-surface-sunken',
+                  col.locked && 'opacity-80',
+                )}
+              >
                 <input
                   type="checkbox"
                   ref={col.id === firstToggleId ? firstToggleRef : undefined}
-                  className={styles.checkbox}
+                  className="size-4 rounded border-border"
                   checked={enabled}
                   disabled={col.locked}
                   onChange={() => props.onChange(toggleVisibility(props.visibility, col.id))}
                   data-ff-toggle-column={col.id}
                 />
-                <span className={styles.optionCopy}>
-                  <strong>{col.label}</strong>
-                  <span>{col.description}</span>
+                <span className="min-w-0 flex-1">
+                  <strong className="block text-sm text-foreground">{col.label}</strong>
+                  <span className="text-xs text-foreground-muted">{col.description}</span>
                 </span>
-                <span className={styles.switch} aria-hidden="true">
-                  <span />
-                </span>
-                {col.locked ? <span className={styles.locked}>Sabit</span> : null}
+                {col.locked ? (
+                  <span className="text-xs font-medium text-foreground-subtle">Sabit</span>
+                ) : null}
               </label>
             </li>
           );
         })}
       </ul>
-      <footer className={styles.footer}>
+      <footer className="mt-3 flex items-center justify-between border-t border-border pt-3 text-xs text-foreground-muted">
         <span>Tablo görünümü</span>
-        <button type="button" onClick={reset}>
+        <Button type="button" variant="ghost" size="sm" onClick={reset}>
           Varsayılana dön
-        </button>
+        </Button>
       </footer>
     </div>
   );
 }
 
-/**
- * Sticky-state hook for the column visibility menu: stores the
- * visibility map in `localStorage` and exposes a single setter.
- *
- * `mounted` lets the consumer avoid an SSR/hydration mismatch — the
- * menu should only render after the client has read the persisted
- * value.
- */
 export function useColumnVisibility(): {
   mounted: boolean;
   visibility: ColumnVisibility;
@@ -140,13 +139,6 @@ export function useColumnVisibility(): {
   };
 }
 
-/**
- * Lightweight hook for the menu open/close state.
- *
- * The trigger ref is owned by the caller and passed in: that keeps the
- * ref a ref instead of a value read during render, while this hook
- * only measures it from event handlers and effects to place the menu.
- */
 export function useColumnMenuAnchor(triggerRef: RefObject<HTMLButtonElement | null>) {
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState<{ top: number; left: number }>({ top: 0, left: 0 });

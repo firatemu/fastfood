@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  flexRender,
   getCoreRowModel,
   getPaginationRowModel,
   getSortedRowModel,
@@ -11,27 +10,34 @@ import {
   type SortingState,
   type VisibilityState,
 } from '@tanstack/react-table';
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { z } from 'zod';
 
 import { errorMessage, type LoadState } from '../../../components/async-boundary';
+import { OpsIcon } from '../../../components/ops/ops-icon';
 import { useOpsSync } from '../../../components/ops/ops-sync';
-import { useOpsToast } from '../../../components/ops/ops-toast';
-import { createAdminClient } from '../../../lib/api';
+import { CorporateDataTable } from '../../../components/pilot/corporate-data-table';
 import {
-  adminAllergensSchema,
-  adminProductsSchema,
-  allergenCreateSchema,
-  allergenDeleteSchema,
-  allergenProductLinkSchema,
-} from '../../../lib/schemas';
+  ColumnVisibilityMenu,
+  ListPaginationFooter,
+  ListSearchField,
+  PilotListCard,
+  PilotListPageHeader,
+  PilotPage,
+  SegmentedFilter,
+} from '../../../components/pilot/list-page-chrome';
+import { Button } from '../../../components/ui/button';
+import { EmptyState } from '../../../components/ui/empty-state';
+import { ErrorState } from '../../../components/ui/error-state';
+import { createAdminClient } from '../../../lib/api';
+import { cn } from '../../../lib/cn';
+import { adminAllergensSchema, adminProductsSchema } from '../../../lib/schemas';
 import { useDeferredLoad } from '../../../lib/use-deferred-load';
 
-import styles from './allergens.module.css';
+import { AllergenEditorDialog, type AllergenDialogState } from './allergen-editor-dialog';
 
 type Allergen = z.infer<typeof adminAllergensSchema>['data'][number];
 type Product = z.infer<typeof adminProductsSchema>['data'][number];
-type DialogState = { kind: 'create' } | { kind: 'edit'; id: string } | null;
 type LinkFilter = 'all' | 'linked' | 'unlinked';
 
 const EMPTY_ALLERGENS: Allergen[] = [];
@@ -39,26 +45,16 @@ const PAGE_SIZES = [10, 20, 50];
 
 export default function AllergensPage() {
   const { markStale, markSynced, registerRefresh } = useOpsSync();
-  const toast = useOpsToast();
   const [state, setState] = useState<LoadState<Allergen[]>>({ status: 'loading' });
   const [products, setProducts] = useState<Product[] | null>(null);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<LinkFilter>('all');
   const [sorting, setSorting] = useState<SortingState>([{ id: 'name', desc: false }]);
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 10 });
-  const [visibility, setVisibility] = useState<VisibilityState>({});
-  const [columnsOpen, setColumnsOpen] = useState(false);
-  const [dialog, setDialog] = useState<DialogState>(null);
-  const [tab, setTab] = useState<'details' | 'products'>('details');
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [productQuery, setProductQuery] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [busyProductId, setBusyProductId] = useState<string | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const columnMenuRef = useRef<HTMLDivElement>(null);
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+  const [columnMenuOpen, setColumnMenuOpen] = useState(false);
+  const [dialog, setDialog] = useState<AllergenDialogState>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
 
   const load = useCallback(async () => {
     setState((current) => (current.status === 'ready' ? current : { status: 'loading' }));
@@ -90,29 +86,6 @@ export default function AllergensPage() {
   }, [load, registerRefresh]);
   useDeferredLoad(() => void load().catch(() => undefined), [load]);
 
-  useEffect(() => {
-    const node = dialogRef.current;
-    if (!node) return;
-    if (dialog && !node.open) node.showModal();
-    if (!dialog && node.open) node.close();
-  }, [dialog]);
-
-  useEffect(() => {
-    if (!columnsOpen) return;
-    const close = (event: MouseEvent) => {
-      if (!columnMenuRef.current?.contains(event.target as Node)) setColumnsOpen(false);
-    };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setColumnsOpen(false);
-    };
-    document.addEventListener('mousedown', close);
-    document.addEventListener('keydown', escape);
-    return () => {
-      document.removeEventListener('mousedown', close);
-      document.removeEventListener('keydown', escape);
-    };
-  }, [columnsOpen]);
-
   const allAllergens = state.status === 'ready' ? state.data : EMPTY_ALLERGENS;
   const filtered = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase('tr-TR');
@@ -128,13 +101,7 @@ export default function AllergensPage() {
     });
   }, [allAllergens, filter, query]);
 
-  const openEdit = useCallback((allergen: Allergen, trigger: HTMLButtonElement) => {
-    triggerRef.current = trigger;
-    setName(allergen.name);
-    setDescription(allergen.description ?? '');
-    setProductQuery('');
-    setConfirmDelete(false);
-    setTab('details');
+  const openEdit = useCallback((allergen: Allergen) => {
     setDialog({ kind: 'edit', id: allergen.id });
   }, []);
 
@@ -146,12 +113,19 @@ export default function AllergensPage() {
         header: 'Alerjen',
         enableHiding: false,
         cell: ({ row }) => (
-          <div className={styles.identity}>
-            <span className={styles.identityIcon} aria-hidden="true">
+          <button
+            type="button"
+            className="flex items-center gap-2 text-left"
+            onClick={() => openEdit(row.original)}
+          >
+            <span
+              className="flex size-8 items-center justify-center rounded-full bg-warning/15 text-xs font-bold text-warning"
+              aria-hidden
+            >
               !
             </span>
-            <strong>{row.original.name}</strong>
-          </div>
+            <strong className="text-sm">{row.original.name}</strong>
+          </button>
         ),
       },
       {
@@ -159,7 +133,7 @@ export default function AllergensPage() {
         accessorFn: (row) => row.description ?? '',
         header: 'Açıklama',
         cell: ({ row }) => (
-          <span className={row.original.description ? styles.description : styles.muted}>
+          <span className={cn('text-sm', row.original.description ? 'text-foreground' : 'text-foreground-subtle')}>
             {row.original.description || 'Açıklama eklenmedi'}
           </span>
         ),
@@ -169,19 +143,22 @@ export default function AllergensPage() {
         accessorFn: (row) => row.products.length,
         header: 'Bağlı ürünler',
         cell: ({ row }) => (
-          <div className={styles.productCell}>
-            <span className={row.original.products.length ? styles.count : styles.countEmpty}>
+          <div className="space-y-0.5">
+            <span
+              className={cn(
+                'font-mono text-sm font-semibold',
+                row.original.products.length ? 'text-foreground' : 'text-foreground-subtle',
+              )}
+            >
               {row.original.products.length}
             </span>
-            <span className={styles.productPreview}>
+            <span className="block max-w-[14rem] truncate text-xs text-foreground-muted">
               {row.original.products.length
                 ? row.original.products
                     .slice(0, 2)
                     .map((product) => product.name)
                     .join(', ') +
-                  (row.original.products.length > 2
-                    ? ' +' + (row.original.products.length - 2)
-                    : '')
+                  (row.original.products.length > 2 ? ` +${row.original.products.length - 2}` : '')
                 : 'Ürün bağlanmadı'}
             </span>
           </div>
@@ -193,588 +170,155 @@ export default function AllergensPage() {
         enableSorting: false,
         enableHiding: false,
         cell: ({ row }) => (
-          <button
-            type="button"
-            className={styles.rowAction}
-            onClick={(event) => openEdit(row.original, event.currentTarget)}
-            aria-label={row.original.name + ' alerjenini düzenle'}
-          >
-            Düzenle <span aria-hidden="true">↗</span>
-          </button>
+          <Button type="button" variant="ghost" size="sm" onClick={() => openEdit(row.original)}>
+            Düzenle <OpsIcon name="arrow_outward" />
+          </Button>
         ),
       },
     ],
     [openEdit],
   );
 
-  // TanStack returns a stateful table instance that React Compiler intentionally skips memoizing.
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data: filtered,
     columns,
-    state: { sorting, pagination, columnVisibility: visibility },
+    state: { sorting, pagination, columnVisibility },
     onSortingChange: setSorting,
     onPaginationChange: setPagination,
-    onColumnVisibilityChange: setVisibility,
+    onColumnVisibilityChange: setColumnVisibility,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
   });
 
-  const selected =
-    dialog?.kind === 'edit' ? allAllergens.find((item) => item.id === dialog.id) : null;
-  const linkedProductIds = new Set(selected?.products.map((product) => product.id) ?? []);
-  const visibleProducts = (products ?? [])
-    .filter((product) =>
-      product.name
-        .toLocaleLowerCase('tr-TR')
-        .includes(productQuery.trim().toLocaleLowerCase('tr-TR')),
-    )
-    .sort(
-      (a, b) =>
-        Number(linkedProductIds.has(b.id)) - Number(linkedProductIds.has(a.id)) ||
-        a.name.localeCompare(b.name, 'tr'),
-    );
-
-  function closeDialog() {
-    if (busy || busyProductId) return;
-    dialogRef.current?.close();
-    setDialog(null);
-    setConfirmDelete(false);
-    triggerRef.current?.focus();
-  }
-
-  function openCreate(trigger: HTMLButtonElement) {
-    triggerRef.current = trigger;
-    setName('');
-    setDescription('');
-    setProductQuery('');
-    setConfirmDelete(false);
-    setTab('details');
-    setDialog({ kind: 'create' });
-  }
-
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!name.trim()) {
-      toast.error('Alerjen adı zorunludur.');
-      return;
-    }
-    setBusy(true);
-    try {
-      const client = createAdminClient();
-      if (dialog?.kind === 'edit') {
-        await client.request({
-          method: 'PATCH',
-          path: 'admin/allergens/' + dialog.id,
-          body: { name: name.trim(), description: description.trim() || null },
-          schema: allergenCreateSchema,
-        });
-        await load();
-        toast.success('Alerjen bilgileri güncellendi.');
-        setDialog(null);
-        dialogRef.current?.close();
-        triggerRef.current?.focus();
-      } else {
-        const result = await client.request({
-          method: 'POST',
-          path: 'admin/allergens',
-          body: { name: name.trim(), description: description.trim() || undefined },
-          schema: allergenCreateSchema,
-        });
-        await load();
-        toast.success('Alerjen oluşturuldu. Şimdi ürün bağlantılarını düzenleyebilirsiniz.');
-        setDialog({ kind: 'edit', id: result.data.id });
-        setTab('products');
-      }
-    } catch (cause) {
-      toast.error(errorMessage(cause));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function toggleProduct(productId: string, linked: boolean) {
-    if (!selected) return;
-    setBusyProductId(productId);
-    try {
-      await createAdminClient().request({
-        method: linked ? 'DELETE' : 'POST',
-        path: 'admin/allergens/' + selected.id + '/products/' + productId,
-        schema: allergenProductLinkSchema,
-      });
-      await load();
-      toast.success(linked ? 'Ürün bağlantısı kaldırıldı.' : 'Alerjen ürüne bağlandı.');
-    } catch (cause) {
-      toast.error(errorMessage(cause));
-    } finally {
-      setBusyProductId(null);
-    }
-  }
-
-  async function remove() {
-    if (!selected || selected.products.length) return;
-    setBusy(true);
-    try {
-      await createAdminClient().request({
-        method: 'DELETE',
-        path: 'admin/allergens/' + selected.id,
-        schema: allergenDeleteSchema,
-      });
-      setDialog(null);
-      dialogRef.current?.close();
-      toast.success('Alerjen silindi.');
-      await load();
-      triggerRef.current?.focus();
-    } catch (cause) {
-      toast.error(errorMessage(cause));
-    } finally {
-      setBusy(false);
-      setConfirmDelete(false);
-    }
-  }
+  const columnItems = table
+    .getAllLeafColumns()
+    .filter((column) => column.getCanHide())
+    .map((column) => ({
+      id: column.id,
+      label: String(column.columnDef.header),
+      visible: column.getIsVisible(),
+      onChange: column.getToggleVisibilityHandler(),
+    }));
 
   return (
-    <main className={styles.page}>
-      <header className={styles.pageHeader}>
-        <div>
-          <div className={styles.breadcrumb}>
-            Katalog <span>/</span> Alerjenler
-          </div>
-          <h1>Alerjenler</h1>
-          <p>Ürünlerde gösterilen alerjen bilgilerini ve bağlantılarını yönetin.</p>
-        </div>
-        <button
-          type="button"
-          className={styles.primaryButton}
-          onClick={(event) => openCreate(event.currentTarget)}
-        >
-          <span aria-hidden="true">＋</span> Yeni alerjen
-        </button>
-      </header>
+    <PilotPage>
+      <PilotListPageHeader
+        title="Alerjenler"
+        description="Ürünlerde gösterilen alerjen bilgilerini ve bağlantılarını yönetin."
+        actions={
+          <Button type="button" onClick={() => setDialog({ kind: 'create' })}>
+            <OpsIcon name="add" /> Yeni alerjen
+          </Button>
+        }
+      />
 
-      <section className={styles.panel} aria-label="Alerjen kayıtları">
-        <div className={styles.panelHeader}>
-          <div>
-            <h2>Alerjen listesi</h2>
-            <p>Ürün bağlantıları burada yapılan değişikliklere göre güncellenir.</p>
-          </div>
-          <div className={styles.tools}>
-            <label className={styles.search}>
-              <span aria-hidden="true">⌕</span>
-              <input
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  table.setPageIndex(0);
-                }}
-                placeholder="Alerjen veya ürün ara"
-                aria-label="Alerjen ara"
-              />
-              {query && (
-                <button type="button" onClick={() => setQuery('')} aria-label="Aramayı temizle">
-                  ×
-                </button>
-              )}
-            </label>
-            <div className={styles.columnMenu} ref={columnMenuRef}>
-              <button
-                type="button"
-                className={styles.secondaryButton}
-                onClick={() => setColumnsOpen((value) => !value)}
-                aria-expanded={columnsOpen}
-              >
-                Sütunlar ▾
-              </button>
-              {columnsOpen && (
-                <div className={styles.columnMenuPanel} role="group" aria-label="Görünür sütunlar">
-                  {table
-                    .getAllLeafColumns()
-                    .filter((column) => column.getCanHide())
-                    .map((column) => (
-                      <label key={column.id}>
-                        <input
-                          type="checkbox"
-                          checked={column.getIsVisible()}
-                          onChange={column.getToggleVisibilityHandler()}
-                        />
-                        {String(column.columnDef.header)}
-                      </label>
-                    ))}
-                </div>
-              )}
-            </div>
-            <button
-              type="button"
-              className={styles.secondaryButton}
-              onClick={() => void load().catch(() => undefined)}
-            >
-              Yenile
-            </button>
-          </div>
-        </div>
-
-        <div className={styles.filterBar}>
-          <div className={styles.segmented} aria-label="Ürün bağlantısı filtresi">
-            {(
-              [
-                ['all', 'Tümü'],
-                ['linked', 'Ürüne bağlı'],
-                ['unlinked', 'Bağlantısız'],
-              ] as const
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                className={filter === value ? styles.filterActive : styles.filterButton}
-                onClick={() => {
-                  setFilter(value);
-                  table.setPageIndex(0);
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <span className={styles.resultCount}>{filtered.length} alerjen</span>
-        </div>
-
-        {state.status === 'loading' && (
-          <div className={styles.statePanel}>Alerjenler yükleniyor…</div>
-        )}
-        {state.status === 'error' && (
-          <div className={styles.statePanel}>
-            <strong>Alerjenler yüklenemedi</strong>
-            <span>{errorMessage(state.error)}</span>
-            <button type="button" onClick={() => void load().catch(() => undefined)}>
-              Tekrar dene
-            </button>
-          </div>
-        )}
-        {(state.status === 'ready' || state.status === 'empty') && (
+      <PilotListCard
+        title="Alerjen listesi"
+        description="Ürün bağlantıları burada yapılan değişikliklere göre güncellenir."
+        toolbar={
           <>
-            <div className={styles.tableScroll}>
-              <table className={styles.table} aria-label="Alerjen veri tablosu">
-                <thead>
-                  {table.getHeaderGroups().map((group) => (
-                    <tr key={group.id}>
-                      {group.headers.map((header) => (
-                        <th key={header.id}>
-                          <button
-                            type="button"
-                            className={styles.sortButton}
-                            disabled={!header.column.getCanSort()}
-                            onClick={header.column.getToggleSortingHandler()}
-                          >
-                            {flexRender(header.column.columnDef.header, header.getContext())}
-                            {header.column.getCanSort() && (
-                              <span aria-hidden="true">
-                                {header.column.getIsSorted() === 'asc'
-                                  ? '↑'
-                                  : header.column.getIsSorted() === 'desc'
-                                    ? '↓'
-                                    : '↕'}
-                              </span>
-                            )}
-                          </button>
-                        </th>
-                      ))}
-                    </tr>
-                  ))}
-                </thead>
-                <tbody>
-                  {table.getRowModel().rows.map((row) => (
-                    <tr key={row.id}>
-                      {row.getVisibleCells().map((cell) => (
-                        <td key={cell.id}>
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {!filtered.length && (
-                <div className={styles.statePanel}>
-                  <strong>
-                    {state.status === 'empty' ? 'Henüz alerjen yok' : 'Eşleşen alerjen yok'}
-                  </strong>
-                  <span>
-                    {state.status === 'empty'
-                      ? 'İlk alerjeni ekleyerek başlayın.'
-                      : 'Aramayı veya bağlantı filtresini değiştirin.'}
-                  </span>
-                </div>
-              )}
-            </div>
-            <footer className={styles.footer}>
-              <span>
-                Gösterilen {table.getRowModel().rows.length} / {filtered.length} kayıt
-              </span>
-              <div>
-                <label>
-                  Sayfa başına{' '}
-                  <select
-                    value={pagination.pageSize}
-                    onChange={(event) => table.setPageSize(Number(event.target.value))}
-                  >
-                    {PAGE_SIZES.map((size) => (
-                      <option key={size} value={size}>
-                        {size}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <button
-                  type="button"
-                  disabled={!table.getCanPreviousPage()}
-                  onClick={() => table.previousPage()}
-                  aria-label="Önceki sayfa"
-                >
-                  ‹
-                </button>
-                <span>
-                  {pagination.pageIndex + 1} / {table.getPageCount() || 1}
-                </span>
-                <button
-                  type="button"
-                  disabled={!table.getCanNextPage()}
-                  onClick={() => table.nextPage()}
-                  aria-label="Sonraki sayfa"
-                >
-                  ›
-                </button>
-              </div>
-            </footer>
+            <ListSearchField
+              value={query}
+              onChange={(value) => {
+                setQuery(value);
+                table.setPageIndex(0);
+              }}
+              placeholder="Alerjen veya ürün ara"
+              ariaLabel="Alerjen ara"
+              onClear={() => {
+                setQuery('');
+                table.setPageIndex(0);
+              }}
+            />
+            <ColumnVisibilityMenu
+              open={columnMenuOpen}
+              onToggle={() => setColumnMenuOpen((open) => !open)}
+              menuRef={menuRef}
+              items={columnItems}
+            />
+            <Button type="button" variant="secondary" size="sm" onClick={() => void load().catch(() => undefined)}>
+              <OpsIcon name="refresh" />
+            </Button>
           </>
-        )}
-      </section>
-
-      <dialog
-        ref={dialogRef}
-        className={styles.dialog}
-        onClose={() => {
-          setDialog(null);
-          setConfirmDelete(false);
-          triggerRef.current?.focus();
-        }}
-        onCancel={(event) => {
-          if (busy || busyProductId) event.preventDefault();
-        }}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) closeDialog();
-        }}
-        aria-labelledby="allergen-dialog-title"
+        }
       >
-        {dialog && (
-          <>
-            <div className={styles.dialogHeader}>
-              <div>
-                <span className={styles.dialogOverline}>Katalog / Alerjenler</span>
-                <h2 id="allergen-dialog-title">
-                  {dialog.kind === 'create'
-                    ? 'Yeni alerjen'
-                    : (selected?.name ?? 'Alerjeni düzenle')}
-                </h2>
-              </div>
-              <button
-                type="button"
-                className={styles.closeButton}
-                onClick={closeDialog}
-                aria-label="Pencereyi kapat"
-              >
-                ×
-              </button>
-            </div>
-            {dialog.kind === 'edit' && (
-              <div
-                className={styles.dialogTabs}
-                role="tablist"
-                aria-label="Alerjen düzenleme bölümleri"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === 'details'}
-                  className={tab === 'details' ? styles.tabActive : styles.tab}
-                  onClick={() => {
-                    setTab('details');
-                  }}
-                >
-                  Bilgiler
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === 'products'}
-                  className={tab === 'products' ? styles.tabActive : styles.tab}
-                  onClick={() => {
-                    setTab('products');
-                  }}
-                >
-                  Bağlı ürünler <span>{selected?.products.length ?? 0}</span>
-                </button>
-              </div>
-            )}
-            {(dialog.kind === 'create' || tab === 'details') && (
-              <form onSubmit={(event) => void save(event)}>
-                <div className={styles.dialogBody}>
-                  <p className={styles.formIntro}>
-                    Alerjen adı müşterilere gösterilir. Açıklama, ekip için içerik bilgisini
-                    netleştirir.
-                  </p>
-                  <label className={styles.field}>
-                    Alerjen adı <span>*</span>
-                    <input
-                      value={name}
-                      maxLength={128}
-                      required
-                      autoFocus
-                      onChange={(event) => setName(event.target.value)}
-                      placeholder="Örneğin: Susam"
-                    />
-                  </label>
-                  <label className={styles.field}>
-                    Açıklama <small>İsteğe bağlı</small>
-                    <textarea
-                      value={description}
-                      maxLength={512}
-                      rows={4}
-                      onChange={(event) => setDescription(event.target.value)}
-                      placeholder="Ürün içeriğiyle ilgili kısa bilgi"
-                    />
-                  </label>
-                  <p className={styles.fieldHint}>
-                    Alerjen kodu sistem tarafından otomatik atanır.
-                  </p>
-                  {dialog.kind === 'edit' && (
-                    <div className={styles.deleteArea}>
-                      <div>
-                        <strong>Alerjeni sil</strong>
-                        <span>
-                          {selected?.products.length
-                            ? 'Önce bağlı ürünleri kaldırın.'
-                            : 'Silme işlemi geri alınamaz.'}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        disabled={Boolean(selected?.products.length) || busy}
-                        onClick={() => setConfirmDelete(true)}
-                      >
-                        Sil
-                      </button>
-                    </div>
-                  )}
-                  {confirmDelete && (
-                    <div
-                      className={styles.confirmArea}
-                      role="group"
-                      aria-label="Alerjen silme onayı"
-                    >
-                      <strong>Bu alerjen silinsin mi?</strong>
-                      <span>Bu işlem geri alınamaz.</span>
-                      <div>
-                        <button type="button" onClick={() => setConfirmDelete(false)}>
-                          Vazgeç
-                        </button>
-                        <button
-                          type="button"
-                          className={styles.dangerButton}
-                          disabled={busy}
-                          onClick={() => void remove()}
-                        >
-                          {busy ? 'Siliniyor…' : 'Evet, sil'}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-                <div className={styles.dialogFooter}>
-                  <button type="button" className={styles.secondaryButton} onClick={closeDialog}>
-                    Vazgeç
-                  </button>
-                  <button
-                    type="submit"
-                    className={styles.primaryButton}
-                    disabled={busy || Boolean(busyProductId)}
-                  >
-                    {busy
-                      ? 'Kaydediliyor…'
-                      : dialog.kind === 'create'
-                        ? 'Alerjen oluştur'
-                        : 'Değişiklikleri kaydet'}
-                  </button>
-                </div>
-              </form>
-            )}
-            {dialog.kind === 'edit' && tab === 'products' && (
-              <div className={styles.dialogBody}>
-                <p className={styles.formIntro}>
-                  İşaretlediğiniz ürünlerde bu alerjen müşteriye gösterilir. Değişiklikler anında
-                  kaydedilir.
-                </p>
-                {products === null ? (
-                  <div className={styles.relationEmpty}>
-                    Ürün listesi yüklenemedi. Sayfayı yenileyip tekrar deneyin.
-                  </div>
-                ) : (
-                  <>
-                    <label className={styles.productSearch}>
-                      Ürün ara
-                      <input
-                        value={productQuery}
-                        onChange={(event) => setProductQuery(event.target.value)}
-                        placeholder="Ürün adı"
-                      />
-                    </label>
-                    <div className={styles.productList}>
-                      {visibleProducts.map((product) => {
-                        const linked = linkedProductIds.has(product.id);
-                        return (
-                          <label
-                            key={product.id}
-                            className={linked ? styles.productLinked : styles.productItem}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={linked}
-                              disabled={Boolean(busyProductId) || busy}
-                              onChange={() => void toggleProduct(product.id, linked)}
-                            />
-                            <span>
-                              <strong>{product.name}</strong>
-                              <small>
-                                {product.isActive ? 'Katalogda aktif' : 'Katalogda pasif'}
-                              </small>
-                            </span>
-                            <em>
-                              {busyProductId === product.id
-                                ? 'Kaydediliyor…'
-                                : linked
-                                  ? 'Bağlı'
-                                  : 'Bağla'}
-                            </em>
-                          </label>
-                        );
-                      })}
-                      {!visibleProducts.length && (
-                        <div className={styles.relationEmpty}>Aramaya uygun ürün bulunamadı.</div>
-                      )}
-                    </div>
-                  </>
-                )}
-                <div className={styles.relationFooter}>
-                  <span>{selected?.products.length ?? 0} ürüne bağlı</span>
-                  <button type="button" className={styles.secondaryButton} onClick={closeDialog}>
-                    Kapat
-                  </button>
-                </div>
-              </div>
-            )}
-          </>
+        <div className="flex flex-wrap items-center gap-3">
+          <SegmentedFilter
+            value={filter}
+            ariaLabel="Ürün bağlantısı filtresi"
+            onChange={(value) => {
+              setFilter(value);
+              table.setPageIndex(0);
+            }}
+            options={[
+              { value: 'all', label: 'Tümü' },
+              { value: 'linked', label: 'Ürüne bağlı' },
+              { value: 'unlinked', label: 'Bağlantısız' },
+            ]}
+          />
+          <span className="text-sm text-foreground-muted">{filtered.length} alerjen</span>
+        </div>
+
+        {state.status === 'loading' ? (
+          <EmptyState title="Alerjenler yükleniyor" description="Kayıtlar getiriliyor." />
+        ) : state.status === 'error' ? (
+          <ErrorState
+            title="Alerjenler yüklenemedi"
+            message={errorMessage(state.error)}
+            onRetry={() => void load().catch(() => undefined)}
+          />
+        ) : filtered.length === 0 ? (
+          <EmptyState
+            title={state.status === 'empty' ? 'Henüz alerjen yok' : 'Eşleşen alerjen yok'}
+            description={
+              state.status === 'empty'
+                ? 'İlk alerjeni ekleyerek başlayın.'
+                : 'Aramayı veya bağlantı filtresini değiştirin.'
+            }
+            action={
+              state.status === 'empty' ? (
+                <Button type="button" onClick={() => setDialog({ kind: 'create' })}>
+                  Yeni alerjen
+                </Button>
+              ) : undefined
+            }
+          />
+        ) : (
+          <CorporateDataTable table={table} ariaLabel="Alerjen veri tablosu" onRowClick={openEdit} />
         )}
-      </dialog>
-    </main>
+
+        {filtered.length > 0 ? (
+          <ListPaginationFooter
+            summary={`${pagination.pageIndex * pagination.pageSize + 1}–${Math.min(
+              (pagination.pageIndex + 1) * pagination.pageSize,
+              filtered.length,
+            )} / ${filtered.length} alerjen`}
+            pageSize={pagination.pageSize}
+            pageSizes={PAGE_SIZES}
+            onPageSizeChange={(size) => table.setPageSize(size)}
+            pageIndex={pagination.pageIndex}
+            pageCount={table.getPageCount()}
+            onPrevious={() => table.previousPage()}
+            onNext={() => table.nextPage()}
+            canPrevious={table.getCanPreviousPage()}
+            canNext={table.getCanNextPage()}
+          />
+        ) : null}
+      </PilotListCard>
+
+      {dialog ? (
+        <AllergenEditorDialog
+          key={dialog.kind === 'edit' ? `edit-${dialog.id}` : 'create'}
+          dialog={dialog}
+          allergens={allAllergens}
+          products={products}
+          onClose={() => setDialog(null)}
+          onReload={load}
+          onOpenEdit={(id) => setDialog({ kind: 'edit', id })}
+        />
+      ) : null}
+    </PilotPage>
   );
 }

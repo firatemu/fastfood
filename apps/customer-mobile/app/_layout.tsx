@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BurgerSplashIntro } from '../components/burger-splash-intro';
 import { useBurgerHomeFonts } from '../components/use-fonts';
 import { getApiClient } from '../lib/api';
+import { configureBranchPreferenceStore, restorePreferredBranchId } from '../lib/branch-preference';
 import { configureDiningStore, restoreDiningContext } from '../lib/dining-context';
 import { durableKv, secureKv } from '../lib/native-kv';
 import { registerPushToken } from '../lib/push-token';
@@ -33,7 +34,9 @@ export default function RootLayout() {
   useEffect(() => {
     configureSessionStores({ secret: secureKv, guest: durableKv });
     configureDiningStore(durableKv);
+    configureBranchPreferenceStore(durableKv);
     void restoreDiningContext();
+    void restorePreferredBranchId();
     setSessionRefresh(async (refreshToken) => {
       const res = await getApiClient().request({
         method: 'POST',
@@ -77,6 +80,7 @@ export default function RootLayout() {
           }}
         >
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="search" />
           <Stack.Screen name="cart" />
           <Stack.Screen name="checkout" />
           <Stack.Screen name="payment/[checkoutId]" />
@@ -100,7 +104,6 @@ export default function RootLayout() {
           <Stack.Screen name="table/[code]" />
           <Stack.Screen name="address" />
           <Stack.Screen name="branches" />
-          <Stack.Screen name="deals" />
           <Stack.Screen name="legal/index" />
           <Stack.Screen name="legal/allergens" />
         </Stack>

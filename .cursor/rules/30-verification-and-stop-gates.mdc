@@ -1,0 +1,111 @@
+---
+description: "Verification discipline and hard-stop gates — no hidden failures, no claim of PASS without execution evidence, and explicit escalation paths."
+alwaysApply: true
+---
+
+# FASTFOOD — Verification and Stop Gates (Cursor)
+
+This rule enforces the project's "completion requires evidence" discipline
+(`AGENTS.md` §7, document 43 §14, document 49 §11).
+
+## 1. No claim of PASS without execution evidence
+
+When reporting any verification result:
+
+- "PASS" requires the command to have been executed in the current audit
+  run **and** its exit code to have been captured.
+- "NOT RUN" must be used when a command could not be executed, with the
+  exact reason stated.
+- "FAIL" must be reported when the command exited non-zero, with a brief
+  excerpt of the actual error.
+- "Cached" results from a previous run are not a substitute. Re-run when
+  asked, or mark the result as "Cached, not re-verified".
+
+Forbidden shortcuts:
+
+- inferring PASS from cached Turbo output,
+- inferring PASS from `dist/` artifacts without a rebuild,
+- claiming "tests pass" without a captured test summary,
+- using retries to silently paper over flaky behavior,
+- using `--fix` / `--no-verify` / similar flags to make a check pass.
+
+## 2. No hidden failures
+
+- Do not silence ESLint `import/order` or similar warnings via `eslint-disable`
+  in order to make `pnpm lint` pass. Fix the order or accept the warning
+  in `PROJECT_STATUS.md` if the rule is inappropriate.
+- Do not widen `.gitignore` to make a CI step disappear.
+- Do not delete failing tests to make a verification pass.
+- Do not add `--ignore-scripts` / `--no-frozen-lockfile` to bypass the
+  supply-chain check (document 33 §1).
+- Do not change a locked configuration (e.g. TypeScript `strict`,
+  Prisma version) just to make a check pass — that requires an ADR.
+
+## 3. Hard-stop / escalation gates
+
+The autonomous loop MUST stop and escalate to the human owner when ANY of:
+
+- a missing material business decision is required,
+- authoritative contracts contradict each other,
+- a locked architectural change would be required,
+- a dependency / major-version change requires approval / ADR
+  (document 46) AND the change is materially different from any
+  already-decided canonical contract,
+- a destructive or high-risk data operation is not already authorized,
+- any production / staging / release operation is implied,
+- the **FINAL project human gate** is reached (every planned
+  development phase technically complete),
+- the failure cannot be safely resolved from existing contracts,
+- repeated repair attempts indicate architectural uncertainty rather
+  than an ordinary coding defect.
+
+Under `FULL_PROJECT_AUTONOMOUS_DEVELOPMENT` mode the intermediate
+phase boundary is NOT a stop point — the orchestrator auto-advances
+to the next canonical phase via the `phases[]` array in
+`PROJECT_STATUS.md` (see `.cursor/rules/10-phase-authorization.mdc`).
+
+### Intermediate phase vs final project human gate
+
+For intermediate phases, the controller records the runtime state as:
+
+```
+currentWorkItemState = READY_FOR_NEXT_PHASE_AUTHORIZATION
+phaseBoundaryReached = true
+phaseGateKind        = OWNER_NEXT_PHASE_AUTHORIZATION_GATE
+humanGateRequired    = false
+humanAcceptanceDeferred = true
+```
+
+Under `DEVELOPMENT_ONLY_HUMAN_VALIDATION` the autonomous loop stops
+here awaiting owner authorization of the next phase. Under
+`FULL_PROJECT_AUTONOMOUS_DEVELOPMENT` the orchestrator auto-advances.
+
+Human testing becomes blocking only when **every planned development
+phase is technically complete** and the controller records
+`PROJECT_HUMAN_GATE` → `HUMAN_REVIEW_REQUIRED`.
+
+Do not invent a rule just to keep the loop moving.
+
+## 4. Required report elements
+
+Every verification report (whether audit, remediation, or pre-flight)
+must include:
+
+- exact commands executed,
+- observed exit codes (or explicit "NOT RUN" with reason),
+- observed output excerpts for any failure,
+- the canonical contracts that were referenced,
+- any blocker listed separately,
+- the verdict, drawn from this fixed vocabulary:
+  - `PASS`
+  - `CONDITIONAL PASS`
+  - `FAIL`
+  - `READY_FOR_HUMAN_OWNER_ACCEPTANCE` (technical only)
+  - `GOVERNANCE_BLOCKER_REQUIRES_HUMAN_REVIEW`
+  - `TECHNICALLY_READY_FOR_HUMAN_ACCEPTANCE`
+  - `FULL_PROJECT_TECHNICALLY_COMPLETE_READY_FOR_HUMAN_TEST`
+  - `FULL_PROJECT_AUTONOMOUS_EXECUTION_BLOCKED`
+
+The agent must never declare `HUMAN_ACCEPTED`. That belongs to the
+human owner and is recorded only in `PROJECT_STATUS.md` after a human
+decision (final project gate only).

@@ -1,13 +1,20 @@
 'use client';
 
+import {
+  getCoreRowModel,
+  useReactTable,
+  type ColumnDef,
+} from '@tanstack/react-table';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { z } from 'zod';
 
 import { type LoadState } from '../../components/async-boundary';
 import { OpsBoundary } from '../../components/ops/ops-boundary';
-import { OpsPageHeader } from '../../components/ops/ops-page-header';
 import { useOpsSync } from '../../components/ops/ops-sync';
-import { OperationalTable } from '../../components/ops/ops-table';
+import { CorporateDataTable } from '../../components/pilot/corporate-data-table';
+import { PilotListPageHeader, PilotPage } from '../../components/pilot/list-page-chrome';
+import { Card } from '../../components/ui/card';
+import { Input } from '../../components/ui/input';
 import { auditActorId, filterAuditLogs, type AuditRow } from '../../lib/access-ops';
 import { createAdminClient } from '../../lib/api';
 import { formatOpsDateTime, shortId } from '../../lib/ops-time';
@@ -59,31 +66,74 @@ export default function AuditPage() {
     return filterAuditLogs(state.data, { q, action, actor, resource });
   }, [action, actor, q, resource, state]);
 
+  const columns = useMemo<ColumnDef<AuditRow>[]>(
+    () => [
+      {
+        id: 'when',
+        header: 'Zaman',
+        accessorFn: (r) => r.createdAt,
+        cell: ({ row }) => (
+          <span className="font-mono text-xs">{formatOpsDateTime(row.original.createdAt)}</span>
+        ),
+      },
+      {
+        id: 'actor',
+        header: 'Aktör',
+        cell: ({ row }) => (
+          <span className="font-mono text-xs">
+            {row.original.actorType ?? '—'} {shortId(auditActorId(row.original))}
+          </span>
+        ),
+      },
+      { id: 'action', header: 'Aksiyon', accessorFn: (r) => r.action ?? '—' },
+      {
+        id: 'resource',
+        header: 'Kaynak',
+        cell: ({ row }) =>
+          row.original.resourceType
+            ? `${row.original.resourceType}:${shortId(row.original.resourceId ?? '')}`
+            : '—',
+      },
+      {
+        id: 'branch',
+        header: 'Şube',
+        cell: ({ row }) => (
+          <span className="font-mono text-xs">
+            {row.original.branchId ? shortId(row.original.branchId) : '—'}
+          </span>
+        ),
+      },
+      {
+        id: 'req',
+        header: 'Request',
+        cell: ({ row }) => (
+          <span className="font-mono text-xs">
+            {row.original.requestId ? shortId(row.original.requestId) : '—'}
+          </span>
+        ),
+      },
+      { id: 'reason', header: 'Gerekçe', accessorFn: (r) => r.reason ?? '—' },
+    ],
+    [],
+  );
+
+  // eslint-disable-next-line react-hooks/incompatible-library
+  const table = useReactTable({ data: rows, columns, getCoreRowModel: getCoreRowModel() });
+
   return (
-    <div className="ops-page">
-      <OpsPageHeader
+    <PilotPage>
+      <PilotListPageHeader
         title="Denetim kaydı"
-        lede="Sistemdeki kritik işlemlerin kim tarafından, ne zaman ve hangi kaynak üzerinde yapıldığını izleyin. Sunucu en fazla 50 kayıt döndürür; arama ve süzme bu kayıtlar üzerinde çalışır."
+        description="Kritik işlemleri kim, ne zaman ve hangi kaynak üzerinde yaptı. Sunucu en fazla 50 kayıt döndürür."
       />
-      <div className="ops-filters">
-        <label className="ops-field">
+      <Card className="grid gap-3 p-4 md:grid-cols-2 lg:grid-cols-4">
+        <label className="space-y-1 text-sm text-foreground-muted">
           Arama
-          <input
-            className="ops-input"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="aksiyon / aktör / kaynak / request"
-            aria-label="Denetim ara"
-          />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="aksiyon / aktör / kaynak" aria-label="Denetim ara" />
         </label>
-        <label className="ops-field">
+        <label className="space-y-1 text-sm text-foreground-muted">
           Aksiyon
-          <select
-            className="ops-select"
-            aria-label="Aksiyon filtresi"
-            value={action}
-            onChange={(e) => setAction(e.target.value)}
-          >
+          <select className="h-10 w-full rounded-md border border-border bg-surface px-3 text-sm" value={action} onChange={(e) => setAction(e.target.value)} aria-label="Aksiyon filtresi">
             <option value="">Tümü</option>
             {actions.map((a) => (
               <option key={a} value={a}>
@@ -92,79 +142,24 @@ export default function AuditPage() {
             ))}
           </select>
         </label>
-        <label className="ops-field">
+        <label className="space-y-1 text-sm text-foreground-muted">
           Aktör
-          <input
-            className="ops-input"
-            value={actor}
-            onChange={(e) => setActor(e.target.value)}
-            placeholder="user id"
-            aria-label="Aktör filtresi"
-          />
+          <Input value={actor} onChange={(e) => setActor(e.target.value)} placeholder="user id" aria-label="Aktör filtresi" />
         </label>
-        <label className="ops-field">
+        <label className="space-y-1 text-sm text-foreground-muted">
           Kaynak
-          <input
-            className="ops-input"
-            value={resource}
-            onChange={(e) => setResource(e.target.value)}
-            placeholder="type / id"
-            aria-label="Kaynak filtresi"
-          />
+          <Input value={resource} onChange={(e) => setResource(e.target.value)} placeholder="type / id" aria-label="Kaynak filtresi" />
         </label>
-      </div>
-      <OpsBoundary
-        state={state}
-        emptyTitle="Kayıt yok"
-        emptyDescription="Denetim satırı dönmedi."
-        onRetry={() => void load()}
-      >
+      </Card>
+      <OpsBoundary state={state} emptyTitle="Kayıt yok" emptyDescription="Denetim satırı dönmedi." onRetry={() => void load()}>
         {() =>
           rows.length === 0 ? (
-            <p className="ops-page__lede">Arama sonucu yok.</p>
+            <p className="text-sm text-foreground-muted">Arama sonucu yok.</p>
           ) : (
-            <OperationalTable<AuditRow>
-              ariaLabel="Denetim kaydı"
-              rowKey={(r) => r.id}
-              columns={[
-                {
-                  key: 'when',
-                  header: 'Zaman',
-                  mono: true,
-                  render: (r) => formatOpsDateTime(r.createdAt),
-                },
-                {
-                  key: 'actor',
-                  header: 'Aktör',
-                  mono: true,
-                  render: (r) => `${r.actorType ?? '—'} ${shortId(auditActorId(r))}`,
-                },
-                { key: 'action', header: 'Aksiyon', render: (r) => r.action ?? '—' },
-                {
-                  key: 'resource',
-                  header: 'Kaynak',
-                  render: (r) =>
-                    r.resourceType ? `${r.resourceType}:${shortId(r.resourceId ?? '')}` : '—',
-                },
-                {
-                  key: 'branch',
-                  header: 'Şube',
-                  mono: true,
-                  render: (r) => (r.branchId ? shortId(r.branchId) : '—'),
-                },
-                {
-                  key: 'req',
-                  header: 'Request',
-                  mono: true,
-                  render: (r) => (r.requestId ? shortId(r.requestId) : '—'),
-                },
-                { key: 'reason', header: 'Gerekçe', render: (r) => r.reason ?? '—' },
-              ]}
-              rows={rows}
-            />
+            <CorporateDataTable table={table} ariaLabel="Denetim kaydı" />
           )
         }
       </OpsBoundary>
-    </div>
+    </PilotPage>
   );
 }

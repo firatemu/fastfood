@@ -5,9 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
     <title>FASTFOOD Kapsama Haritası</title>
     <!-- MapLibre GL styles and Leaflet fallback -->
-    <link href="https://unpkg.com/maplibre-gl@6.11.2/dist/maplibre-gl.css" rel="stylesheet" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <style>
+    <link href="/vendor/maplibre-gl/maplibre-gl.css" rel="stylesheet" />
+        <style>
       * { box-sizing: border-box; }
       html, body {
         width: 100%;
@@ -179,7 +178,7 @@
     <div id="leaflet-map"></div>
 
     <script type="module">
-      import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.11.2/dist/maplibre-gl.mjs';
+      import * as maplibregl from '/vendor/maplibre-gl/maplibre-gl.mjs';
 
       const parentOrigin = (() => {
         try {
@@ -216,7 +215,7 @@
           style: 'https://tiles.openfreemap.org/styles/liberty',
           center: TURKEY_CENTER,
           zoom: DEFAULT_ZOOM,
-          attributionControl: false,
+          attributionControl: { compact: true },
         });
 
         // Add standard navigation controls
@@ -239,7 +238,7 @@
         });
       } catch (err) {
         console.warn('Falling back to Leaflet OSM...');
-        initLeafletFallback();
+        post({ type: 'map-error' });
       }
 
       function setupMapEvents() {
@@ -450,24 +449,6 @@
         }
       });
 
-      // Leaflet Fallback if MapLibre tiles fail
-      function initLeafletFallback() {
-        const leafletEl = document.getElementById('leaflet-map');
-        if (!leafletEl) return;
-        document.getElementById('map').style.display = 'none';
-        leafletEl.style.display = 'block';
-
-        const s = document.createElement('script');
-        s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-        s.onload = () => {
-          const lMap = window.L.map('leaflet-map').setView([38.6, 35.32], 6);
-          window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '© OpenStreetMap contributors',
-          }).addTo(lMap);
-          post({ type: 'map-ready' });
-        };
-        document.head.appendChild(s);
-      }
     </script>
   </body>
 </html>

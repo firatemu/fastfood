@@ -107,11 +107,11 @@ export const CUSTOMER_CAPABILITY_REGISTRY: readonly CustomerCapabilityEntry[] = 
     name: 'Phone OTP (register)',
     backend: 'auth/customer/otp',
     webImpact: 'CHANGE_REQUIRED',
-    webStatus: 'DEFERRED_WITH_APPROVED_REASON',
+    webStatus: 'IMPLEMENTED',
     mobileImpact: 'CHANGE_REQUIRED',
-    mobileStatus: 'DEFERRED_WITH_APPROVED_REASON',
+    mobileStatus: 'IMPLEMENTED',
     notes:
-      'OTP-verifies the phone during registration; sign-in is now phone + password. Suspended per ADR-010 during UI maturation: registration accepts phone + password + KVKK; OTP endpoints return OTP_SUSPENDED until the flag flips back. Re-enabling is a config change.',
+      'OTP-verifies the phone during registration via Netgsm SMS API v3; sign-in is phone + password. Both Web and Mobile read GET /auth/customer/methods and run the 2-step SMS OTP flow when otp=true (falling back to register-phone if CUSTOMER_REGISTRATION_OTP_SUSPENDED=true).',
   },
   {
     id: 'address-crud',
@@ -122,7 +122,7 @@ export const CUSTOMER_CAPABILITY_REGISTRY: readonly CustomerCapabilityEntry[] = 
     mobileImpact: 'CHANGE_REQUIRED',
     mobileStatus: 'IMPLEMENTED',
     notes:
-      'Authenticated address book; create requires explicit map selection and persists coordinates used by checkout and courier navigation. Both clients can capture the device location (browser geolocation / expo-location) and place it on the address map as the selected point, and both can edit a saved address from the address book.',
+      'Authenticated address book; create requires explicit map selection and persists coordinates used by checkout and courier navigation. Both clients can capture the device location (browser geolocation / expo-location) and place it on the address map as the selected point, and both can edit a saved address from the address book. In-app map tiles use MapLibre + OpenFreeMap via @fastfood/maps (ADR-026); attribution is visible; map library assets are npm-vendored, not CDN.',
   },
   {
     id: 'order-history',
@@ -166,9 +166,9 @@ export const CUSTOMER_CAPABILITY_REGISTRY: readonly CustomerCapabilityEntry[] = 
     webImpact: 'CHANGE_REQUIRED',
     webStatus: 'IMPLEMENTED',
     mobileImpact: 'CHANGE_REQUIRED',
-    mobileStatus: 'DEFERRED_WITH_APPROVED_REASON',
+    mobileStatus: 'IMPLEMENTED',
     notes:
-      'Storefront /branches is a branch locator: live open/closed status from branch hours, search, city rail, fulfilment toggles, sort and opt-in device distance. Mobile keeps the previous branch list until the Storefront locator is ported. Also used by branches/hikaye.',
+      'Storefront /branches and Mobile /branches are branch locators: live open/closed status from branch hours, search, city rail, fulfilment toggles, sort, opt-in device distance, and preferred branch selection. Also used by branches/hikaye.',
   },
   {
     id: 'guest-cart-session',
@@ -257,7 +257,7 @@ export const CUSTOMER_CAPABILITY_REGISTRY: readonly CustomerCapabilityEntry[] = 
     mobileImpact: 'CHANGE_REQUIRED',
     mobileStatus: 'IMPLEMENTED',
     notes:
-      'Server-driven ordered vitrin slides and shared interval/loop settings; respects reduced motion on web. Web: the hero indicator is dots-only (no arrows, no counter), centred at the bottom of the hero. Mobile: unchanged, keeps its own home-hero-slider.',
+      'Server-driven ordered vitrin slides and shared interval/loop settings; respects reduced motion. Both Web and Mobile use dots-only hero indicators and support branchId branch preference filtering.',
   },
   {
     id: 'header-chrome',
@@ -275,7 +275,7 @@ export const CUSTOMER_CAPABILITY_REGISTRY: readonly CustomerCapabilityEntry[] = 
     name: 'Search',
     backend: 'products?q=',
     ...implementedBoth,
-    notes: 'Web /search; Mobile search tab.',
+    notes: 'Web /search; Mobile /search stack screen launched from header.',
   },
   {
     id: 'profile-me',

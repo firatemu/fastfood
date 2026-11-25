@@ -21,6 +21,7 @@ import { useOpsSync } from '../../../components/ops/ops-sync';
 import { useOpsToast } from '../../../components/ops/ops-toast';
 import { ActionButton, OpsEmpty } from '../../../components/ops/ops-ui';
 import { ProductsDataGrid } from '../../../components/ops/products-data-grid';
+import { productWorkspace as styles, productWorkspaceScope } from '../../../components/pilot/corporate-legacy-styles/product-workspace';
 import { createAdminClient } from '../../../lib/api';
 import {
   filterCatalogProducts,
@@ -31,6 +32,7 @@ import {
 import {
   PRODUCT_FORM_FIELD_ORDER,
   firstInvalidField,
+  validateProductCreate,
   validateProductForm,
   visibleProductFormErrors,
   type ProductFormField,
@@ -46,7 +48,7 @@ import {
 } from '../../../lib/schemas';
 import { useDeferredLoad } from '../../../lib/use-deferred-load';
 
-import styles from './products.module.css';
+import { ProductCreateStudio } from './product-create-studio';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -154,7 +156,7 @@ export default function CatalogProductsPage(): ReactElement {
   const [createSlug, setCreateSlug] = useState('');
   const [createSlugTouched, setCreateSlugTouched] = useState(false);
   const [createDescription, setCreateDescription] = useState('');
-  const [createPriceMajor, setCreatePriceMajor] = useState('99,90');
+  const [createPriceMajor, setCreatePriceMajor] = useState('');
   const [createCategoryId, setCreateCategoryId] = useState('');
   const [createDisplayOrder, setCreateDisplayOrder] = useState('0');
 
@@ -180,7 +182,6 @@ export default function CatalogProductsPage(): ReactElement {
       ]);
       const catRows = cats.data.map((c) => ({ id: c.id, name: c.name }));
       setCategories(catRows);
-      setCreateCategoryId((prev) => prev || catRows[0]?.id || '');
       if (products.data.length === 0) setState({ status: 'empty' });
       else setState({ status: 'ready', data: products.data });
       markSynced();
@@ -552,19 +553,16 @@ export default function CatalogProductsPage(): ReactElement {
   }
 
   async function createProduct(): Promise<void> {
-    if (!createName.trim() || !createSlug.trim() || !createCategoryId) {
-      toast.error('Ad, slug ve kategori zorunlu.');
-      return;
-    }
     const minor = parseTryMajorToMinor(createPriceMajor);
-    if (!minor) {
-      toast.error('Fiyat geçersiz.');
-      return;
-    }
-    if (!Number.isInteger(Number(createDisplayOrder)) || Number(createDisplayOrder) < 0) {
-      toast.error('Gösterim sırası sıfır veya daha büyük tam sayı olmalı.');
-      return;
-    }
+    const issues = validateProductCreate({
+      name: createName,
+      slug: createSlug,
+      description: createDescription,
+      categoryId: createCategoryId,
+      basePriceMajor: createPriceMajor,
+      displayOrder: createDisplayOrder,
+    });
+    if (Object.keys(issues).length > 0 || !minor) return;
     setBusy(true);
     try {
       const client = createAdminClient();
@@ -578,23 +576,42 @@ export default function CatalogProductsPage(): ReactElement {
           description: createDescription.trim() || undefined,
           basePriceMinor: minor,
           currency: 'TRY',
-          displayOrder: Number.isFinite(Number(createDisplayOrder))
-            ? Math.max(0, Number(createDisplayOrder))
-            : 0,
+          displayOrder: Number(createDisplayOrder),
         },
         schema: productCreateSchema,
       });
       toast.success(`Ürün oluşturuldu: ${res.data.name ?? createName}`);
+      const createdName = createName.trim();
+      const createdSlug = createSlug.trim();
+      const createdDescription = createDescription.trim();
+      const createdCategory = createCategoryId;
+      const createdOrder = Number(createDisplayOrder);
       setCreateName('');
       setCreateSlug('');
       setCreateSlugTouched(false);
       setCreateDescription('');
-      setCreatePriceMajor('99,90');
+      setCreatePriceMajor('');
+      setCreateCategoryId('');
       setCreateDisplayOrder('0');
-      setModal({ kind: 'closed' });
+      openEdit({
+        id: res.data.id,
+        name: res.data.name ?? createdName,
+        slug: createdSlug,
+        description: createdDescription || null,
+        basePriceMinor: minor,
+        currency: 'TRY',
+        categoryId: createdCategory,
+        displayOrder: createdOrder,
+        isActive: true,
+      });
       await load();
     } catch (error) {
-      toast.error(errorMessage(error));
+      const message = errorMessage(error);
+      toast.error(
+        message.includes('Slug already exists')
+          ? 'Bu slug kullanılıyor. Başka bir adres seçin.'
+          : message,
+      );
     } finally {
       setBusy(false);
     }
@@ -649,7 +666,7 @@ export default function CatalogProductsPage(): ReactElement {
   // -------------------------------------------------------------------------
 
   return (
-    <div className={`${styles.catalog} ops-page`}>
+    <div className={`${styles.catalog} ops-page`} data-corporate-legacy={productWorkspaceScope}>
       <header className={styles.heading}>
         <div className={styles.headingCopy}>
           <div className={styles.kicker}>
@@ -662,7 +679,7 @@ export default function CatalogProductsPage(): ReactElement {
           <button
             type="button"
             className={styles.createButton}
-            onClick={() => setModal({ kind: 'create' })}
+            onClick={() => router.push('/catalog/products/new')}
           >
             <OpsIcon name="add" /> Yeni ürün
           </button>
@@ -791,7 +808,7 @@ export default function CatalogProductsPage(): ReactElement {
           <button
             type="button"
             className={styles.createButton}
-            onClick={() => setModal({ kind: 'create' })}
+            onClick={() => router.push('/catalog/products/new')}
           >
             <OpsIcon name="add" /> Yeni ürün
           </button>
@@ -827,6 +844,40 @@ export default function CatalogProductsPage(): ReactElement {
         }}
       </OpsBoundary>
 
+      {modal.kind === 'create' ? (
+        <ProductCreateStudio
+          categories={categories}
+          busy={busy}
+          onClose={() => setModal({ kind: 'closed' })}
+          onCreate={async () => void createProduct()}
+          create={{
+            name: createName,
+            setName: (value) => {
+              setCreateName(value);
+              if (!createSlugTouched) setCreateSlug(slugFromName(value));
+            },
+            slug: createSlug,
+            setSlug: (value) => {
+              setCreateSlugTouched(true);
+              setCreateSlug(value);
+            },
+            description: createDescription,
+            setDescription: setCreateDescription,
+            priceMajor: createPriceMajor,
+            setPriceMajor: setCreatePriceMajor,
+            categoryId: createCategoryId,
+            setCategoryId: setCreateCategoryId,
+            displayOrder: createDisplayOrder,
+            setDisplayOrder: setCreateDisplayOrder,
+            slugLocked: createSlugTouched,
+            followName: () => {
+              setCreateSlugTouched(false);
+              setCreateSlug(slugFromName(createName));
+            },
+          }}
+        />
+      ) : null}
+
       {modal.kind === 'edit' ? (
         <ProductEditExperience
           product={
@@ -854,44 +905,26 @@ export default function CatalogProductsPage(): ReactElement {
           }}
           onAttachMedia={() => void attachEditMedia()}
         />
-      ) : modal.kind !== 'closed' ? (
+      ) : modal.kind === 'delete' ? (
         <ProductDrawer
           modal={modal}
           products={state.status === 'ready' ? state.data : []}
-          categories={categories}
           confirmPermanentDelete={confirmPermanentDelete}
           setConfirmPermanentDelete={setConfirmPermanentDelete}
           busy={busy}
           onClose={() => setModal({ kind: 'closed' })}
-          onCreate={async () => void createProduct()}
           onDeleteConfirm={(force) => void handleDelete(force)}
-          create={{
-            name: createName,
-            setName: (value) => {
-              setCreateName(value);
-              if (!createSlugTouched) setCreateSlug(slugFromName(value));
-            },
-            slug: createSlug,
-            setSlug: (value) => {
-              setCreateSlugTouched(true);
-              setCreateSlug(value);
-            },
-            setSlugAuto: () => {
-              if (!createSlugTouched) setCreateSlug(slugFromName(createName));
-            },
-            description: createDescription,
-            setDescription: setCreateDescription,
-            priceMajor: createPriceMajor,
-            setPriceMajor: setCreatePriceMajor,
-            categoryId: createCategoryId,
-            setCategoryId: setCreateCategoryId,
-            displayOrder: createDisplayOrder,
-            setDisplayOrder: setCreateDisplayOrder,
-          }}
         />
       ) : null}
     </div>
   );
+}
+
+function formatEditorTry(minor: string): string {
+  return `${new Intl.NumberFormat('tr-TR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number(minor) / 100)} ₺`;
 }
 
 // ---------------------------------------------------------------------------
@@ -917,6 +950,7 @@ function ProductEditExperience(props: {
   onAttachMedia: () => void;
 }): ReactElement {
   const [section, setSection] = useState<'details' | 'media'>('details');
+  const [idCopied, setIdCopied] = useState(false);
   const productName = props.form.name.trim() || props.product?.name || 'Yeni ürün';
   const categoryName =
     props.categories.find((category) => category.id === props.form.categoryId)?.name ??
@@ -944,8 +978,13 @@ function ProductEditExperience(props: {
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !busy) onClose();
     };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', closeOnEscape);
+    };
   }, [busy, onClose]);
 
   const updateField = <Key extends keyof EditFormState>(key: Key, value: EditFormState[Key]) => {
@@ -1001,16 +1040,26 @@ function ProductEditExperience(props: {
         aria-labelledby="product-editor-title"
       >
         <header className={styles.editorHeader}>
-          <div className={styles.editorBrand}>
-            <span className={styles.editorBrandIcon}>
-              <OpsIcon name="fastfood" />
-            </span>
-            <span>
-              Katalog <i>/</i> Ürün kartı
-            </span>
+          <div className={styles.editorTitlebar}>
+            <h2 id="product-editor-title" title={productName}>
+              {productName}
+            </h2>
+            <p className={styles.editorTitleFacts}>
+              <span>{categoryName}</span>
+              {props.form.slug ? (
+                <>
+                  <i />
+                  <span>{props.form.slug}</span>
+                </>
+              ) : null}
+            </p>
           </div>
           <div className={styles.editorHeaderActions}>
-            <code>{props.productId}</code>
+            <span
+              className={`${styles.editorStatus} ${props.form.isActive ? styles.editorStatusLive : styles.editorStatusPaused}`}
+            >
+              <i /> {props.form.isActive ? 'Mağazada yayında' : 'Arşivde'}
+            </span>
             <button
               type="button"
               className={styles.editorClose}
@@ -1023,40 +1072,8 @@ function ProductEditExperience(props: {
           </div>
         </header>
 
-        <div className={styles.editorTitlebar}>
-          <h2 id="product-editor-title" title={productName}>
-            {productName}
-          </h2>
-          <div className={styles.editorTitleMeta}>
-            <span className={styles.editorTitleFacts}>
-              {categoryName}
-              {props.form.slug ? (
-                <>
-                  <i />
-                  {props.form.slug}
-                </>
-              ) : null}
-            </span>
-            <span
-              className={`${styles.editorStatus} ${props.form.isActive ? styles.editorStatusLive : styles.editorStatusPaused}`}
-            >
-              <i /> {props.form.isActive ? 'Mağazada yayında' : 'Arşivde'}
-            </span>
-          </div>
-        </div>
-
         <div className={styles.editorWorkspace}>
           <aside className={styles.editorRail}>
-            <span className={styles.editorRailCaption}>ÜRÜN KARTI</span>
-            <div className={styles.editorRailIdentity}>
-              <span>
-                <OpsIcon name="fastfood" />
-              </span>
-              <div>
-                <strong>{productName}</strong>
-                <small>{categoryName}</small>
-              </div>
-            </div>
             <nav
               className={styles.editorNav}
               aria-label="Ürün düzenleme bölümleri"
@@ -1074,9 +1091,8 @@ function ProductEditExperience(props: {
                 <OpsIcon name="inventory_2" />
                 <span>
                   <strong>Ürün bilgileri</strong>
-                  <small>Kimlik, fiyat ve yayın</small>
+                  <small>Ad, katalog ve metin</small>
                 </span>
-                <i>01</i>
               </button>
               <button
                 type="button"
@@ -1089,19 +1105,16 @@ function ProductEditExperience(props: {
                 <OpsIcon name="image" />
                 <span>
                   <strong>Ürün görselleri</strong>
-                  <small>Yükle veya bağlantı ekle</small>
+                  <small>
+                    {props.media.rows.length === 0
+                      ? 'Henüz görsel yok'
+                      : `${props.media.rows.length} görsel`}
+                  </small>
                 </span>
-                <i>{String(props.media.rows.length).padStart(2, '0')}</i>
               </button>
             </nav>
 
-            <div className={styles.editorRailNote}>
-              <OpsIcon name="info" />
-              <p>
-                Bu kart, katalog API’sinin sunduğu kategori, ürün içeriği, baz fiyat, sıralama,
-                yayın durumu ve ürün görsellerini yönetir.
-              </p>
-            </div>
+            <p className={styles.editorRailNote}>Kapak görseli vitrinde ve QR menüde kullanılır.</p>
           </aside>
 
           <div className={styles.editorMain}>
@@ -1127,11 +1140,7 @@ function ProductEditExperience(props: {
                 <div className={styles.editorBento}>
                   <section className={`${styles.editorCard} ${styles.bentoIdentity}`}>
                     <div className={styles.editorSectionHeading}>
-                      <span>01</span>
-                      <div>
-                        <h3>Kimlik</h3>
-                        <p>Listede ve bağlantıda görünen ad</p>
-                      </div>
+                      <h3>Kimlik</h3>
                     </div>
                     <div className={styles.editorFields}>
                       <label
@@ -1139,7 +1148,13 @@ function ProductEditExperience(props: {
                         data-invalid={visibleErrors.name ? 'true' : undefined}
                       >
                         <span>
-                          Ürün adı <i>*</i>
+                          <span>
+                            Ürün adı <i>*</i>
+                          </span>
+                          <em>
+                            {props.form.name.length}
+                            <span aria-hidden="true"> / 128</span>
+                          </em>
                         </span>
                         <input
                           ref={(node) => {
@@ -1150,9 +1165,7 @@ function ProductEditExperience(props: {
                           maxLength={128}
                           disabled={props.busy}
                           aria-invalid={visibleErrors.name ? true : undefined}
-                          aria-describedby={
-                            visibleErrors.name ? 'product-error-name product-hint-name' : undefined
-                          }
+                          aria-describedby={visibleErrors.name ? 'product-error-name' : undefined}
                           onChange={(event) => updateField('name', event.target.value)}
                           onBlur={() => markTouched('name')}
                           placeholder="Örn. Double Smash Burger"
@@ -1163,69 +1176,22 @@ function ProductEditExperience(props: {
                             {visibleErrors.name}
                           </small>
                         ) : null}
-                        <small className={styles.fieldHint} id="product-hint-name">
-                          {props.form.name.length}/128 karakter
-                        </small>
                       </label>
                       <label className={`${styles.editorField} ${styles.fieldWide}`}>
-                        <span>Ürün adresi</span>
+                        <span>Mağaza adresi</span>
                         <code className={styles.editorReadonly}>{props.form.slug || '—'}</code>
-                        <small className={styles.fieldHint}>
-                          Ürün bağlantı anahtarı API tarafından düzenlenemez.
-                        </small>
+                        <small className={styles.fieldHint}>Bu adres mağazada sabittir.</small>
                       </label>
-                    </div>
-                  </section>
-
-                  <section className={`${styles.editorCard} ${styles.bentoPublish}`}>
-                    <div className={styles.editorSectionHeading}>
-                      <span>02</span>
-                      <div>
-                        <h3>Yayın durumu</h3>
-                        <p>Mağazada görünür mü</p>
-                      </div>
-                    </div>
-                    <div className={styles.publishToggle}>
-                      <div>
-                        <strong>
-                          {props.form.isActive ? 'Mağazada görünür' : 'Mağazada gizli'}
-                        </strong>
-                        <small>
-                          {props.form.isActive
-                            ? 'Müşteriler bu ürünü görüntüleyebilir.'
-                            : 'Yayınladığınızda ürün tekrar mağazada gösterilir.'}
-                        </small>
-                      </div>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={props.form.isActive}
-                        aria-label="Ürün yayın durumunu değiştir"
-                        className={`${styles.editorSwitch} ${props.form.isActive ? styles.editorSwitchOn : ''}`}
-                        disabled={props.busy}
-                        onClick={() => {
-                          const nextActive = !props.form.isActive;
-                          updateField('isActive', nextActive);
-                          props.setConfirmDeactivate(false);
-                          props.setArchiveAcknowledged(false);
-                        }}
-                      >
-                        <i />
-                      </button>
                     </div>
                   </section>
 
                   <section className={`${styles.editorCard} ${styles.bentoTaxonomy}`}>
                     <div className={styles.editorSectionHeading}>
-                      <span>03</span>
-                      <div>
-                        <h3>Sınıflandırma</h3>
-                        <p>Katalogda yeri ve sırası</p>
-                      </div>
+                      <h3>Katalog</h3>
                     </div>
                     <div className={styles.editorFields}>
                       <label
-                        className={styles.editorField}
+                        className={`${styles.editorField} ${styles.fieldWide}`}
                         data-invalid={visibleErrors.categoryId ? 'true' : undefined}
                       >
                         <span>
@@ -1278,7 +1244,9 @@ function ProductEditExperience(props: {
                           disabled={props.busy}
                           aria-invalid={visibleErrors.displayOrder ? true : undefined}
                           aria-describedby={
-                            visibleErrors.displayOrder ? 'product-error-displayOrder' : undefined
+                            visibleErrors.displayOrder
+                              ? 'product-error-displayOrder'
+                              : 'product-hint-displayOrder'
                           }
                           onChange={(event) => updateField('displayOrder', event.target.value)}
                           onBlur={() => markTouched('displayOrder')}
@@ -1294,90 +1262,108 @@ function ProductEditExperience(props: {
                             {visibleErrors.displayOrder}
                           </small>
                         ) : (
-                          <small className={styles.fieldHint}>Küçük değer önce gösterilir.</small>
+                          <small className={styles.fieldHint} id="product-hint-displayOrder">
+                            Küçük sayı listede daha üstte durur.
+                          </small>
+                        )}
+                      </label>
+                      <label
+                        className={styles.editorField}
+                        data-invalid={visibleErrors.basePriceMajor ? 'true' : undefined}
+                      >
+                        <span>Baz fiyat</span>
+                        <div className={styles.editorMoneyField}>
+                          <b>₺</b>
+                          <input
+                            ref={(node) => {
+                              fieldRefs.current.basePriceMajor = node;
+                            }}
+                            value={props.form.basePriceMajor}
+                            inputMode="decimal"
+                            disabled={props.busy}
+                            aria-invalid={visibleErrors.basePriceMajor ? true : undefined}
+                            aria-describedby={
+                              visibleErrors.basePriceMajor
+                                ? 'product-error-basePriceMajor'
+                                : 'product-hint-price'
+                            }
+                            onChange={(event) => updateField('basePriceMajor', event.target.value)}
+                            onBlur={() => markTouched('basePriceMajor')}
+                            placeholder="0,00"
+                          />
+                          <small>TRY</small>
+                        </div>
+                        {visibleErrors.basePriceMajor ? (
+                          <small
+                            className={styles.fieldError}
+                            id="product-error-basePriceMajor"
+                            role="alert"
+                          >
+                            <OpsIcon name="error" />
+                            {visibleErrors.basePriceMajor}
+                          </small>
+                        ) : (
+                          <small className={styles.fieldHint} id="product-hint-price">
+                            Boşsa vitrinde fiyat görünmez.
+                          </small>
                         )}
                       </label>
                     </div>
                   </section>
 
-                  <section className={`${styles.editorCard} ${styles.bentoPrice}`}>
-                    <div className={styles.editorSectionHeading}>
-                      <span>04</span>
-                      <div>
-                        <h3>Fiyatlandırma</h3>
-                        <p>Katalogdaki baz fiyat</p>
-                      </div>
-                    </div>
-                    <label
-                      className={styles.editorField}
-                      data-invalid={visibleErrors.basePriceMajor ? 'true' : undefined}
-                    >
-                      <span>Baz fiyat</span>
-                      <div className={styles.editorMoneyField}>
-                        <b>₺</b>
-                        <input
-                          ref={(node) => {
-                            fieldRefs.current.basePriceMajor = node;
-                          }}
-                          value={props.form.basePriceMajor}
-                          inputMode="decimal"
-                          disabled={props.busy}
-                          aria-invalid={visibleErrors.basePriceMajor ? true : undefined}
-                          aria-describedby={
-                            visibleErrors.basePriceMajor
-                              ? 'product-error-basePriceMajor'
-                              : undefined
-                          }
-                          onChange={(event) => updateField('basePriceMajor', event.target.value)}
-                          onBlur={() => markTouched('basePriceMajor')}
-                          placeholder="0,00"
-                        />
-                        <small>TRY</small>
-                      </div>
-                      {visibleErrors.basePriceMajor ? (
-                        <small
-                          className={styles.fieldError}
-                          id="product-error-basePriceMajor"
-                          role="alert"
-                        >
-                          <OpsIcon name="error" />
-                          {visibleErrors.basePriceMajor}
-                        </small>
-                      ) : (
-                        <small className={styles.fieldHint}>Boş bırakılabilir.</small>
-                      )}
-                    </label>
-                  </section>
-
                   <section className={`${styles.editorCard} ${styles.bentoContent}`}>
                     <div className={styles.editorSectionHeading}>
-                      <span>05</span>
-                      <div>
-                        <h3>Sunum</h3>
-                        <p>Müşteriye gösterilen açıklama</p>
-                      </div>
+                      <h3>Müşteri metni</h3>
                     </div>
                     <div className={styles.editorFields}>
                       <label className={`${styles.editorField} ${styles.fieldWide}`}>
-                        <span>Açıklama</span>
+                        <span>
+                          <span>Açıklama</span>
+                          <em>
+                            {props.form.description.length}
+                            <span aria-hidden="true"> / 2048</span>
+                          </em>
+                        </span>
                         <textarea
                           value={props.form.description}
                           maxLength={2048}
                           rows={4}
                           disabled={props.busy}
                           onChange={(event) => updateField('description', event.target.value)}
-                          placeholder="Ürünün içeriğini ve öne çıkan özelliklerini açıklayın."
+                          placeholder="İçerik ve öne çıkan özellikleri yazın."
                         />
-                        <small className={styles.fieldHint}>
-                          {props.form.description.length}/2048 karakter
-                        </small>
                       </label>
                     </div>
                   </section>
                 </div>
 
                 <aside className={styles.editorPreview}>
-                  <span className={styles.editorPreviewLabel}>MAĞAZA ÖNİZLEMESİ</span>
+                  <div className={styles.publishToggle}>
+                    <div>
+                      <strong>{props.form.isActive ? 'Vitrinde' : 'Vitrinden gizli'}</strong>
+                      <small>
+                        {props.form.isActive
+                          ? 'Müşteriler bu ürünü görebilir.'
+                          : 'Yayınlayınca ürün yeniden görünür.'}
+                      </small>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={props.form.isActive}
+                      aria-label="Ürün yayın durumunu değiştir"
+                      className={`${styles.editorSwitch} ${props.form.isActive ? styles.editorSwitchOn : ''}`}
+                      disabled={props.busy}
+                      onClick={() => {
+                        const nextActive = !props.form.isActive;
+                        updateField('isActive', nextActive);
+                        props.setConfirmDeactivate(false);
+                        props.setArchiveAcknowledged(false);
+                      }}
+                    >
+                      <i />
+                    </button>
+                  </div>
                   <div className={styles.editorPreviewCard}>
                     <div className={styles.editorPreviewImage}>
                       {featuredMedia?.url ? (
@@ -1391,27 +1377,35 @@ function ProductEditExperience(props: {
                     </div>
                     <span className={styles.editorPreviewCategory}>{categoryName}</span>
                     <h3>{productName}</h3>
-                    <p>{props.form.description.trim() || 'Ürün açıklaması burada görüntülenir.'}</p>
+                    <p>{props.form.description.trim() || 'Açıklama vitrinde burada görünür.'}</p>
                     <div className={styles.editorPreviewPrice}>
                       <strong>
-                        {currentPrice !== null
-                          ? formatTryMinor(currentPrice, 'TRY')
-                          : 'Fiyat girin'}
+                        {currentPrice !== null ? formatEditorTry(currentPrice) : 'Fiyat girin'}
                       </strong>
-                      <span>baz fiyat</span>
+                      <span>vitrin fiyatı</span>
                     </div>
                   </div>
                   <div className={styles.editorRecordFacts}>
                     <span>
-                      <i>ÜRÜN KİMLİĞİ</i>
-                      <code>{props.productId.slice(0, 8)}…</code>
+                      <i>KAYIT</i>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void navigator.clipboard.writeText(props.productId).then(() => {
+                            setIdCopied(true);
+                            window.setTimeout(() => setIdCopied(false), 1600);
+                          });
+                        }}
+                      >
+                        {idCopied ? 'Kopyalandı' : 'Kimliği kopyala'}
+                      </button>
                     </span>
                     <span>
-                      <i>GÖSTERİM SIRASI</i>
-                      <code>{String(props.form.displayOrder || '0').padStart(2, '0')}</code>
+                      <i>SIRA</i>
+                      <code>{props.form.displayOrder.trim() || '0'}</code>
                     </span>
                     <span>
-                      <i>GÖRSEL SAYISI</i>
+                      <i>GÖRSEL</i>
                       <code>{props.media.rows.length}</code>
                     </span>
                   </div>
@@ -1562,11 +1556,9 @@ function ProductMediaWorkspace(props: {
     <section className={styles.mediaWorkspace} role="tabpanel">
       <header className={styles.mediaHeading}>
         <div>
-          <span className={styles.editorEyebrow}>KATALOG VARLIKLARI</span>
           <h3>Ürün görselleri</h3>
           <p>
-            Ürün kartıyla ilişkili görselleri yönetin. İlk sıradaki görsel mağazada, QR menüde ve
-            ürün tablosunda ana görsel olarak kullanılır.
+            İlk sıradaki görsel mağazada, QR menüde ve ürün tablosunda kapak olarak kullanılır.
           </p>
         </div>
         <span className={styles.mediaCount}>
@@ -1842,34 +1834,16 @@ function ProductMediaWorkspace(props: {
 // ---------------------------------------------------------------------------
 
 function ProductDrawer(props: {
-  modal: Extract<ModalState, { kind: 'create' | 'delete' }>;
+  modal: Extract<ModalState, { kind: 'delete' }>;
   products: Product[];
-  categories: Category[];
   confirmPermanentDelete: boolean;
   setConfirmPermanentDelete: (value: boolean) => void;
   busy: boolean;
-  create: {
-    name: string;
-    setName: (value: string) => void;
-    slug: string;
-    setSlug: (value: string) => void;
-    setSlugAuto: () => void;
-    description: string;
-    setDescription: (value: string) => void;
-    priceMajor: string;
-    setPriceMajor: (value: string) => void;
-    categoryId: string;
-    setCategoryId: (value: string) => void;
-    displayOrder: string;
-    setDisplayOrder: (value: string) => void;
-  };
   onClose: () => void;
-  onCreate: () => Promise<void>;
   onDeleteConfirm: (force: boolean) => void;
 }): ReactElement {
   const { modal } = props;
-  const eyebrow = modal.kind === 'create' ? 'KATALOG · YENİ KAYIT' : 'KATALOG · SİLME ONAYI';
-  const title = modal.kind === 'create' ? 'Yeni Ürün' : 'Silmeyi Onayla';
+  const title = 'Silmeyi onayla';
 
   return (
     <div className="ops-drawer" role="dialog" aria-modal="true">
@@ -1882,7 +1856,6 @@ function ProductDrawer(props: {
       <div className="ops-drawer__panel">
         <header className="ops-drawer__head">
           <div className="ops-drawer__head-meta">
-            <span className="ops-drawer__eyebrow">{eyebrow}</span>
             <h2>{title}</h2>
           </div>
           <button
@@ -1894,12 +1867,6 @@ function ProductDrawer(props: {
             ×
           </button>
         </header>
-
-        {modal.kind === 'create' ? (
-          <div className="ops-drawer__body">
-            <CreateForm categories={props.categories} create={props.create} />
-          </div>
-        ) : null}
 
         {modal.kind === 'delete' ? (
           <div className="ops-drawer__body">
@@ -1942,21 +1909,9 @@ function ProductDrawer(props: {
 
         <footer className="ops-drawer__foot">
           <div className="ops-drawer__foot-helper">
-            {modal.kind === 'create'
-              ? 'Yeni ürün onay sonrası katalogda görünür.'
-              : 'Arşiv geri alınabilir; kuvvetle silme kalıcıdır.'}
+            Arşiv geri alınabilir; kuvvetle silme kalıcıdır.
           </div>
           <div className="ops-drawer__foot-actions">
-            {modal.kind === 'create' ? (
-              <>
-                <ActionButton variant="ghost" onClick={props.onClose} disabled={props.busy}>
-                  Vazgeç
-                </ActionButton>
-                <ActionButton variant="primary" onClick={props.onCreate} disabled={props.busy}>
-                  {props.busy ? 'Oluşturuluyor…' : 'Ürünü Oluştur'}
-                </ActionButton>
-              </>
-            ) : null}
             {modal.kind === 'delete' ? (
               <>
                 <ActionButton variant="ghost" onClick={props.onClose} disabled={props.busy}>
@@ -1980,126 +1935,6 @@ function ProductDrawer(props: {
             ) : null}
           </div>
         </footer>
-      </div>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Create form
-// ---------------------------------------------------------------------------
-
-function CreateForm(props: {
-  categories: Category[];
-  create: {
-    name: string;
-    setName: (value: string) => void;
-    slug: string;
-    setSlug: (value: string) => void;
-    setSlugAuto: () => void;
-    description: string;
-    setDescription: (value: string) => void;
-    priceMajor: string;
-    setPriceMajor: (value: string) => void;
-    categoryId: string;
-    setCategoryId: (value: string) => void;
-    displayOrder: string;
-    setDisplayOrder: (value: string) => void;
-  };
-}): ReactElement {
-  const c = props.create;
-  return (
-    <div className="ops-drawer__form">
-      <div className="ops-drawer__section">
-        <div className="ops-drawer__section-head">
-          <span>Kimlik</span>
-        </div>
-        <label className="ops-field">
-          <span>Ürün adı</span>
-          <input
-            className="ops-input"
-            value={c.name}
-            required
-            aria-required="true"
-            onChange={(e) => c.setName(e.target.value)}
-            placeholder="örn. Smas Burger"
-          />
-        </label>
-        <label className="ops-field">
-          <span>Slug</span>
-          <input
-            className="ops-input"
-            value={c.slug}
-            required
-            aria-required="true"
-            onChange={(e) => c.setSlug(e.target.value)}
-            onBlur={c.setSlugAuto}
-            placeholder="örn. smas-burger"
-          />
-        </label>
-        <label className="ops-field">
-          <span>Açıklama</span>
-          <textarea
-            className="ops-textarea"
-            rows={3}
-            value={c.description}
-            onChange={(e) => c.setDescription(e.target.value)}
-            placeholder="Ürünün müşteriye görünen kısa açıklaması"
-          />
-        </label>
-      </div>
-      <div className="ops-drawer__section">
-        <div className="ops-drawer__section-head">
-          <span>Sınıflandırma</span>
-        </div>
-        <label className="ops-field">
-          <span>Kategori</span>
-          <select
-            className="ops-select"
-            aria-label="Yeni ürün kategorisi"
-            value={c.categoryId}
-            onChange={(e) => c.setCategoryId(e.target.value)}
-          >
-            {props.categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <div className="ops-drawer__section">
-        <div className="ops-drawer__section-head">
-          <span>Fiyatlandırma</span>
-        </div>
-        <div
-          className="ops-field"
-          style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--ops-space-sm)' }}
-        >
-          <label className="ops-drawer__price">
-            <span>Baz Fiyat</span>
-            <span className="ops-drawer__price-prefix" aria-hidden="true">
-              ₺
-            </span>
-            <input
-              className="ops-input"
-              value={c.priceMajor}
-              inputMode="decimal"
-              aria-label="Fiyat TRY"
-              onChange={(e) => c.setPriceMajor(e.target.value)}
-              placeholder="99,90"
-            />
-          </label>
-          <label className="ops-field">
-            <span>Gösterim sırası</span>
-            <input
-              className="ops-input"
-              value={c.displayOrder}
-              inputMode="numeric"
-              onChange={(e) => c.setDisplayOrder(e.target.value)}
-            />
-          </label>
-        </div>
       </div>
     </div>
   );

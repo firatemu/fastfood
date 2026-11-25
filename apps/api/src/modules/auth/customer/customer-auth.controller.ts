@@ -62,6 +62,9 @@ function otpMessage(reason: OtpFailReason): string {
   if (reason === 'OTP_EXPIRED') return 'OTP code expired.';
   if (reason === 'OTP_ATTEMPTS_EXHAUSTED') return 'Too many OTP attempts.';
   if (reason === 'OTP_COOLDOWN') return 'Please wait before requesting another code.';
+  if (reason === 'OTP_DELIVERY_FAILED') {
+    return 'SMS doğrulama kodu şu anda gönderilemedi. Lütfen tekrar deneyin.';
+  }
   if (reason === 'OTP_SUSPENDED') {
     return 'Phone OTP is currently suspended per ADR-010. Use the phone + password registration endpoint.';
   }
@@ -80,7 +83,10 @@ export class CustomerAuthController {
 
   @Post('otp/request')
   @HttpCode(200)
-  async otpRequest(@Body() body: unknown): Promise<unknown> {
+  async otpRequest(
+    @Body() body: unknown,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ): Promise<unknown> {
     const parsed = safeValidate(z.object({ phoneNormalized: phoneNormalizedSchema }), body);
     if (!parsed.ok) {
       return error(ErrorCodes.VALIDATION_ERROR, 'One or more fields are invalid.', {
@@ -89,6 +95,13 @@ export class CustomerAuthController {
     }
     const result = await this.service.requestOtp(parsed.data.phoneNormalized);
     if (!result.ok) {
+      if (result.reason === 'OTP_DELIVERY_FAILED') {
+        reply.status(503);
+        return error(ErrorCodes.INTERNAL_ERROR, otpMessage(result.reason), {
+          reason: result.reason,
+          retryAfterSeconds: result.retryAfterSeconds,
+        });
+      }
       return error(ErrorCodes.RATE_LIMITED, otpMessage(result.reason), {
         reason: result.reason,
         retryAfterSeconds: result.retryAfterSeconds,

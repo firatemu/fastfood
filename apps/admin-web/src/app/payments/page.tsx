@@ -2,7 +2,6 @@
 
 import { formatTryMinor } from '@fastfood/contracts';
 import {
-  flexRender,
   getCoreRowModel,
   getPaginationRowModel,
   getSortedRowModel,
@@ -12,17 +11,33 @@ import {
   type SortingState,
   type VisibilityState,
 } from '@tanstack/react-table';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { z } from 'zod';
 
 import { errorMessage, type LoadState } from '../../components/async-boundary';
+import { OpsIcon } from '../../components/ops/ops-icon';
 import { useOpsSync } from '../../components/ops/ops-sync';
+import { CorporateDataTable } from '../../components/pilot/corporate-data-table';
+import {
+  ColumnVisibilityMenu,
+  ListPaginationFooter,
+  ListSearchField,
+  PilotListCard,
+  PilotListPageHeader,
+  PilotPage,
+  SegmentedFilter,
+} from '../../components/pilot/list-page-chrome';
+import { Button } from '../../components/ui/button';
+import { EmptyState } from '../../components/ui/empty-state';
+import { ErrorState } from '../../components/ui/error-state';
+import { StatusBadge } from '../../components/ui/status-badge';
 import { createAdminClient } from '../../lib/api';
-import { paymentStatusLabel } from '../../lib/finance-ops';
+import { paymentStatusLabel, paymentStatusTone } from '../../lib/finance-ops';
 import { adminPaymentsSchema } from '../../lib/schemas';
+import { opsToneToUi } from '../../lib/status-tone-bridge';
 import { useDeferredLoad } from '../../lib/use-deferred-load';
-
-import styles from './payments.module.css';
 
 type Row = z.infer<typeof adminPaymentsSchema>['data'][number];
 function money(minor?: string, currency = 'TRY') {
@@ -62,6 +77,7 @@ function fulfillmentLabel(value?: string | null): string {
 }
 
 export default function PaymentsPage() {
+  const router = useRouter();
   const { markStale, markSynced, registerRefresh } = useOpsSync();
   const [state, setState] = useState<LoadState<Row[]>>({ status: 'loading' });
   const [query, setQuery] = useState('');
@@ -70,6 +86,8 @@ export default function PaymentsPage() {
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 10 });
   const [visibility, setVisibility] = useState<VisibilityState>({});
   const [columnsOpen, setColumnsOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const PAGE_SIZES = [10, 20, 50];
 
   const load = useCallback(async () => {
     setState((current) => (current.status === 'ready' ? current : { status: 'loading' }));
@@ -132,14 +150,18 @@ export default function PaymentsPage() {
         accessorFn: (row) => row.orderDisplayNumber ?? '',
         header: 'Sipariş',
         cell: ({ row }) => (
-          <div className={styles.orderIdentity}>
-            <span className={styles.paymentMark}>SP</span>
+          <div className="flex items-center gap-2">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/15 text-xs font-bold text-primary">
+              SP
+            </span>
             <span>
-              <strong>
+              <Link href={`/payments/${row.original.id}`} className="font-semibold text-foreground hover:text-primary">
                 {row.original.orderDisplayNumber ??
                   (row.original.status === 'PAID' ? 'Sipariş eşleşmedi' : 'Sipariş oluşmadı')}
-              </strong>
-              <small>{fulfillmentLabel(row.original.fulfillmentMode)}</small>
+              </Link>
+              <small className="block text-xs text-foreground-muted">
+                {fulfillmentLabel(row.original.fulfillmentMode)}
+              </small>
             </span>
           </div>
         ),
@@ -149,7 +171,7 @@ export default function PaymentsPage() {
         accessorFn: (row) => (row.amountMinor ? BigInt(row.amountMinor) : 0n),
         header: 'Tutar',
         cell: ({ row }) => (
-          <strong className={styles.amount}>
+          <strong className="font-mono text-sm tabular-nums text-foreground">
             {money(row.original.amountMinor, row.original.currency)}
           </strong>
         ),
@@ -159,25 +181,24 @@ export default function PaymentsPage() {
         accessorKey: 'status',
         header: 'Ödeme durumu',
         cell: ({ row }) => (
-          <span
-            className={`${styles.status} ${row.original.status === 'PAID' ? styles.paid : row.original.status === 'FAILED' ? styles.failed : styles.pending}`}
-          >
-            <i />
+          <StatusBadge tone={opsToneToUi(paymentStatusTone(row.original.status))}>
             {paymentStatusLabel(row.original.status)}
-          </span>
+          </StatusBadge>
         ),
       },
       {
         id: 'method',
         accessorFn: methodLabel,
         header: 'Ödeme yöntemi',
-        cell: ({ row }) => <span className={styles.method}>{methodLabel(row.original)}</span>,
+        cell: ({ row }) => <span className="text-sm text-foreground-muted">{methodLabel(row.original)}</span>,
       },
       {
         id: 'created',
         accessorFn: (row) => row.createdAt ?? '',
         header: 'İşlem tarihi',
-        cell: ({ row }) => <span className={styles.date}>{dateTime(row.original.createdAt)}</span>,
+        cell: ({ row }) => (
+          <span className="text-sm tabular-nums text-foreground-muted">{dateTime(row.original.createdAt)}</span>
+        ),
       },
     ],
     [],
@@ -195,192 +216,112 @@ export default function PaymentsPage() {
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
   });
+  const columnItems = table
+    .getAllLeafColumns()
+    .filter((column) => column.getCanHide())
+    .map((column) => ({
+      id: column.id,
+      label: typeof column.columnDef.header === 'string' ? column.columnDef.header : column.id,
+      visible: column.getIsVisible(),
+      onChange: column.getToggleVisibilityHandler(),
+    }));
+
+  const statusOptions = useMemo(
+    () =>
+      ['Tümü', ...statuses].map((value) => ({
+        value,
+        label: value === 'Tümü' ? value : paymentStatusLabel(value),
+      })),
+    [statuses],
+  );
+
   return (
-    <main className={styles.page}>
-      <header className={styles.pageHeader}>
-        <div>
-          <div className={styles.breadcrumb}>
-            FİNANS <span>/</span> ÖDEMELER
-          </div>
-          <h1>Ödemeler</h1>
-          <p>Sipariş bağlantısı, tahsilat tutarı ve işlem durumu tek tabloda.</p>
-        </div>
-        <button className={styles.refreshButton} onClick={() => void load()}>
-          ↻ Yenile
-        </button>
-      </header>
-      <section className={styles.panel} aria-label="Ödeme kayıtları">
-        <div className={styles.panelHeader}>
-          <div>
-            <span className={styles.eyebrow}>İŞLEM KAYITLARI</span>
-            <h2>Son ödemeler</h2>
-            <p>Sunucunun döndürdüğü son 50 kayıt · Arama ve sıralama bu kayıtlar içinde yapılır</p>
-          </div>
-          <div className={styles.tools}>
-            <label className={styles.search}>
-              <span aria-hidden>⌕</span>
-              <input
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  table.setPageIndex(0);
-                }}
-                placeholder="Sipariş, tutar veya ödeme yöntemi ara"
-                aria-label="Ödeme ara"
-              />
-              {query && (
-                <button onClick={() => setQuery('')} aria-label="Aramayı temizle">
-                  ×
-                </button>
-              )}
-            </label>
-            <div className={styles.columnMenu}>
-              <button
-                className={styles.toolButton}
-                onClick={() => setColumnsOpen(!columnsOpen)}
-                aria-expanded={columnsOpen}
-              >
-                Sütunlar ▾
-              </button>
-              {columnsOpen && (
-                <div className={styles.columnMenuPanel}>
-                  {table
-                    .getAllLeafColumns()
-                    .filter((column) => column.getCanHide())
-                    .map((column) => (
-                      <label key={column.id}>
-                        <input
-                          type="checkbox"
-                          checked={column.getIsVisible()}
-                          onChange={column.getToggleVisibilityHandler()}
-                        />
-                        {typeof column.columnDef.header === 'string'
-                          ? column.columnDef.header
-                          : column.id}
-                      </label>
-                    ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-        <div className={styles.filters}>
-          <span>Durum</span>
-          <div className={styles.segmented}>
-            {['Tümü', ...statuses].map((value) => (
-              <button
-                key={value}
-                className={status === value ? styles.filterActive : styles.filterButton}
-                onClick={() => {
-                  setStatus(value);
-                  table.setPageIndex(0);
-                }}
-              >
-                {value === 'Tümü' ? value : paymentStatusLabel(value)}
-              </button>
-            ))}
-          </div>
-          <span className={styles.resultCount}>{rows.length} kayıt</span>
-        </div>
-        {state.status === 'loading' && (
-          <div className={styles.statePanel}>Ödeme kayıtları yükleniyor…</div>
-        )}
-        {state.status === 'error' && (
-          <div className={styles.statePanel}>
-            <strong>Ödemeler yüklenemedi</strong>
-            <span>{errorMessage(state.error)}</span>
-            <button onClick={() => void load()}>Tekrar dene</button>
-          </div>
-        )}
-        {state.status === 'empty' && (
-          <div className={styles.statePanel}>
-            <strong>Henüz ödeme kaydı yok</strong>
-          </div>
-        )}
-        {state.status === 'ready' && (
+    <PilotPage>
+      <PilotListPageHeader
+        title="Ödemeler"
+        description="Sipariş bağlantısı, tahsilat tutarı ve işlem durumu tek tabloda."
+        actions={
+          <Button type="button" variant="secondary" onClick={() => void load()}>
+            <OpsIcon name="refresh" /> Yenile
+          </Button>
+        }
+      />
+
+      <PilotListCard
+        title="Son ödemeler"
+        description="Sunucunun döndürdüğü son 50 kayıt · arama ve sıralama bu kayıtlar içinde yapılır"
+        toolbar={
           <>
-            <div className={styles.tableScroll}>
-              <table className={styles.table} aria-label="Ödemeler veri tablosu">
-                <thead>
-                  {table.getHeaderGroups().map((group) => (
-                    <tr key={group.id}>
-                      {group.headers.map((header) => (
-                        <th key={header.id}>
-                          <button
-                            className={styles.sortButton}
-                            disabled={!header.column.getCanSort()}
-                            onClick={header.column.getToggleSortingHandler()}
-                          >
-                            {flexRender(header.column.columnDef.header, header.getContext())}
-                            {header.column.getCanSort() && (
-                              <span>
-                                {header.column.getIsSorted() === 'asc'
-                                  ? '↑'
-                                  : header.column.getIsSorted() === 'desc'
-                                    ? '↓'
-                                    : '↕'}
-                              </span>
-                            )}
-                          </button>
-                        </th>
-                      ))}
-                    </tr>
-                  ))}
-                </thead>
-                <tbody>
-                  {table.getRowModel().rows.map((row) => (
-                    <tr key={row.id}>
-                      {row.getVisibleCells().map((cell) => (
-                        <td key={cell.id}>
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {!rows.length && (
-                <div className={styles.statePanel}>Filtreye uygun ödeme bulunamadı.</div>
-              )}
-            </div>
-            <footer className={styles.footer}>
-              <span>
-                Gösterilen {table.getRowModel().rows.length} / {rows.length} kayıt
-              </span>
-              <div>
-                <label>
-                  Sayfa başına{' '}
-                  <select
-                    value={table.getState().pagination.pageSize}
-                    onChange={(event) => table.setPageSize(Number(event.target.value))}
-                  >
-                    <option value={10}>10</option>
-                    <option value={20}>20</option>
-                    <option value={50}>50</option>
-                  </select>
-                </label>
-                <button
-                  disabled={!table.getCanPreviousPage()}
-                  onClick={() => table.previousPage()}
-                  aria-label="Önceki sayfa"
-                >
-                  ‹
-                </button>
-                <span>
-                  {table.getState().pagination.pageIndex + 1} / {table.getPageCount() || 1}
-                </span>
-                <button
-                  disabled={!table.getCanNextPage()}
-                  onClick={() => table.nextPage()}
-                  aria-label="Sonraki sayfa"
-                >
-                  ›
-                </button>
-              </div>
-            </footer>
+            <ListSearchField
+              value={query}
+              onChange={(value) => {
+                setQuery(value);
+                table.setPageIndex(0);
+              }}
+              placeholder="Sipariş, tutar veya ödeme yöntemi ara"
+              ariaLabel="Ödeme ara"
+              onClear={() => {
+                setQuery('');
+                table.setPageIndex(0);
+              }}
+            />
+            <ColumnVisibilityMenu
+              open={columnsOpen}
+              onToggle={() => setColumnsOpen((open) => !open)}
+              menuRef={menuRef}
+              items={columnItems}
+            />
           </>
+        }
+      >
+        <div className="flex flex-wrap items-center gap-3">
+          <SegmentedFilter
+            value={status}
+            ariaLabel="Ödeme durumu filtresi"
+            onChange={(value) => {
+              setStatus(value);
+              table.setPageIndex(0);
+            }}
+            options={statusOptions}
+          />
+          <span className="text-sm text-foreground-muted">{rows.length} kayıt</span>
+        </div>
+
+        {state.status === 'loading' ? (
+          <EmptyState title="Ödeme kayıtları yükleniyor" description="Kayıtlar getiriliyor." />
+        ) : state.status === 'error' ? (
+          <ErrorState
+            title="Ödemeler yüklenemedi"
+            message={errorMessage(state.error)}
+            onRetry={() => void load()}
+          />
+        ) : state.status === 'empty' ? (
+          <EmptyState title="Henüz ödeme kaydı yok" description="İlk tahsilat kaydı oluştuğunda burada görünür." />
+        ) : rows.length === 0 ? (
+          <EmptyState title="Eşleşen ödeme yok" description="Aramayı veya durum filtresini değiştirin." />
+        ) : (
+          <CorporateDataTable
+            table={table}
+            ariaLabel="Ödemeler veri tablosu"
+            onRowClick={(row) => router.push(`/payments/${row.id}`)}
+          />
         )}
-      </section>
-    </main>
+
+        {state.status === 'ready' && rows.length > 0 ? (
+          <ListPaginationFooter
+            summary={`Gösterilen ${table.getRowModel().rows.length} / ${rows.length} kayıt`}
+            pageSize={pagination.pageSize}
+            pageSizes={PAGE_SIZES}
+            onPageSizeChange={(size) => table.setPageSize(size)}
+            pageIndex={pagination.pageIndex}
+            pageCount={table.getPageCount()}
+            onPrevious={() => table.previousPage()}
+            onNext={() => table.nextPage()}
+            canPrevious={table.getCanPreviousPage()}
+            canNext={table.getCanNextPage()}
+          />
+        ) : null}
+      </PilotListCard>
+    </PilotPage>
   );
 }

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { formatSyncAge } from '../../lib/ops-time';
 import type { StatusTone } from '../../lib/order-status';
+import { KpiCard } from '../ui/kpi-card';
 
 export function StatusBadge({ tone, children }: { tone: StatusTone; children: string }) {
   return <span className={`ops-badge ops-badge--${tone}`}>{children}</span>;
@@ -40,13 +41,7 @@ export function KeylineCard(props: { title: string; actions?: ReactNode; childre
 }
 
 export function OperationalMetric(props: { label: string; value: string; hint?: string }) {
-  return (
-    <div className="ops-metric">
-      <dt>{props.label}</dt>
-      <dd>{props.value}</dd>
-      {props.hint ? <p className="ops-metric__hint">{props.hint}</p> : null}
-    </div>
-  );
+  return <KpiCard label={props.label} value={props.value} detail={props.hint} />;
 }
 
 export function SyncIndicator(props: {

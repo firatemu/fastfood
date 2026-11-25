@@ -39,6 +39,7 @@ COPY .npmrc ./
 RUN NODE_ENV=development pnpm install --frozen-lockfile
 COPY --from=pruner /out/full/ ./
 COPY tsconfig.base.json ./
+COPY scripts/copy-maplibre-vendor.mjs ./scripts/copy-maplibre-vendor.mjs
 # Workspace dependencies through turbo; the app itself through pnpm so its
 # build sees every build argument (turbo strict env mode would filter them).
 RUN turbo run build --filter="${APP_PKG}^..." \

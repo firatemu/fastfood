@@ -47,7 +47,7 @@
 }
 
 .eyebrow {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ff-primary-container);
@@ -90,7 +90,7 @@
   border-radius: var(--ff-radius-lg);
   background: var(--ff-primary-container);
   color: var(--ff-on-primary-container);
-  font: 600 13px/18px var(--ff-font-body);
+  font: 600 14px/18px var(--ff-font-body);
   cursor: pointer;
 }
 
@@ -112,7 +112,7 @@
 .back {
   justify-self: start;
   color: var(--ff-on-surface-variant);
-  font: 500 11px/14px var(--ff-font-label);
+  font: 500 13px/14px var(--ff-font-label);
   letter-spacing: 0.03em;
   text-decoration: none;
 }

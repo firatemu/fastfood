@@ -6,7 +6,7 @@ import { expect, test, type Page } from '@playwright/test';
 const ROOT = '/home/azem/projects/fastfood';
 const ADMIN = path.join(ROOT, 'apps/admin-web');
 const ROUTES = path.join(ADMIN, 'src/lib/admin-routes.ts');
-const SHELL = path.join(ADMIN, 'src/components/ops/ops-shell.tsx');
+const CORPORATE_SHELL = path.join(ADMIN, 'src/components/ops/corporate-shell.tsx');
 const ADMIN_SHELL = path.join(ADMIN, 'src/components/admin-shell.tsx');
 const OPS_CSS = path.join(ADMIN, 'src/styles/admin-ops.css');
 const OPS_UI = path.join(ADMIN, 'src/components/ops/ops-ui.tsx');
@@ -72,11 +72,12 @@ test.describe('Admin A6 completeness contracts', () => {
       expect(text).not.toContain('ff-admin-banner');
       expect(text).not.toContain('visual rebuild pending');
     }
-    expect(readFileSync(ROUTES, 'utf8')).toContain('isIntendedA0ScaffoldPath');
-    expect(readFileSync(ADMIN_SHELL, 'utf8')).toContain('isOpsShellPath');
-    expect(readFileSync(ADMIN_SHELL, 'utf8')).toContain('A0 rebuild scaffold');
-    expect(readFileSync(SHELL, 'utf8')).toContain('Çıkış');
-    expect(readFileSync(NAV, 'utf8')).toContain('/catalog/products');
+    expect(readFileSync(ROUTES, 'utf8')).toContain('isCorporateShellPath');
+    expect(readFileSync(ADMIN_SHELL, 'utf8')).toContain('CorporateShell');
+    expect(readFileSync(ADMIN_SHELL, 'utf8')).not.toContain('A0 rebuild scaffold');
+    expect(readFileSync(CORPORATE_SHELL, 'utf8')).toContain('Çıkış');
+    expect(readFileSync(NAV, 'utf8')).toContain('adminTitleForPath');
+    expect(readFileSync(NAV, 'utf8')).toContain('/catalog/home-slides');
   });
 
   test('390 topbar wraps and kitchen poll stays honest', () => {
@@ -126,15 +127,21 @@ async function staffLogin(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { name: /FASTFOOD Ops/i })).toBeVisible();
   await page.getByRole('button', { name: 'Giriş yap' }).click();
   const mfa = page.getByRole('button', { name: 'Doğrula' });
-  const shell = page.locator('.ops-shell');
   await Promise.race([
-    shell.waitFor({ state: 'visible', timeout: 20_000 }),
+    page.getByRole('main', { name: 'Yönetim içeriği' }).waitFor({ state: 'visible', timeout: 20_000 }),
     mfa.waitFor({ state: 'visible', timeout: 20_000 }),
   ]);
   if (await mfa.isVisible().catch(() => false)) {
     await mfa.click();
   }
-  await expect(shell).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('navigation', { name: 'Birincil navigasyon' })).toBeVisible({
+    timeout: 20_000,
+  });
+}
+
+async function waitForAuthenticatedShell(page: Page): Promise<void> {
+  await expect(page.locator('[data-admin-corporate-shell]')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('main', { name: 'Yönetim içeriği' })).toBeVisible();
 }
 
 test.describe('Admin A6 live regression', () => {
@@ -145,13 +152,12 @@ test.describe('Admin A6 live regression', () => {
     await staffLogin(page);
     await expect(page.locator('.ff-admin-banner')).toHaveCount(0);
     await expect(page.getByText('A0 rebuild scaffold')).toHaveCount(0);
-    await expect(page.getByRole('navigation', { name: 'Birincil navigasyon' })).toBeVisible();
-    await expect(page.getByRole('main', { name: 'Yönetim içeriği' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Sayfa konumu' })).toBeVisible();
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
+    await waitForAuthenticatedShell(page);
     await expect(page.getByRole('button', { name: 'Menüyü aç' })).toBeVisible();
-    await expect(page.locator('.ops-topbar__title')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Çıkış' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Hesap' })).toBeVisible();
     const noOverflow = await page
       .locator('.ops-topbar')
       .evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
@@ -184,7 +190,7 @@ test.describe('Admin A6 live regression', () => {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1080 });
       for (const shot of shots) {
         await page.goto(shot.path);
-        await page.locator('.ops-shell').waitFor({ timeout: 20_000 });
+        await waitForAuthenticatedShell(page);
         await page.screenshot({
           path: path.join(SCREENSHOT_DIR, `${shot.name}-${width}.png`),
           fullPage: true,

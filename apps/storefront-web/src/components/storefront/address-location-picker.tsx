@@ -108,7 +108,6 @@ export function AddressLocationPicker(props: {
   return (
     <section className="ff-stack-sm" aria-label="Adres haritası" data-ff-map>
       <div className="ff-cluster" style={{ gap: '0.5rem' }}>
-        <span aria-hidden className="h-2 w-2 rounded-full bg-info" />
         <span className="ff-toolbar-eyebrow">
           {readOnly ? 'Konum önizleme' : 'Teslimat noktası'}
         </span>
@@ -122,6 +121,7 @@ export function AddressLocationPicker(props: {
           sandbox="allow-scripts allow-same-origin allow-forms allow-modals"
           allow="geolocation; fullscreen"
           allowFullScreen
+          onLoad={() => setMapState((s) => (s === 'loading' ? 'ready' : s))}
           className="ff-map-frame"
           style={props.height ? { height: props.height, minHeight: props.height } : undefined}
         />

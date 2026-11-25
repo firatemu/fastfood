@@ -13,6 +13,7 @@ import { fetchStorefrontHome, type StorefrontHome } from '../../lib/storefront/h
 import { useDeferredLoad } from '../../lib/use-deferred-load';
 
 import { BrandLogo } from './brand-logo';
+import { CartDrawer } from './cart-drawer';
 import { MaterialIcon } from './material-icon';
 
 type SearchProductItem = {
@@ -51,6 +52,8 @@ export function StorefrontHeader({
   const [searchResults, setSearchResults] = useState<SearchProductItem[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
 
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const mobileSearchRef = useRef<HTMLDivElement>(null);
@@ -105,10 +108,11 @@ export function StorefrontHeader({
     }
   }, [pathname, searchValue]);
 
-  // Close search dropdown and mobile search on route change
+  // Close search dropdown and mobile nav/search on route change
   useDeferredLoad(() => {
     setIsDropdownOpen(false);
     setMobileSearchOpen(false);
+    setMobileNavOpen(false);
   }, [pathname]);
 
   // Click outside to close dropdown & Escape key handler
@@ -280,9 +284,18 @@ export function StorefrontHeader({
 
   return (
     <header className="fixed top-0 left-0 w-full z-50 bg-surface/90 backdrop-blur-xl border-b border-outline-variant/15 shadow-[0_1px_12px_rgba(0,0,0,0.06)]">
-      <div className="h-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 md:gap-4">
-        {/* Sol Alan: Logo & Navigasyon */}
-        <div className="flex items-center gap-4 lg:gap-8 shrink-0">
+      <div className="h-20 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-1.5 sm:gap-3 md:gap-4">
+        {/* Sol Alan: Mobil Menü Butonu, Logo & Navigasyon */}
+        <div className="flex items-center gap-2 sm:gap-4 lg:gap-8 min-w-0 shrink">
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen((prev) => !prev)}
+            className="lg:hidden flex items-center justify-center w-9 h-9 shrink-0 rounded-xl bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors border border-outline-variant/20"
+            aria-label={mobileNavOpen ? 'Menüyü kapat' : 'Menüyü aç'}
+            aria-expanded={mobileNavOpen}
+          >
+            <MaterialIcon name={mobileNavOpen ? 'close' : 'menu'} className="text-xl" />
+          </button>
           <Link
             href="/"
             className="flex items-center gap-2 group transition-transform active:scale-95"
@@ -355,12 +368,12 @@ export function StorefrontHeader({
         </div>
 
         {/* Sağ Alan: Eylemler & Kullanıcı Bilgisi */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           {/* Mobil Arama Butonu */}
           <button
             type="button"
             onClick={() => setMobileSearchOpen((prev) => !prev)}
-            className="md:hidden flex items-center justify-center w-10 h-10 rounded-xl bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors"
+            className="md:hidden flex items-center justify-center w-9 h-9 rounded-xl bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors"
             aria-label="Menüde ara"
           >
             <MaterialIcon name={mobileSearchOpen ? 'close' : 'search'} className="text-xl" />
@@ -369,7 +382,7 @@ export function StorefrontHeader({
           {/* Izgarada Durumu */}
           <Link
             href="/orders"
-            className="flex items-center gap-2 h-10 px-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-all border border-outline-variant/20"
+            className="flex items-center gap-2 h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-all border border-outline-variant/20"
             data-ff-kitchen={kitchenLive ? 'live' : 'idle'}
             aria-label="Izgarada canlı sipariş durumu"
             title="Izgarada"
@@ -383,7 +396,7 @@ export function StorefrontHeader({
           {/* Masa Siparişi QR */}
           <Link
             href="/account/table"
-            className="flex items-center justify-center w-10 h-10 rounded-xl bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors border border-outline-variant/20"
+            className="hidden sm:flex items-center justify-center w-10 h-10 rounded-xl bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors border border-outline-variant/20"
             aria-label="Masa kodu"
             title="Masa Siparişi (QR)"
             data-ff-table-entry
@@ -391,10 +404,11 @@ export function StorefrontHeader({
             <MaterialIcon name="qr_code_2" className="text-xl" />
           </Link>
 
-          {/* Sepet */}
-          <Link
-            href={authed ? '/cart' : '/auth?next=/cart'}
-            className="relative flex items-center gap-2 h-10 px-3.5 sm:px-4 rounded-xl bg-secondary-container hover:brightness-110 text-on-secondary-container font-label-md text-label-md uppercase tracking-wider font-bold shadow-[0_2px_10px_rgba(254,179,0,0.25)] hover:shadow-[0_4px_16px_rgba(254,179,0,0.35)] active:scale-95 transition-all"
+          {/* Sepet (Çekmece) */}
+          <button
+            type="button"
+            onClick={() => setCartDrawerOpen(true)}
+            className="relative flex items-center gap-2 h-9 sm:h-10 px-2.5 sm:px-4 rounded-xl bg-secondary-container hover:brightness-110 text-on-secondary-container font-label-md text-label-md uppercase tracking-wider font-bold shadow-[0_2px_10px_rgba(254,179,0,0.25)] hover:shadow-[0_4px_16px_rgba(254,179,0,0.35)] active:scale-95 transition-all cursor-pointer"
             data-ff-cart
             aria-label="Sepet"
           >
@@ -408,12 +422,12 @@ export function StorefrontHeader({
                 {cartCount}
               </span>
             ) : null}
-          </Link>
+          </button>
 
           {/* Kullanıcı / Hesap */}
           <Link
             href={authed ? '/account' : '/auth'}
-            className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors ml-0.5 border border-outline-variant/20"
+            className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors border border-outline-variant/20"
             aria-label={authed ? 'Hesabım' : 'Giriş'}
             title={authed ? 'Hesabım' : 'Giriş Yap'}
           >
@@ -472,6 +486,37 @@ export function StorefrontHeader({
           {renderSearchDropdown()}
         </div>
       ) : null}
+
+      {/* Mobil Navigasyon Menüsü */}
+      {mobileNavOpen ? (
+        <nav
+          aria-label="Mobil navigasyon"
+          className="lg:hidden border-t border-outline-variant/20 bg-surface-container-lowest px-4 py-3 shadow-xl"
+        >
+          <div className="flex flex-col gap-1">
+            {NAV_ITEMS.map((item) => {
+              const active = navActive(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileNavOpen(false)}
+                  className={
+                    active
+                      ? 'flex items-center justify-between rounded-xl bg-secondary-container/15 px-3.5 py-2.5 font-label-md text-sm uppercase tracking-wider text-secondary-container font-bold'
+                      : 'flex items-center justify-between rounded-xl px-3.5 py-2.5 font-label-md text-sm uppercase tracking-wider text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
+                  }
+                >
+                  <span>{item.label}</span>
+                  <MaterialIcon name="chevron_right" className="text-base" />
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      ) : null}
+
+      <CartDrawer open={cartDrawerOpen} onClose={() => setCartDrawerOpen(false)} authed={authed} />
     </header>
   );
 }

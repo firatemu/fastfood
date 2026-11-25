@@ -142,7 +142,7 @@ function RefundsInner() {
     <div className="ops-page">
       <OpsPageHeader
         title="İadeler"
-        lede="Bir ödeme kaydını yükleyin; o ödemeye ait iadeleri görüntüleyin ve yeni iade başlatın. Kalan iade edilebilir tutar ile iade uygunluğu backend tarafından belirlenir."
+        lede="Bir ödeme kaydını yükleyin; o ödemeye ait iadeleri görüntüleyin ve yeni iade başlatın. Kalan iade edilebilir tutar ve uygunluk kuralları otomatik olarak doğrulanır."
       />
       <div className="ops-split">
         <KeylineCard title="Ödeme yükle / iade oluştur">
@@ -242,7 +242,7 @@ function RefundsInner() {
       <ConfirmDialog
         open={confirm}
         title="İade oluştur"
-        body={`${formatTryMinor(amount)}. Fazla iade backend tarafından reddedilir.`}
+        body={`${formatTryMinor(amount)}. Kalan iade limitini aşan talepler sistem tarafından reddedilir.`}
         confirmLabel="İade et"
         danger
         busy={busy}

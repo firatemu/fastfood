@@ -2,6 +2,12 @@ import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 import { getAppConfig } from '../../bootstrap/app-config.js';
 
+import {
+  createDefaultOtpDeliveryProvider,
+  OtpDeliveryError,
+  type OtpDeliveryProvider,
+} from './otp-provider.js';
+
 /**
  * Customer OTP verifier (document 44 §2).
  *
@@ -34,7 +40,7 @@ export interface OtpChallengeStore {
 }
 
 export interface OtpService {
-  request(phoneNormalized: string): Promise<{ expiresAt: Date }>;
+  request(phoneNormalized: string): Promise<{ expiresAt: Date; jobId?: string }>;
   verify(phoneNormalized: string, code: string): Promise<OtpVerifyResult>;
 }
 
@@ -88,11 +94,42 @@ export class InMemoryOtpChallengeStore implements OtpChallengeStore {
   }
 }
 
-export function createOtpService(store: OtpChallengeStore): OtpService {
+export function createOtpService(
+  store: OtpChallengeStore,
+  deliveryProvider?: OtpDeliveryProvider,
+): OtpService {
+  let resolvedProvider: OtpDeliveryProvider | undefined = deliveryProvider;
+
+  function provider(): OtpDeliveryProvider {
+    if (!resolvedProvider) {
+      resolvedProvider = createDefaultOtpDeliveryProvider();
+    }
+    return resolvedProvider;
+  }
+
   return {
     async request(phoneNormalized: string) {
       const cfg = getAppConfig();
-      const code = cfg.OTP_PROVIDER === 'fake' ? cfg.OTP_FAKE_FIXED_CODE : generateOtpCode();
+      // In fake mode or Netgsm Sandbox (which never delivers real SMS to handsets),
+      // use the deterministic dev code outside production so local QA can complete
+      // verification while still exercising the full Netgsm v3 HTTP pipeline.
+      const useDeterministicCode =
+        cfg.OTP_PROVIDER === 'fake' ||
+        (cfg.NETGSM_USE_SANDBOX && cfg.NODE_ENV !== 'production');
+      const code = useDeterministicCode ? cfg.OTP_FAKE_FIXED_CODE : generateOtpCode();
+
+      const delivery = await provider().sendOtp({ phoneNormalized, code });
+      if (!delivery.delivered) {
+        throw new OtpDeliveryError(
+          `OTP delivery failed (${delivery.errorCode ?? 'UNKNOWN_ERROR'}).`,
+          {
+            code: delivery.errorCode ?? 'OTP_DELIVERY_FAILED',
+            retryable: delivery.retryable ?? true,
+            retryAfterSeconds: delivery.retryAfterSeconds ?? 0,
+          },
+        );
+      }
+
       const codeHash = hashOtp(phoneNormalized, code);
       const expiresAt = new Date(Date.now() + cfg.OTP_TTL_SECONDS * 1000);
       await store.save({
@@ -101,8 +138,8 @@ export function createOtpService(store: OtpChallengeStore): OtpService {
         expiresAt,
         attemptsRemaining: cfg.OTP_MAX_VERIFY_ATTEMPTS,
       });
-      // Plaintext is never logged. Fake-provider tests use OTP_FAKE_FIXED_CODE.
-      return { expiresAt };
+      // Plaintext is never logged.
+      return { expiresAt, jobId: delivery.jobId };
     },
 
     async verify(phoneNormalized: string, code: string): Promise<OtpVerifyResult> {

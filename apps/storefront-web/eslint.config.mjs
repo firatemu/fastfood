@@ -2,7 +2,13 @@ import config from '@fastfood/eslint-config/react';
 
 export default [
   ...config,
-  { ignores: ['.next/**', 'next-env.d.ts'] },
+  {
+    ignores: [
+      '.next/**',
+      'next-env.d.ts',
+      'public/vendor/**',
+    ],
+  },
   {
     files: ['src/**/*.{ts,tsx}'],
     rules: {

@@ -51,7 +51,7 @@
 
 .headerText > span {
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .close {
@@ -87,7 +87,7 @@
   margin: 0;
   padding: 10px 14px 8px;
   color: var(--ff-ink-faint);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 16px;
 }
 
@@ -129,14 +129,14 @@
 
 .optionCopy strong {
   color: var(--ff-on-surface);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .optionCopy > span {
   overflow: hidden;
   color: var(--ff-ink-faint);
-  font-size: 9px;
+  font-size: 13px;
   line-height: 13px;
   text-overflow: ellipsis;
 }
@@ -197,7 +197,7 @@
   right: 47px;
   bottom: 3px;
   color: var(--ff-ink-faint);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .footer {
@@ -211,7 +211,7 @@
   color: var(--ff-ink-faint);
   background: var(--ff-surface-container-low);
   border-top: 1px solid var(--ops-keyline, light-dark(#d3d5d9, #2d333f));
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .footer button {
@@ -221,7 +221,7 @@
   color: var(--ff-on-surface);
   background: var(--ff-surface-container);
   font: inherit;
-  font-size: 10px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -351,13 +351,13 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .headerText {
-  font: 600 11px/14px var(--ff-font-label);
+  font: 600 13px/14px var(--ff-font-label);
   letter-spacing: 0.03em;
   color: var(--ff-on-surface);
 }
 
 :global([data-admin-theme='fastfood-navy']) .hint {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   color: var(--ff-ink-faint);
 }
@@ -381,7 +381,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .optionCopy {
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 13px/16px var(--ff-font-body);
   color: var(--ff-on-surface);
 }
 

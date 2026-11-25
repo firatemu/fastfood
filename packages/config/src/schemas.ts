@@ -66,11 +66,31 @@ export const serverEnvSchema = z
      */
     ALLOW_SIMULATED_PAYMENTS: booleanFromString.default(false),
 
-    OTP_PROVIDER: z.enum(['fake', 'live']).default('fake'),
+    OTP_PROVIDER: z.enum(['fake', 'netgsm', 'live']).default('fake'),
     OTP_FAKE_FIXED_CODE: z
       .string()
       .regex(/^\d{6}$/)
       .default('000000'),
+    /**
+     * Netgsm SMS API v3 + Authorization API v3 configuration.
+     * Defaults target the Netgsm Sandbox environment so local/test runs
+     * never send paid SMS messages unless explicitly configured for live.
+     */
+    NETGSM_USE_SANDBOX: booleanFromString.default(true),
+    NETGSM_AUTH_BASE_URL: z
+      .string()
+      .url()
+      .default('https://ext-sandbox.netgsm.com.tr/auth/v3'),
+    NETGSM_SMS_BASE_URL: z
+      .string()
+      .url()
+      .default('https://ext-sandbox.netgsm.com.tr/sms/v3'),
+    NETGSM_USERNAME: z.string().default(''),
+    NETGSM_PASSWORD: z.string().default(''),
+    NETGSM_SENDER: z.string().default(''),
+    NETGSM_APP_NAME: z.string().default('FastFood'),
+    NETGSM_CLIENT_TYPE: z.enum(['standard', 'enterprise']).default('standard'),
+    NETGSM_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
     /**
      * ADR-010: when true, customer registration skips the SMS OTP step.
      * `/auth/customer/otp/request` and `/auth/customer/otp/verify` return
@@ -95,7 +115,10 @@ export const serverEnvSchema = z
     APPLE_OAUTH_REDIRECT_URI: z.string().default(''),
 
     MAPS_PROVIDER: z.enum(['google', 'osm']).default('google'),
-    GOOGLE_MAPS_API_KEY: z.string(),
+    /** Legacy Google Maps JS API key — not used for in-app rendering after ADR-026. */
+    GOOGLE_MAPS_API_KEY: z.string().default(''),
+    /** Optional override for MapLibre style JSON URL (OpenFreeMap default when unset). */
+    MAP_STYLE_URL: z.string().url().optional(),
 
     ACCESS_TOKEN_TTL_MINUTES: z.coerce.number().int().positive().default(15),
     REFRESH_SESSION_TTL_DAYS: z.coerce.number().int().positive().default(30),
@@ -125,6 +148,46 @@ export const serverEnvSchema = z
     OTEL_ENABLED: booleanFromString.default(false),
   })
   .superRefine((env, ctx) => {
+    if (env.OTP_PROVIDER === 'netgsm' || env.OTP_PROVIDER === 'live') {
+      if (env.NETGSM_USERNAME.trim().length === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['NETGSM_USERNAME'],
+          message: 'NETGSM_USERNAME is required when OTP_PROVIDER is netgsm/live',
+        });
+      }
+      if (env.NETGSM_PASSWORD.trim().length === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['NETGSM_PASSWORD'],
+          message: 'NETGSM_PASSWORD is required when OTP_PROVIDER is netgsm/live',
+        });
+      }
+      if (env.NETGSM_SENDER.trim().length === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['NETGSM_SENDER'],
+          message: 'NETGSM_SENDER is required when OTP_PROVIDER is netgsm/live',
+        });
+      }
+      if (env.NETGSM_USE_SANDBOX) {
+        if (env.NETGSM_AUTH_BASE_URL.includes('ext-api.netgsm.com.tr')) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['NETGSM_AUTH_BASE_URL'],
+            message: 'NETGSM_AUTH_BASE_URL must not target live API while NETGSM_USE_SANDBOX=true',
+          });
+        }
+        if (env.NETGSM_SMS_BASE_URL.includes('ext-api.netgsm.com.tr')) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['NETGSM_SMS_BASE_URL'],
+            message: 'NETGSM_SMS_BASE_URL must not target live API while NETGSM_USE_SANDBOX=true',
+          });
+        }
+      }
+    }
+
     if (env.PAYMENT_GATEWAY !== 'simulated') return;
     if (env.NODE_ENV === 'production') {
       ctx.addIssue({
@@ -160,6 +223,7 @@ export const clientEnvSchema = z.object({
   NEXT_PUBLIC_APP_TIMEZONE: z.literal('Europe/Istanbul').default('Europe/Istanbul'),
   NEXT_PUBLIC_MAPS_PROVIDER: z.enum(['google', 'osm']).default('google'),
   NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: z.string().default(''),
+  NEXT_PUBLIC_MAP_STYLE_URL: z.string().url().optional(),
 });
 
 export type ClientEnv = z.infer<typeof clientEnvSchema>;

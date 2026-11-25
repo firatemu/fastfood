@@ -11,6 +11,7 @@ import {
   type DeliveryLocation,
 } from '../../lib/delivery-location';
 import { errorMessage } from '../../lib/load-state';
+import { formatTryMinor } from '../../lib/money';
 import type { branchSchema, checkoutQuoteSchema } from '../../lib/schemas';
 import { listCustomerAddresses, type CustomerAddress } from '../../lib/storefront/addresses';
 import { GRILL_LIVE_LABEL } from '../../lib/storefront/brand-copy';
@@ -519,6 +520,28 @@ export function CheckoutPage() {
               onUseLoyalty={setUseLoyalty}
             />
           </div>
+        </div>
+      </div>
+
+      {/* Mobile Sticky Order CTA */}
+      <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0d1018]/95 backdrop-blur-xl px-4 py-3 shadow-[0_-10px_30px_rgba(0,0,0,0.6)]">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <span className="block text-[11px] uppercase tracking-wider text-neutral-400">
+              Toplam Tutar
+            </span>
+            <span className="font-anton text-xl text-amber-400 whitespace-nowrap tabular-nums">
+              {quote ? formatTryMinor(quote.finalPayableMinor, quote.currency) : 'Hesaplanıyor…'}
+            </span>
+          </div>
+          <button
+            type="button"
+            disabled={payDisabled}
+            onClick={() => void pay()}
+            className="shrink-0 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-orange-500 px-5 py-3 font-anton text-sm uppercase tracking-wider text-neutral-950 font-bold shadow-lg disabled:opacity-40"
+          >
+            {paying ? 'Yönlendiriliyor…' : 'Siparişi Onayla'}
+          </button>
         </div>
       </div>
     </main>

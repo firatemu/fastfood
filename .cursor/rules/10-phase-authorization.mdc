@@ -1,0 +1,144 @@
+---
+description: "Full-project phase authorization — only the phase/task explicitly recorded as authorized in PROJECT_STATUS.md may be executed; under FULL_PROJECT_AUTONOMOUS_EXECUTION the controller auto-advances through all remaining canonical development phases."
+alwaysApply: true
+---
+
+# FASTFO — Full-Project Phase Authorization (Cursor)
+
+Cursor may only work on a phase/task that is explicitly authorized
+in `PROJECT_STATUS.md` or by an explicit human-owner instruction in
+the current conversation.
+
+## 1. Required read before any code change
+
+Always read `PROJECT_STATUS.md` first. Treat its table values as
+authoritative:
+
+- `Current mode`
+- `Deployment`
+- `Production`
+- `Project autonomous execution`
+- `Human acceptance deferred to final gate`
+- `Current canonical phase` (the last `**Phase N**` row)
+- `Next authorized repository task`
+- `Autonomous execution`
+
+If `PROJECT_STATUS.md` does not explicitly authorize the requested
+task, stop and report that the task is not authorized. Do not begin
+implementation.
+
+## 2. Two execution modes
+
+### 2.1 `DEVELOPMENT_ONLY_HUMAN_VALIDATION` (legacy / phase-by-phase)
+
+- Each canonical phase requires an explicit per-phase authorization
+  row before work may start.
+- Phase boundaries stop at `READY_FOR_NEXT_PHASE_AUTHORIZATION`
+  for the next-phase authorization prompt.
+- `controllerArmed` is forced to `false`.
+
+### 2.2 `FULL_PROJECT_AUTONOMOUS_DEVELOPMENT` (current mode)
+
+The human owner recorded `Project autonomous execution = AUTHORIZED`
+in `PROJECT_STATUS.md`. Under this mode:
+
+- The controller is armed (`controllerArmed = true`).
+- Every remaining canonical roadmap development phase
+  (Phase 3, 4, 5, 6, 7, 8, 9, 10) is authorized at the project level.
+- The controller auto-advances through every phase after passing
+  every work item's technical gates.
+- Human acceptance is deferred until the FINAL project human gate
+  (after Phase 10).
+- The only things that stop the autonomous loop are the
+  hard-stop conditions listed below.
+
+## 3. What is NOT authorization
+
+The following phrases are technical signals only — they are NOT
+authorization to enter the next phase under either mode:
+
+- `READY_FOR_PHASE_N`
+- `TECHNICALLY_READY`
+- `TESTS_PASS`
+- `PHASE_N_COMPLETE`
+- `TECHNICALLY_READY_FOR_HUMAN_ACCEPTANCE`
+
+Under `FULL_PROJECT_AUTONOMOUS_DEVELOPMENT` these are also
+auto-advancement triggers.
+
+## 4. Phase-boundary behavior
+
+### 4.1 Intermediate phase boundary (auto-advance)
+
+Under `FULL_PROJECT_AUTONOMOUS_DEVELOPMENT`, a successful
+`PHASE_BOUNDARY_REACHED` transitions into:
+
+```
+currentWorkItemState = READY_FOR_NEXT_PHASE_AUTHORIZATION
+phaseBoundaryReached = true
+phaseGateKind        = OWNER_NEXT_PHASE_AUTHORIZATION_GATE
+humanGateRequired    = false
+humanAcceptanceDeferred = true
+```
+
+The autonomous loop DOES NOT stop here. The orchestrator computes
+the next canonical phase from the ordered `phases[]` array in
+`PROJECT_STATUS.md`, materializes / reuses its manifests, and
+continues execution. No human prompt is required.
+
+### 4.2 Final project human gate (HUMAN_REVIEW_REQUIRED)
+
+When the FINAL canonical development phase (Phase 10 per the
+current roadmap) passes all technical gates, the controller
+records `PROJECT_HUMAN_GATE` and transitions to:
+
+```
+currentWorkItemState = HUMAN_REVIEW_REQUIRED
+phaseGateKind        = FINAL_PROJECT_HUMAN_GATE
+humanGateRequired    = true
+humanAcceptanceDeferred = false
+```
+
+Only here does the autonomous loop stop for human testing.
+The agent MUST NOT auto-record `HUMAN_ACCEPTED`.
+
+## 5. Hard-stop conditions (under either mode)
+
+The autonomous loop MUST stop and escalate to the human owner on
+ANY of:
+
+- `CONTRACT_CONFLICT`
+- `UNRESOLVED_ARCHITECTURE_DECISION`
+- `RETRY_BUDGET_EXHAUSTED`
+- `SCOPE_VIOLATION_REQUIRING_SCOPE_EXPANSION`
+- `FORBIDDEN_PATH_REQUIRED`
+- `DESTRUCTIVE_OPERATION_REQUIRING_APPROVAL`
+- `STATE_CORRUPTION`
+- `UNRESOLVABLE_DEPENDENCY_CONFLICT`
+- `UNKNOWN_UNSAFE_FAILURE`
+- `CANONICAL_REQUIREMENTS_AMBIGUOUS_AND_MATERIAL`
+- Any deployment / production / release operation (always denied)
+
+Do NOT stop for routine lint errors, type errors, ordinary test
+failures, repairable Playwright failures, or formatter failures.
+Those belong to bounded autonomous repair.
+
+## 6. Phase documentation
+
+If work on a phase changes architectural, business, or operational
+contracts, the agent must:
+
+1. Update the relevant canonical document **first** (document 46 §5
+   documentation-first rule).
+2. Create or update the relevant ADR (`docs/adrs/`).
+3. Update implementation.
+4. Update tests.
+5. Update `PROJECT_STATUS.md` (factual implementation progress only —
+   not acceptance).
+
+## 7. Deployment / production separation
+
+Deployment and production authorization remain INDEPENDENT of
+project autonomous execution authorization. The controller MUST continue to
+reject `PHASE_DEPLOYMENT`, `PHASE_RELEASE`, `PHASE_PRODUCTION`, and
+`AUTONOMOUS_ARM` under any project-level flag.

@@ -1,6 +1,6 @@
 .page {
-  --surface: var(--ops-surface-1, light-dark(#fcfcfd, #161b22));
-  --raised: var(--ops-surface-2, light-dark(#f8f9f9, #1f242d));
+  --surface: var(--ops-surface-1, light-dark(#fcfcfd, #171f33));
+  --raised: var(--ops-surface-2, light-dark(#f8f9f9, #1e2740));
   --line: var(--ops-keyline, light-dark(#d3d5d9, #2d333f));
   --line-strong: var(--ops-keyline-strong, light-dark(#d3d5d9, #3e4656));
   --text: var(--ops-on-surface, light-dark(#24262e, #e0e2ea));
@@ -26,7 +26,7 @@
 .breadcrumb {
   margin-bottom: 7px;
   color: light-dark(#58626f, #9aa6b6);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -39,7 +39,7 @@
   margin: 0;
   color: light-dark(#24252e, #e7e8ee);
   font-family: var(--ff-font-headline);
-  font-size: clamp(27px, 2.2vw, 35px);
+  font-size: 28px;
   font-weight: 400;
   letter-spacing: 0.025em;
   line-height: 1.08;
@@ -48,7 +48,7 @@
 .pageHeader p {
   margin: 7px 0 0;
   color: light-dark(#58616f, #9eaabb);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .primaryButton,
@@ -74,7 +74,7 @@
   border-radius: 3px;
   background: var(--ff-primary-container);
   color: light-dark(#80662d, #d4c5a5);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .primaryButton:hover:not(:disabled) {
@@ -113,21 +113,21 @@
 .relationHeader > div > span,
 .dialogEyebrow {
   color: var(--ff-status-warn-text);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 750;
   letter-spacing: 0.1em;
 }
 
 .gridHeader h2 {
   margin: 3px 0 0;
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.3;
 }
 
 .gridHeader p {
   margin: 2px 0 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 16px;
 }
 
 .gridTools {
@@ -164,7 +164,7 @@
   outline: none;
   background: transparent;
   color: var(--text);
-  font: 12px var(--ops-font-sans, Inter, sans-serif);
+  font: 16px var(--ops-font-sans, Inter, sans-serif);
 }
 
 .search input::placeholder {
@@ -186,7 +186,7 @@
   border-radius: 2px;
   background: var(--ff-surface-container);
   color: var(--ff-on-surface);
-  font-size: 11px;
+  font-size: 14px;
   white-space: nowrap;
 }
 
@@ -223,7 +223,7 @@
   padding: 0 8px;
   color: light-dark(#24282e, #d5dbe3);
   cursor: pointer;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .columnMenuPanel label:hover {
@@ -260,7 +260,7 @@
   background: transparent;
   color: light-dark(#58626f, #a3afbf);
   cursor: pointer;
-  font: 650 11px var(--ops-font-sans, Inter, sans-serif);
+  font: 650 14px var(--ops-font-sans, Inter, sans-serif);
   white-space: nowrap;
 }
 
@@ -279,7 +279,7 @@
   padding: 2px 5px;
   border: 1px solid var(--ff-keyline);
   background: var(--ff-surface-container);
-  font: 10px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 14px var(--ops-font-mono, 'JetBrains Mono', monospace);
 }
 
 .filterActive span {
@@ -298,7 +298,7 @@
   align-items: center;
   gap: 8px;
   color: var(--ff-on-surface-variant);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .levelSelect select,
@@ -309,13 +309,13 @@
   border-radius: 2px;
   background: var(--ff-surface-container);
   color: var(--ff-on-surface);
-  font: 11px var(--ops-font-sans, Inter, sans-serif);
+  font: 16px var(--ops-font-sans, Inter, sans-serif);
 }
 
 .dataHint {
   margin-left: auto;
   color: light-dark(#8b6322, #d8aa61);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .tableScroll {
@@ -335,7 +335,7 @@
   border-bottom: 1px solid var(--line-strong);
   background: var(--ff-surface-container);
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -351,7 +351,7 @@
   border-bottom: 1px solid var(--ff-keyline);
   background: light-dark(#fcfcfd, #181e26);
   color: light-dark(#24282e, #dbe1e9);
-  font-size: 12px;
+  font-size: 16px;
   transition: background-color 120ms ease;
 }
 
@@ -437,7 +437,7 @@
 .categoryIdentity strong {
   overflow: hidden;
   color: light-dark(#24272e, #e7eaf0);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -447,7 +447,7 @@
   overflow: hidden;
   max-width: 270px;
   color: light-dark(#58626f, #8c9bad);
-  font-size: 10px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -459,7 +459,7 @@
 .parentRoot,
 .parentChild {
   color: light-dark(#24282e, #b7c2cf);
-  font-size: 11px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -470,7 +470,7 @@
 .slug,
 .count,
 .order {
-  font: 11px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -496,7 +496,7 @@
   border: 1px solid var(--ff-status-ready-border);
   background: var(--ff-status-ready-wash);
   color: var(--ff-status-ready-text);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 650;
 }
 
@@ -523,7 +523,7 @@
   border: 1px solid transparent;
   background: transparent;
   color: light-dark(#58626f, #aab6c5);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .rowAction:hover {
@@ -545,7 +545,7 @@
   padding: 0 15px;
   border-top: 1px solid var(--line);
   color: var(--ff-on-surface);
-  font: 11px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
 }
 
 .pagination,
@@ -558,7 +558,7 @@
 .pagination label {
   color: var(--ff-on-surface-variant);
   font-family: var(--ops-font-sans, Inter, sans-serif);
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .pagination button {
@@ -604,7 +604,7 @@
 
 .statePanel span {
   max-width: 460px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -615,7 +615,7 @@
   border: 1px solid var(--ff-status-warn-border);
   background: var(--ff-status-warn-wash);
   color: var(--ff-primary);
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .overlay {
@@ -678,7 +678,7 @@
   overflow: hidden;
   margin: 4px 0 2px;
   color: var(--ff-on-surface);
-  font-size: 23px;
+  font-size: 18px;
   line-height: 1.16;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -687,7 +687,7 @@
 .dialogHeader p {
   margin: 0;
   color: var(--ff-on-surface-variant);
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .closeButton {
@@ -702,7 +702,7 @@
   background: var(--ff-surface-container-high);
   color: var(--ff-on-surface);
   cursor: pointer;
-  font-size: 22px;
+  font-size: 18px;
 }
 
 .closeButton:hover {
@@ -730,7 +730,7 @@
   background: transparent;
   color: var(--ff-on-surface-variant);
   cursor: pointer;
-  font: 650 12px var(--ops-font-sans, Inter, sans-serif);
+  font: 650 13px var(--ops-font-sans, Inter, sans-serif);
 }
 
 .dialogTabActive {
@@ -754,7 +754,7 @@
   padding: 2px 6px;
   background: var(--ff-surface-container-high);
   color: var(--ff-on-surface);
-  font: 10px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
 }
 
 .dialogBody {
@@ -768,14 +768,14 @@
 .relationHeader h3 {
   margin: 4px 0 0;
   color: var(--ff-on-surface);
-  font-size: 19px;
+  font-size: 18px;
 }
 
 .formHeading p,
 .relationHeader p {
   margin: 5px 0 18px;
   color: var(--ff-on-surface-variant);
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .formGrid {
@@ -790,7 +790,7 @@
   align-content: start;
   gap: 7px;
   color: var(--ff-on-surface);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -807,7 +807,7 @@
 .field small {
   margin-left: auto;
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 450;
 }
 
@@ -827,7 +827,7 @@
   outline: none;
   background: var(--ff-surface-container-low);
   color: var(--ff-on-surface);
-  font: 13px var(--ops-font-sans, Inter, sans-serif);
+  font: 16px var(--ops-font-sans, Inter, sans-serif);
 }
 
 .field textarea {
@@ -887,12 +887,12 @@
 }
 
 .statusControl strong {
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .statusControl small {
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .statusControl input {
@@ -912,7 +912,7 @@
   border: 1px solid var(--ff-status-critical-border);
   background: var(--ff-status-critical-wash);
   color: var(--ff-status-critical-text);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .formError {
@@ -940,7 +940,7 @@
   background: var(--ff-status-critical-wash);
   color: var(--ff-status-critical-text);
   cursor: pointer;
-  font: 650 10px var(--ops-font-sans, Inter, sans-serif);
+  font: 650 14px var(--ops-font-sans, Inter, sans-serif);
 }
 
 .dialogFooter {
@@ -956,7 +956,7 @@
 
 .dialogFooter > span {
   color: var(--ff-on-surface-variant);
-  font: 10px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
 }
 
 .dialogFooter > div {
@@ -971,7 +971,7 @@
   border-radius: 3px;
   background: var(--ff-surface-container-high);
   color: var(--ff-on-surface);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .secondaryButton:hover:not(:disabled) {
@@ -1000,7 +1000,7 @@
   border-radius: 3px;
   background: var(--ff-status-warn-wash);
   color: var(--ff-primary);
-  font-size: 11px;
+  font-size: 14px;
   white-space: nowrap;
 }
 
@@ -1027,12 +1027,12 @@
 .relationSectionTitle h4 {
   margin: 0;
   color: var(--ff-on-surface);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .relationSectionTitle span {
   color: var(--ff-status-info-text);
-  font: 11px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
 }
 
 .relationRow {
@@ -1072,20 +1072,20 @@ button.relationRow:hover {
 .relationRow strong {
   overflow: hidden;
   color: var(--ff-on-surface);
-  font-size: 12px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .relationRow small {
   color: var(--ff-on-surface-variant);
-  font: 10px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
 }
 
 .relationActive,
 .relationInactive {
   color: var(--ff-status-ready-text);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .relationInactive {
@@ -1096,7 +1096,7 @@ button.relationRow:hover {
   margin: 0;
   padding: 15px;
   color: var(--ff-on-surface-variant);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .productLink {
@@ -1105,7 +1105,7 @@ button.relationRow:hover {
   gap: 7px;
   margin: 14px;
   color: var(--ff-primary);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   text-decoration: none;
 }
@@ -1203,7 +1203,7 @@ button.relationRow:hover {
   }
 
   .dialogHeader h2 {
-    font-size: 20px;
+    font-size: 18px;
   }
 
   .dialogHeader p {
@@ -1285,12 +1285,12 @@ button.relationRow:hover {
 }
 
 :global([data-admin-theme='fastfood-navy']) .pageHeader p {
-  font: 400 13px/18px var(--ff-font-body);
+  font: 400 16px/18px var(--ff-font-body);
   color: var(--ff-on-surface-variant);
 }
 
 :global([data-admin-theme='fastfood-navy']) .breadcrumb {
-  font: 500 11px/14px var(--ff-font-label);
+  font: 500 13px/14px var(--ff-font-label);
   letter-spacing: 0.03em;
   color: var(--ff-on-surface-variant);
 }
@@ -1302,7 +1302,7 @@ button.relationRow:hover {
   border: 1px solid var(--ff-primary-container);
   background: var(--ff-primary-container);
   color: var(--ff-on-primary-container);
-  font: 600 13px/18px var(--ff-font-body);
+  font: 600 14px/18px var(--ff-font-body);
 }
 
 :global([data-admin-theme='fastfood-navy']) .primaryButton:hover:not(:disabled) {
@@ -1321,7 +1321,7 @@ button.relationRow:hover {
   border: 1px solid var(--ff-keyline);
   background: var(--ff-surface-container-high);
   color: var(--ff-on-surface-variant);
-  font: 500 12px/16px var(--ff-font-body);
+  font: 500 14px/16px var(--ff-font-body);
 }
 
 :global([data-admin-theme='fastfood-navy']) .secondaryButton:hover:not(:disabled),
@@ -1353,7 +1353,7 @@ button.relationRow:hover {
 }
 
 :global([data-admin-theme='fastfood-navy']) .gridHeader p {
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 16px/16px var(--ff-font-body);
   color: var(--ff-on-surface-variant);
 }
 
@@ -1361,7 +1361,7 @@ button.relationRow:hover {
 :global([data-admin-theme='fastfood-navy']) .formHeading > span,
 :global([data-admin-theme='fastfood-navy']) .relationHeader > div > span,
 :global([data-admin-theme='fastfood-navy']) .dialogEyebrow {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ff-on-surface-variant);
@@ -1379,7 +1379,7 @@ button.relationRow:hover {
 }
 
 :global([data-admin-theme='fastfood-navy']) .search input {
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 16px/16px var(--ff-font-body);
   color: var(--ff-on-surface);
 }
 
@@ -1398,7 +1398,7 @@ button.relationRow:hover {
 :global([data-admin-theme='fastfood-navy']) .filterButton {
   border-radius: var(--ff-radius-lg);
   color: var(--ff-on-surface-variant);
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 14px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   gap: 6px;
   padding: 4px var(--ff-space-sm);
@@ -1424,11 +1424,11 @@ button.relationRow:hover {
   border-color: var(--ff-keyline);
   border-radius: var(--ff-radius-lg);
   color: var(--ff-on-surface);
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 16px/16px var(--ff-font-body);
 }
 
 :global([data-admin-theme='fastfood-navy']) .dataHint {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ff-on-surface-variant);
@@ -1439,7 +1439,7 @@ button.relationRow:hover {
   background: var(--ff-surface-container-low);
   border-bottom-color: var(--ff-keyline);
   color: var(--ff-on-surface-variant);
-  font: 500 11px/14px var(--ff-font-label);
+  font: 500 14px/14px var(--ff-font-label);
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
@@ -1453,7 +1453,7 @@ button.relationRow:hover {
   background: var(--ff-surface-container-low);
   border-bottom-color: var(--ff-surface-container-high);
   color: var(--ff-on-surface);
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 16px/16px var(--ff-font-body);
 }
 
 :global([data-admin-theme='fastfood-navy']) .table tbody tr:nth-child(even) td {
@@ -1474,7 +1474,7 @@ button.relationRow:hover {
 }
 
 :global([data-admin-theme='fastfood-navy']) .sortButton {
-  font: 500 11px/14px var(--ff-font-label);
+  font: 500 14px/14px var(--ff-font-label);
   letter-spacing: 0.03em;
   color: inherit;
 }
@@ -1507,7 +1507,7 @@ button.relationRow:hover {
 :global([data-admin-theme='fastfood-navy']) .categoryIdentity small,
 :global([data-admin-theme='fastfood-navy']) .parentRoot,
 :global([data-admin-theme='fastfood-navy']) .parentChild {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   color: var(--ff-on-surface-variant);
 }
@@ -1543,7 +1543,7 @@ button.relationRow:hover {
 
 /* --- status badge --- */
 :global([data-admin-theme='fastfood-navy']) .status {
-  font: 600 10px/12px var(--ff-font-label);
+  font: 600 14px/19px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   gap: 6px;
@@ -1573,7 +1573,7 @@ button.relationRow:hover {
 }
 
 :global([data-admin-theme='fastfood-navy']) .columnMenuPanel label {
-  font: 500 11px/14px var(--ff-font-body);
+  font: 500 14px/14px var(--ff-font-body);
   color: var(--ff-on-surface-variant);
 }
 

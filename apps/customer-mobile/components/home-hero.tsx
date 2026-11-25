@@ -8,6 +8,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { haptic } from '../lib/haptics';
 import { formatTryMinor } from '../lib/money';
 import type { VitrineProduct } from '../lib/schemas';
+import { cleanDescription, trUpper } from '../lib/text';
 import { colors, fonts, hitSlop, minTouch, radius, space } from '../theme';
 
 export function HomeHeroCard(props: {
@@ -16,53 +17,88 @@ export function HomeHeroCard(props: {
   onAdd?: () => void;
 }): ReactElement {
   const image = props.product.heroImageUrl ?? props.product.imageUrl;
-  const spec = props.product.heroSpecs[0];
+  const specs = props.product.heroSpecs.slice(0, 3);
+  const desc = cleanDescription(props.product.heroDescription ?? props.product.description);
+  const ratingText =
+    props.product.averageRatingBps && props.product.averageRatingBps > 0
+      ? (props.product.averageRatingBps / 100).toLocaleString('tr-TR', {
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1,
+        })
+      : null;
+
   return (
     <View style={styles.card}>
-      <View style={styles.imageWrap}>
+      <View style={styles.stageWrap}>
         {image ? (
           <Image
             source={{ uri: image }}
             style={styles.image}
-            contentFit="cover"
+            contentFit="contain"
             accessibilityLabel={props.product.imageAlt ?? props.product.name}
           />
         ) : (
           <View style={[styles.image, styles.fallback]} />
         )}
-        <LinearGradient
-          colors={['transparent', 'rgba(13, 14, 17, 0.4)', colors.surface]}
-          style={StyleSheet.absoluteFill}
-        />
-        {spec ? (
-          <View style={styles.specPill}>
-            <MaterialCommunityIcons name="fire" size={14} color={colors.flame} />
-            <Text style={styles.specText}>
-              {spec.label} {spec.value}
-            </Text>
+
+        {(ratingText || props.product.soldCount > 0) ? (
+          <View style={styles.socialPill}>
+            {ratingText ? (
+              <>
+                <MaterialCommunityIcons name="star" size={13} color={colors.mustard} />
+                <Text style={styles.socialText}>{ratingText}</Text>
+              </>
+            ) : (
+              <MaterialCommunityIcons name="fire" size={13} color={colors.flame} />
+            )}
+            {props.product.soldCount > 0 ? (
+              <Text style={styles.socialMeta}>
+                {ratingText ? ' · ' : ''}
+                {props.product.soldCount}+ sipariş
+              </Text>
+            ) : null}
           </View>
         ) : null}
+
         {props.product.badge ? (
           <View style={styles.badgePill}>
-            <Text style={styles.badgeText}>{props.product.badge}</Text>
+            <Text style={styles.badgeText}>{trUpper(props.product.badge)}</Text>
           </View>
         ) : null}
       </View>
+
       <View style={styles.body}>
         <View style={styles.titleRow}>
           <View style={styles.titleCol}>
-            <Text style={styles.eyebrow}>{props.product.eyebrow ?? 'Ayın Smash Yıldızı'}</Text>
-            <Text style={styles.name}>{props.product.name}</Text>
+            <Text style={styles.eyebrow}>
+              {trUpper(props.product.eyebrow ?? 'Ayın Smash Yıldızı')}
+            </Text>
+            <Text style={styles.name} numberOfLines={2}>
+              {trUpper(props.product.name)}
+            </Text>
           </View>
           <Text style={styles.price}>
             {formatTryMinor(props.product.basePriceMinor, props.product.currency)}
           </Text>
         </View>
-        {(props.product.heroDescription ?? props.product.description) ? (
-          <Text style={styles.desc} numberOfLines={3}>
-            {props.product.heroDescription ?? props.product.description}
+
+        {desc ? (
+          <Text style={styles.desc} numberOfLines={2}>
+            {desc}
           </Text>
         ) : null}
+
+        {specs.length > 0 ? (
+          <View style={styles.specsRow}>
+            {specs.map((spec) => (
+              <View key={spec.key} style={styles.specChip}>
+                <Text style={styles.specChipLabel}>{spec.label}</Text>
+                <Text style={styles.specChipValue}>{spec.value}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+
         <View style={styles.ctaRow}>
           <Pressable
             accessibilityRole="button"
@@ -83,19 +119,27 @@ export function HomeHeroCard(props: {
               end={{ x: 1, y: 0 }}
               style={styles.cta}
             >
-              <MaterialCommunityIcons name="cart-outline" size={18} color={colors.onMustard} />
-              <Text style={styles.ctaLabel}>{props.busy ? 'Ekleniyor…' : 'Hemen Sepete Ekle'}</Text>
+              <MaterialCommunityIcons name="cart-plus" size={17} color={colors.onMustard} />
+              <Text style={styles.ctaLabel}>
+                {trUpper(
+                  !props.product.isAvailable
+                    ? 'Şu An Tükendi'
+                    : props.busy
+                      ? 'Ekleniyor…'
+                      : 'Hemen Sepete Ekle',
+                )}
+              </Text>
             </LinearGradient>
           </Pressable>
           <Link href={`/products/${props.product.id}`} asChild>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Burger detay"
+              accessibilityLabel="Burger detay ve özelleştir"
               onPress={() => haptic.light()}
               hitSlop={hitSlop}
               style={({ pressed }) => [styles.tune, pressed && styles.tunePressed]}
             >
-              <MaterialCommunityIcons name="tune" size={20} color={colors.onSurface} />
+              <MaterialCommunityIcons name="tune-variant" size={20} color={colors.onSurface} />
             </Pressable>
           </Link>
         </View>
@@ -112,78 +156,122 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.hairlineBright,
   },
-  imageWrap: { height: 228, position: 'relative' },
-  image: { width: '100%', height: '100%', backgroundColor: colors.surfaceLow },
-  fallback: { backgroundColor: colors.surfaceHigh },
-  specPill: {
+  stageWrap: {
+    margin: 10,
+    height: 204,
+    borderRadius: radius.xl,
+    backgroundColor: colors.pedestal,
+    padding: 10,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  image: { width: '100%', height: '100%' },
+  fallback: { backgroundColor: colors.pedestalSoft },
+  socialPill: {
     position: 'absolute',
-    top: 12,
-    left: 12,
+    top: 10,
+    left: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 5,
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 5,
     borderRadius: radius.full,
-    backgroundColor: 'rgba(15, 16, 20, 0.85)',
+    backgroundColor: colors.glassDark,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: 'rgba(255, 255, 255, 0.14)',
   },
-  specText: {
+  socialText: {
     fontFamily: fonts.jakartaBold,
     fontSize: 11,
     color: colors.onSurface,
+    fontVariant: ['tabular-nums'],
+  },
+  socialMeta: {
+    fontFamily: fonts.jakartaSemibold,
+    fontSize: 11,
+    color: colors.onSurfaceVariant,
+    fontVariant: ['tabular-nums'],
   },
   badgePill: {
     position: 'absolute',
-    top: 12,
-    right: 12,
+    top: 10,
+    right: 10,
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 5,
     borderRadius: radius.full,
     backgroundColor: colors.flameDeep,
   },
   badgeText: {
     fontFamily: fonts.jakartaBold,
-    fontSize: 11,
+    fontSize: 10,
+    letterSpacing: 0.4,
     color: colors.white,
-    textTransform: 'uppercase',
   },
-  body: { padding: space.md, gap: space.sm, marginTop: -8 },
-  titleRow: { flexDirection: 'row', justifyContent: 'space-between', gap: space.sm },
+  body: {
+    paddingHorizontal: space.md,
+    paddingBottom: space.md,
+    paddingTop: 2,
+    gap: 8,
+  },
+  titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: space.sm },
   titleCol: { flex: 1, minWidth: 0 },
   eyebrow: {
     fontFamily: fonts.jakartaBold,
-    fontSize: 11,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
+    fontSize: 10,
+    letterSpacing: 1.1,
     color: colors.mustard,
   },
   name: {
     fontFamily: fonts.anton,
-    fontSize: 28,
-    lineHeight: 32,
+    fontSize: 26,
+    lineHeight: 30,
     letterSpacing: 0.3,
     color: colors.onSurface,
-    textTransform: 'uppercase',
     marginTop: 2,
   },
   price: {
     fontFamily: fonts.anton,
-    fontSize: 28,
+    fontSize: 27,
     color: colors.mustard,
     fontVariant: ['tabular-nums'],
   },
   desc: {
     fontFamily: fonts.jakarta,
     fontSize: 13,
-    lineHeight: 20,
+    lineHeight: 19,
     color: colors.onSurfaceVariant,
   },
-  ctaRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingTop: 4 },
+  specsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  specChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: colors.surfaceLow,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+    borderRadius: radius.full,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+  },
+  specChipLabel: {
+    fontFamily: fonts.jakartaSemibold,
+    fontSize: 10,
+    color: colors.onSurfaceVariant,
+  },
+  specChipValue: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 10,
+    color: colors.onSurface,
+  },
+  ctaRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingTop: 2 },
   ctaWrap: { flex: 1, borderRadius: radius.md, overflow: 'hidden' },
-  ctaPressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
-  disabled: { opacity: 0.4 },
+  ctaPressed: { opacity: 0.86, transform: [{ scale: 0.985 }] },
+  disabled: { opacity: 0.42 },
   cta: {
     minHeight: minTouch,
     flexDirection: 'row',
@@ -195,8 +283,7 @@ const styles = StyleSheet.create({
   ctaLabel: {
     fontFamily: fonts.jakartaBold,
     fontSize: 12,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
+    letterSpacing: 0.6,
     color: colors.onMustard,
   },
   tune: {

@@ -159,8 +159,9 @@ export function SpinPage() {
                 style={{
                   width: '16rem',
                   height: '16rem',
-                  background: 'radial-gradient(circle at 50% 40%, #2a2215 0%, #121318 80%)',
-                  border: '3px solid rgba(254, 179, 0, 0.4)',
+                  background:
+                    'radial-gradient(circle at 50% 50%, #1a1814 0%, #14151a 56%, transparent 57%), conic-gradient(from 0deg, rgba(254,179,0,0.28) 0deg 90deg, rgba(255,87,34,0.22) 90deg 180deg, rgba(254,179,0,0.16) 180deg 270deg, rgba(255,87,34,0.28) 270deg 360deg)',
+                  border: '3px solid rgba(254, 179, 0, 0.5)',
                 }}
               >
                 <div className="flex flex-col items-center justify-center p-4">

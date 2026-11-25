@@ -25,7 +25,7 @@
 .breadcrumb {
   margin-bottom: 8px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -36,14 +36,14 @@
 
 .pageHeader h1 {
   margin: 0;
-  font: 800 clamp(30px, 2.5vw, 38px) / 1.08 var(--ff-font-headline);
+  font: 28px;
   letter-spacing: 0.025em;
 }
 
 .pageHeader p {
   margin: 8px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .primaryButton,
@@ -58,7 +58,7 @@
   gap: 7px;
   cursor: pointer;
   font-family: var(--ops-font-sans, Inter, sans-serif);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -112,13 +112,13 @@
 
 .panelHeader h2 {
   margin: 0;
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1.2;
 }
 .panelHeader p {
   margin: 5px 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 .tools {
   display: flex;
@@ -145,7 +145,7 @@
   box-shadow: 0 0 0 2px light-dark(rgba(27, 42, 49, 0.043), rgba(254, 179, 0, 0.153));
 }
 .search > span {
-  font-size: 21px;
+  font-size: 18px;
   line-height: 1;
 }
 .search input {
@@ -155,7 +155,7 @@
   outline: 0;
   background: transparent;
   color: light-dark(#2e5e84, #edf2f6);
-  font: 12px var(--ops-font-sans, Inter, sans-serif);
+  font: 16px var(--ops-font-sans, Inter, sans-serif);
 }
 .search input::placeholder {
   color: light-dark(#58636f, #8494a6);
@@ -165,7 +165,7 @@
   background: transparent;
   color: var(--ff-on-surface);
   cursor: pointer;
-  font-size: 17px;
+  font-size: 18px;
 }
 
 .columnMenu {
@@ -190,7 +190,7 @@
   padding: 9px;
   color: var(--ff-on-surface);
   cursor: pointer;
-  font-size: 12px;
+  font-size: 14px;
 }
 .columnMenuPanel label:hover {
   background: var(--ff-surface-container-high);
@@ -223,7 +223,7 @@
   background: transparent;
   color: var(--ff-on-surface-variant);
   cursor: pointer;
-  font: 700 11px var(--ops-font-sans, Inter, sans-serif);
+  font: 700 14px var(--ops-font-sans, Inter, sans-serif);
 }
 .filterButton:hover {
   color: var(--ff-on-surface);
@@ -235,7 +235,7 @@
 }
 .resultCount {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -256,7 +256,7 @@
   border-bottom: 1px solid var(--ff-keyline);
   background: light-dark(#f8f9f9, #202833);
   color: light-dark(#24292e, #b6c2cf);
-  font-size: 11px;
+  font-size: 14px;
   white-space: nowrap;
 }
 .table td {
@@ -265,7 +265,7 @@
   border-bottom: 1px solid var(--ff-keyline);
   background: light-dark(#f8f9f9, #1a222c);
   color: var(--ff-on-surface);
-  font-size: 12px;
+  font-size: 16px;
   transition: background 0.14s;
 }
 .table tbody tr:nth-child(even) td {
@@ -327,7 +327,7 @@
   border: 1px solid var(--ff-primary-container);
   background: var(--ff-surface-container-high);
   color: var(--ff-primary);
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 800;
 }
 .description {
@@ -383,7 +383,7 @@
   color: var(--ff-primary);
 }
 .rowAction span {
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .statePanel {
@@ -395,7 +395,7 @@
   min-height: 175px;
   padding: 24px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   text-align: center;
 }
 .statePanel strong {
@@ -411,7 +411,7 @@
   padding: 9px 17px;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .footer > div {
   display: flex;
@@ -438,7 +438,7 @@
   background: var(--ff-surface-container);
   color: var(--ff-status-info-text);
   cursor: pointer;
-  font-size: 19px;
+  font-size: 18px;
 }
 .footer button:disabled {
   opacity: 0.35;
@@ -474,12 +474,12 @@
 }
 .dialogOverline {
   color: var(--ff-status-warn-text);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 .dialogHeader h2 {
   margin: 6px 0 0;
-  font-size: 22px;
+  font-size: 18px;
   line-height: 1.2;
 }
 .closeButton {
@@ -489,7 +489,7 @@
   background: transparent;
   color: var(--ff-on-surface);
   cursor: pointer;
-  font-size: 27px;
+  font-size: 28px;
   line-height: 1;
 }
 .closeButton:hover {
@@ -510,7 +510,7 @@
   background: transparent;
   color: var(--ff-on-surface-variant);
   cursor: pointer;
-  font: 700 12px var(--ops-font-sans, Inter, sans-serif);
+  font: 700 14px var(--ops-font-sans, Inter, sans-serif);
 }
 .tabActive {
   border-bottom-color: var(--ops-amber-border);
@@ -525,7 +525,7 @@
   border-radius: 50%;
   background: var(--ff-surface-container-high);
   color: var(--ff-status-info-text);
-  font-size: 10px;
+  font-size: 13px;
 }
 .dialogBody {
   padding: 22px 25px 24px;
@@ -533,14 +533,14 @@
 .formIntro {
   margin: 0 0 22px;
   color: var(--ff-on-surface-variant);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.55;
 }
 .field {
   display: block;
   margin-bottom: 18px;
   color: var(--ff-on-surface);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 .field > span {
@@ -549,7 +549,7 @@
 .field small {
   float: right;
   color: var(--ff-on-surface-variant);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 400;
 }
 .field input,
@@ -564,7 +564,7 @@
   outline: none;
   background: var(--ff-surface-container-low);
   color: var(--ff-status-info-text);
-  font: 13px var(--ops-font-sans, Inter, sans-serif);
+  font: 16px var(--ops-font-sans, Inter, sans-serif);
 }
 .field input:focus,
 .field textarea:focus,
@@ -585,7 +585,7 @@
 .fieldHint {
   margin: -3px 0 0;
   color: var(--ff-on-surface-variant);
-  font-size: 11px;
+  font-size: 13px;
 }
 .dialogFooter {
   display: flex;
@@ -610,11 +610,11 @@
 }
 .deleteArea strong {
   color: var(--ff-status-critical-text);
-  font-size: 12px;
+  font-size: 13px;
 }
 .deleteArea span {
   color: var(--ff-on-surface-variant);
-  font-size: 11px;
+  font-size: 13px;
 }
 .deleteArea button,
 .confirmArea button {
@@ -636,7 +636,7 @@
   border: 1px solid var(--ff-secondary-container);
   background: var(--ff-surface-container);
   color: var(--ff-status-critical-text);
-  font-size: 12px;
+  font-size: 13px;
 }
 .confirmArea div {
   display: flex;
@@ -657,13 +657,13 @@
   border: 1px solid var(--ff-secondary-container);
   background: var(--ff-surface-container-high);
   color: var(--ff-status-critical-text);
-  font-size: 12px;
+  font-size: 13px;
 }
 .productSearch {
   display: block;
   margin-bottom: 14px;
   color: var(--ff-on-surface);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 .productList {
@@ -712,19 +712,19 @@
 .productLinked strong {
   overflow: hidden;
   color: var(--ff-on-surface);
-  font-size: 12px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .productItem small,
 .productLinked small {
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 13px;
 }
 .productItem em,
 .productLinked em {
   color: var(--ff-on-surface-variant);
-  font-size: 11px;
+  font-size: 13px;
   font-style: normal;
 }
 .productLinked em {
@@ -733,7 +733,7 @@
 .relationEmpty {
   padding: 20px;
   color: var(--ff-on-surface-variant);
-  font-size: 12px;
+  font-size: 13px;
   text-align: center;
 }
 .relationFooter {
@@ -743,7 +743,7 @@
   gap: 15px;
   margin-top: 17px;
   color: var(--ff-on-surface-variant);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .page button:focus-visible,
@@ -836,12 +836,12 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .pageHeader p {
-  font: 400 13px/18px var(--ff-font-body);
+  font: 400 16px/18px var(--ff-font-body);
   color: var(--ff-on-surface-variant);
 }
 
 :global([data-admin-theme='fastfood-navy']) .breadcrumb {
-  font: 500 11px/14px var(--ff-font-label);
+  font: 500 13px/14px var(--ff-font-label);
   letter-spacing: 0.03em;
   color: var(--ff-on-surface-variant);
 }
@@ -867,7 +867,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .panelHeader p {
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 16px/16px var(--ff-font-body);
   color: var(--ff-on-surface-variant);
 }
 
@@ -882,7 +882,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .search input {
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 16px/16px var(--ff-font-body);
   color: var(--ff-on-surface);
 }
 
@@ -894,7 +894,7 @@
   background: var(--ff-surface-container-low);
   border-bottom-color: var(--ff-keyline);
   color: var(--ff-on-surface-variant);
-  font: 500 11px/14px var(--ff-font-label);
+  font: 500 14px/14px var(--ff-font-label);
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
@@ -908,7 +908,7 @@
   background: var(--ff-surface-container-low);
   border-bottom-color: var(--ff-surface-container-high);
   color: var(--ff-on-surface);
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 16px/16px var(--ff-font-body);
 }
 
 :global([data-admin-theme='fastfood-navy']) .table tbody tr:nth-child(even) td {
@@ -930,7 +930,7 @@
   border: 1px solid var(--ff-primary-container);
   background: var(--ff-primary-container);
   color: var(--ff-on-primary-container);
-  font: 600 13px/18px var(--ff-font-body);
+  font: 600 14px/18px var(--ff-font-body);
 }
 
 :global([data-admin-theme='fastfood-navy']) .primaryButton:hover:not(:disabled) {
@@ -946,7 +946,7 @@
   border: 1px solid var(--ff-keyline);
   background: var(--ff-surface-container-high);
   color: var(--ff-on-surface-variant);
-  font: 500 12px/16px var(--ff-font-body);
+  font: 500 14px/16px var(--ff-font-body);
 }
 
 :global([data-admin-theme='fastfood-navy']) .statePanel {

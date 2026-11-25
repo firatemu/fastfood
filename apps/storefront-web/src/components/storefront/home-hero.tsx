@@ -91,20 +91,10 @@ export function HomeHero({
         }}
       >
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute -top-32 left-1/4 w-[650px] h-[650px] bg-amber-500/15 rounded-full blur-[140px]" />
-          <div className="absolute top-1/3 -right-28 w-[500px] h-[500px] bg-orange-600/15 rounded-full blur-[130px]" />
-          <div className="absolute -bottom-20 left-10 w-[400px] h-[400px] bg-red-600/10 rounded-full blur-[120px]" />
-          <svg
-            className="absolute inset-0 w-full h-full opacity-40"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <circle className="animate-pulse" cx="15%" cy="30%" fill="#ff5722" r="2.5" />
-            <circle cx="28%" cy="65%" fill="#feb300" r="2" />
-            <circle className="animate-pulse" cx="82%" cy="20%" fill="#ff5722" r="3" />
-            <circle cx="65%" cy="75%" fill="#ffd799" r="2" />
-          </svg>
+          <div className="absolute -top-40 left-1/3 w-[520px] h-[520px] bg-amber-500/10 rounded-full blur-[140px]" />
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0d0f17] to-transparent" />
         </div>
-        <div className="relative max-w-7xl mx-auto px-margin-sm lg:px-margin pt-32 pb-space-xl lg:pb-28 flex flex-col lg:flex-row items-center justify-between gap-space-xl">
+        <div className="relative max-w-7xl mx-auto px-margin-sm lg:px-margin pt-28 pb-space-lg lg:pt-32 lg:pb-24 flex flex-col lg:flex-row items-center justify-between gap-space-lg lg:gap-space-xl">
           <div className="w-full lg:w-7/12 flex flex-col gap-space-md z-10">
             <div className="flex flex-wrap items-center gap-space-sm">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-500/20 to-orange-500/15 border border-amber-500/30 text-amber-300 shadow-[0_0_15px_rgba(254,179,0,0.2)]">
@@ -174,7 +164,7 @@ export function HomeHero({
                     disabled={busy || !hero.isAvailable}
                   >
                     <MaterialIcon name="shopping_cart_checkout" className="text-xl" />
-                    <span>
+                    <span className="whitespace-nowrap">
                       Hemen Sipariş Ver — {formatTryMinor(hero.basePriceMinor, hero.currency)}
                     </span>
                   </button>
@@ -230,21 +220,21 @@ export function HomeHero({
           </div>
         ) : null}
       </section>
-      <section className="w-full bg-[#0d0f17] border-y border-white/5 py-6">
-        <div className="max-w-7xl mx-auto px-margin-sm lg:px-margin grid grid-cols-2 md:grid-cols-4 gap-4">
+      <section className="w-full bg-[#0d0f17] border-y border-white/5 py-5">
+        <div className="max-w-7xl mx-auto px-margin-sm lg:px-margin grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {PROMISE_STRIP.map((item) => (
             <div
               key={item.title}
               className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-amber-400/30 hover:bg-white/[0.06] transition-all group"
             >
-              <div className="w-11 h-11 shrink-0 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center group-hover:scale-105 group-hover:bg-amber-500/20 transition-all shadow-[0_0_12px_rgba(254,179,0,0.15)]">
-                <MaterialIcon name={item.icon} className="text-2xl" />
+              <div className="w-10 h-10 shrink-0 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center group-hover:scale-105 group-hover:bg-amber-500/20 transition-all">
+                <MaterialIcon name={item.icon} className="text-xl" />
               </div>
               <div className="flex flex-col min-w-0">
-                <span className="font-label-md text-xs font-bold text-white uppercase tracking-wider truncate">
+                <span className="font-label-md text-xs font-bold text-white uppercase tracking-wider">
                   {item.title}
                 </span>
-                <span className="font-body-sm text-xs text-neutral-400 line-clamp-1">
+                <span className="font-body-sm text-xs text-neutral-400 leading-snug">
                   {item.body}
                 </span>
               </div>

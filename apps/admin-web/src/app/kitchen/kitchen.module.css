@@ -1,7 +1,7 @@
 .page {
-  --kds-canvas: var(--ops-canvas, light-dark(#f4f5f5, #0d0f12));
-  --kds-surface: var(--ops-surface-1, light-dark(#fcfcfd, #161b22));
-  --kds-raised: var(--ops-surface-2, light-dark(#f8f9f9, #1f242d));
+  --kds-canvas: var(--ops-canvas, light-dark(#f4f5f5, #0b1326));
+  --kds-surface: var(--ops-surface-1, light-dark(#fcfcfd, #171f33));
+  --kds-raised: var(--ops-surface-2, light-dark(#f8f9f9, #1e2740));
   --kds-line: var(--ops-keyline, light-dark(#d3d5d9, #2d333f));
   --kds-text: var(--ops-on-surface, light-dark(#24262e, #e0e2ea));
   --kds-muted: var(--ff-on-surface-variant);
@@ -44,7 +44,7 @@
 .intro {
   margin: 0;
   color: var(--kds-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 18px;
 }
 
@@ -57,7 +57,7 @@
   margin: 4px 0 3px;
   color: light-dark(#2e2b24, #f2f0ea);
   font-family: var(--ff-font-headline);
-  font-size: clamp(34px, 3.2vw, 50px);
+  font-size: 28px;
   font-weight: 400;
   letter-spacing: 0.025em;
   line-height: 1;
@@ -81,14 +81,14 @@
 .totalCount strong {
   color: light-dark(#9f760e, #f1c965);
   font-family: var(--ops-font-mono, monospace);
-  font-size: 38px;
+  font-size: 28px;
   font-variant-numeric: tabular-nums;
   line-height: 40px;
 }
 
 .totalCount span {
   color: var(--kds-muted);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -162,7 +162,7 @@
 .laneIndex {
   color: var(--stage-color);
   font-family: var(--ops-font-mono, monospace);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -183,7 +183,7 @@
 .flowCopy span {
   overflow: hidden;
   color: var(--kds-muted);
-  font-size: 11px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -192,7 +192,7 @@
   margin-left: auto;
   color: var(--stage-color);
   font-family: var(--ops-font-mono, monospace);
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 30px;
@@ -237,7 +237,7 @@
   border: 0;
   outline: 0;
   font: inherit;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .search input::placeholder {
@@ -250,7 +250,7 @@
   gap: 9px;
   color: var(--kds-muted);
   font-family: var(--ops-font-mono, monospace);
-  font-size: 11px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -329,7 +329,7 @@
 .laneHead p {
   margin: 0;
   color: var(--kds-muted);
-  font-size: 11px;
+  font-size: 16px;
   line-height: 16px;
 }
 
@@ -385,7 +385,7 @@
   width: fit-content;
   color: light-dark(#9d7710, #f1d078) !important;
   font-family: var(--ops-font-mono, monospace);
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 750;
   line-height: 25px;
   text-decoration: none;
@@ -393,7 +393,7 @@
 
 .ticketMode {
   color: var(--kds-muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .ticketAge {
@@ -403,7 +403,7 @@
   gap: 4px;
   color: light-dark(#24292e, #cbd5df);
   font-family: var(--ops-font-mono, monospace);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 20px;
   white-space: nowrap;
 }
@@ -419,7 +419,7 @@
   gap: 5px 10px;
   padding: 0 14px 12px;
   color: light-dark(#58636f, #9eabb9);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .ticketMeta span:first-child {
@@ -463,7 +463,7 @@
   background: var(--ff-status-warn-wash);
   border: 1px solid light-dark(rgba(146, 160, 170, 0.23), rgba(254, 179, 0, 0.23));
   font-family: var(--ops-font-mono, monospace);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -492,7 +492,7 @@
   padding: 3px 6px;
   border: 1px solid;
   border-radius: 2px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 15px;
   overflow-wrap: anywhere;
@@ -519,7 +519,7 @@
   color: light-dark(#8c6b21, #e7cf9a);
   background: light-dark(rgba(244, 187, 52, 0.075), rgba(254, 179, 0, 0.075));
   border: 1px solid var(--ff-status-warn-border);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 17px;
   overflow-wrap: anywhere;
 }
@@ -542,7 +542,7 @@
   min-width: 0;
   color: light-dark(#242e27, #bad7c2);
   font-family: var(--ops-font-mono, monospace);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -564,7 +564,7 @@
   border-radius: 2px;
   cursor: pointer;
   font-family: var(--ops-font-sans, Inter, sans-serif);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 750;
   text-decoration: none;
   white-space: nowrap;
@@ -622,7 +622,7 @@
 
 .laneEmpty p {
   margin: 0;
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .statePanel {
@@ -643,7 +643,7 @@
 }
 
 .statePanel strong {
-  font-size: 20px;
+  font-size: 18px;
 }
 
 .statePanel > span:last-of-type {
@@ -701,7 +701,7 @@
   }
 
   .totalCount strong {
-    font-size: 30px;
+    font-size: 28px;
     line-height: 33px;
   }
 
@@ -833,7 +833,7 @@
 
 :global([data-admin-theme='fastfood-navy']) .flowStage > span,
 :global([data-admin-theme='fastfood-navy']) .flowCopy span {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ff-on-surface-variant);
@@ -881,14 +881,14 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .laneHead p {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 16px/22px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ff-on-surface-variant);
 }
 
 :global([data-admin-theme='fastfood-navy']) .laneCount {
-  font: 600 10px/12px var(--ff-font-label);
+  font: 600 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   padding: 2px 8px;
   border-radius: var(--ff-radius-lg);
@@ -925,7 +925,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .ticketMode {
-  font: 600 10px/12px var(--ff-font-label);
+  font: 600 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   padding: 2px 6px;
   border-radius: var(--ff-radius-lg);
@@ -934,7 +934,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .ticketAge {
-  font: 600 10px/12px var(--ff-font-label);
+  font: 600 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   padding: 2px 8px;
   border-radius: var(--ff-radius-lg);
@@ -944,7 +944,7 @@
 
 :global([data-admin-theme='fastfood-navy']) .ticketMeta,
 :global([data-admin-theme='fastfood-navy']) .ticketMeta time {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   color: var(--ff-on-surface-variant);
 }
@@ -984,7 +984,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .customizations span {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   padding: 1px 6px;
   border-radius: var(--ff-radius-lg);
@@ -1001,7 +1001,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .orderNote {
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 13px/16px var(--ff-font-body);
   padding: var(--ff-space-xs) var(--ff-space-sm);
   border-radius: var(--ff-radius-lg);
   background: var(--ff-surface-container-lowest);
@@ -1026,7 +1026,7 @@
   min-height: 32px;
   padding: 0 var(--ff-space-md);
   border-radius: var(--ff-radius-lg);
-  font: 600 12px/16px var(--ff-font-body);
+  font: 600 13px/16px var(--ff-font-body);
   border: 1px solid transparent;
 }
 
@@ -1075,7 +1075,7 @@
 :global([data-admin-theme='fastfood-navy']) .context,
 :global([data-admin-theme='fastfood-navy']) .toolbarInfo,
 :global([data-admin-theme='fastfood-navy']) .pollInfo {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ff-on-surface-variant);
@@ -1087,7 +1087,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .totalCount span {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ff-on-surface-variant);
@@ -1104,7 +1104,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .search input {
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 16px/16px var(--ff-font-body);
   color: var(--ff-on-surface);
 }
 
@@ -1119,7 +1119,7 @@
   border: 1px solid var(--ff-keyline);
   background: var(--ff-surface-container);
   color: var(--ff-on-surface);
-  font: 500 12px/16px var(--ff-font-body);
+  font: 500 14px/16px var(--ff-font-body);
 }
 
 :global([data-admin-theme='fastfood-navy']) .refreshButton:hover:not(:disabled) {
@@ -1158,5 +1158,5 @@
   border-radius: var(--ff-radius-lg);
   background: var(--ff-primary-container);
   color: var(--ff-on-primary-container);
-  font: 600 12px/16px var(--ff-font-body);
+  font: 600 14px/16px var(--ff-font-body);
 }

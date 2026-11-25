@@ -5,112 +5,115 @@ import type { ReactElement } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { authRouteParams } from '../lib/auth-nav';
 import { haptic } from '../lib/haptics';
-import { useCustomerSession } from '../lib/use-session';
-import { colors, fonts, hitSlop, minTouch, radius, space } from '../theme';
+import { colors, fonts, hitSlop, radius, space } from '../theme';
 
-import { useCartCount } from './use-cart-count';
 import { useUnreadCount } from './use-unread-count';
 
 export function AppHeader(props: {
   locationLabel?: string;
+  etaLabel?: string | null;
   kitchenLiveCount?: number;
+  isAcceptingOrders?: boolean;
   onLocationPress?: () => void;
   showLocation?: boolean;
 }): ReactElement {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const cartCount = useCartCount();
   const unreadCount = useUnreadCount();
-  const session = useCustomerSession();
+
   const inner = (
-    <View style={[styles.row, { paddingTop: insets.top + 6 }]}>
-      <View style={styles.brandCol}>
-        <View style={styles.brandRow}>
-          <View style={styles.brandIconWrap}>
-            <MaterialCommunityIcons name="hamburger" size={17} color={colors.mustard} />
-          </View>
-          <Text style={styles.brand}>BURGER HOME</Text>
-        </View>
-        {props.showLocation && props.locationLabel ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Şubeler"
-            hitSlop={hitSlop}
-            onPress={() => {
-              haptic.light();
-              if (props.onLocationPress) props.onLocationPress();
-              else router.push('/branches');
-            }}
-            style={({ pressed }) => [styles.location, pressed && styles.locationPressed]}
-          >
-            <MaterialCommunityIcons name="map-marker" size={13} color={colors.flame} />
-            <Text style={styles.locationText} numberOfLines={1}>
-              {props.locationLabel}
-            </Text>
-            <MaterialCommunityIcons name="chevron-down" size={14} color={colors.onSurfaceVariant} />
-          </Pressable>
-        ) : null}
-        {props.kitchenLiveCount && props.kitchenLiveCount > 0 ? (
-          <View style={styles.liveRow}>
-            <View style={styles.liveDot} />
-            <Text style={styles.live}>Izgara · {props.kitchenLiveCount} sipariş</Text>
-          </View>
-        ) : null}
-      </View>
-      <View style={styles.actions}>
-        <Link href="/search" asChild>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Menüde ara"
-            onPress={() => haptic.light()}
-            style={({ pressed }) => [styles.iconBtn, pressed && styles.iconBtnPressed]}
-            hitSlop={hitSlop}
-          >
-            <MaterialCommunityIcons name="magnify" size={20} color={colors.onSurface} />
-          </Pressable>
-        </Link>
-        <Link
-          href={session ? '/cart' : { pathname: '/auth', params: authRouteParams('/cart') }}
-          asChild
-        >
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={cartCount > 0 ? `Sepet, ${cartCount} ürün` : 'Sepet'}
-            onPress={() => haptic.light()}
-            style={({ pressed }) => [styles.iconBtn, pressed && styles.iconBtnPressed]}
-            hitSlop={hitSlop}
-          >
-            <MaterialCommunityIcons name="cart-outline" size={20} color={colors.onSurface} />
-            {cartCount > 0 ? (
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>{cartCount > 9 ? '9+' : String(cartCount)}</Text>
+    <View style={[styles.container, { paddingTop: insets.top + 6 }]}>
+      <View style={styles.topRow}>
+        <View style={styles.brandCol}>
+          <View style={styles.brandRow}>
+            <View style={styles.brandIconWrap}>
+              <MaterialCommunityIcons name="fire" size={16} color={colors.onMustard} />
+            </View>
+            <Text style={styles.brand}>BURGER HOME</Text>
+            {props.kitchenLiveCount && props.kitchenLiveCount > 0 ? (
+              <View style={styles.liveChip}>
+                <View style={styles.liveDot} />
+                <Text style={styles.liveText}>{props.kitchenLiveCount} İZGARA</Text>
               </View>
             ) : null}
-          </Pressable>
-        </Link>
-        <Link href="/account/notifications" asChild>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Bildirimler"
-            onPress={() => haptic.light()}
-            style={({ pressed }) => [styles.iconBtn, pressed && styles.iconBtnPressed]}
-            hitSlop={hitSlop}
-          >
-            <MaterialCommunityIcons name="bell-outline" size={20} color={colors.onSurface} />
-            {unreadCount > 0 ? (
-              <View style={styles.pip} accessibilityLabel={`${unreadCount} okunmamış bildirim`} />
-            ) : null}
-          </Pressable>
-        </Link>
+          </View>
+          {props.showLocation !== false ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Şube seç"
+              hitSlop={hitSlop}
+              onPress={() => {
+                haptic.light();
+                if (props.onLocationPress) props.onLocationPress();
+                else router.push('/branches');
+              }}
+              style={({ pressed }) => [styles.locationPill, pressed && styles.locationPressed]}
+            >
+              <View
+                style={[
+                  styles.statusDot,
+                  props.isAcceptingOrders === false ? styles.statusClosed : styles.statusOpen,
+                ]}
+              />
+              <Text style={styles.locationText} numberOfLines={1}>
+                {props.locationLabel ?? 'Şube seç'}
+              </Text>
+              {props.etaLabel ? (
+                <Text style={styles.etaText} numberOfLines={1}>
+                  · {props.etaLabel}
+                </Text>
+              ) : null}
+              <MaterialCommunityIcons name="chevron-down" size={14} color={colors.mustard} />
+            </Pressable>
+          ) : null}
+        </View>
+
+        <View style={styles.actions}>
+          <Link href="/search" asChild>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Menüde ara"
+              onPress={() => haptic.light()}
+              style={({ pressed }) => [styles.iconBtn, pressed && styles.iconBtnPressed]}
+              hitSlop={hitSlop}
+            >
+              <MaterialCommunityIcons name="magnify" size={19} color={colors.onSurface} />
+            </Pressable>
+          </Link>
+          <Link href="/table" asChild>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Masa QR kodu"
+              onPress={() => haptic.light()}
+              style={({ pressed }) => [styles.iconBtn, pressed && styles.iconBtnPressed]}
+              hitSlop={hitSlop}
+            >
+              <MaterialCommunityIcons name="qrcode-scan" size={18} color={colors.onSurface} />
+            </Pressable>
+          </Link>
+          <Link href="/account/notifications" asChild>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Bildirimler"
+              onPress={() => haptic.light()}
+              style={({ pressed }) => [styles.iconBtn, pressed && styles.iconBtnPressed]}
+              hitSlop={hitSlop}
+            >
+              <MaterialCommunityIcons name="bell-outline" size={19} color={colors.onSurface} />
+              {unreadCount > 0 ? (
+                <View style={styles.pip} accessibilityLabel={`${unreadCount} okunmamış bildirim`} />
+              ) : null}
+            </Pressable>
+          </Link>
+        </View>
       </View>
     </View>
   );
 
   if (Platform.OS === 'ios') {
     return (
-      <BlurView intensity={40} tint="dark" style={styles.wrap}>
+      <BlurView intensity={45} tint="dark" style={styles.wrap}>
         {inner}
       </BlurView>
     );
@@ -123,79 +126,107 @@ const styles = StyleSheet.create({
     width: '100%',
     zIndex: 20,
     paddingHorizontal: space.gutter,
-    paddingBottom: space.sm,
-    backgroundColor: 'rgba(15, 16, 20, 0.98)',
+    paddingBottom: 10,
+    backgroundColor: 'rgba(9, 10, 13, 0.96)',
     borderBottomWidth: 1,
     borderBottomColor: colors.hairline,
   },
   androidWrap: {
-    backgroundColor: 'rgba(15, 16, 20, 0.98)',
+    backgroundColor: 'rgba(9, 10, 13, 0.98)',
   },
-  row: {
-    minHeight: 56,
+  container: {
+    gap: 6,
+  },
+  topRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: space.sm,
   },
-  brandCol: { flex: 1, minWidth: 0 },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  brandCol: { flex: 1, minWidth: 0, gap: 6 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 7, flexWrap: 'wrap' },
   brandIconWrap: {
-    width: 26,
-    height: 26,
+    width: 24,
+    height: 24,
     borderRadius: radius.sm,
-    backgroundColor: colors.surfaceHigh,
+    backgroundColor: colors.mustard,
     alignItems: 'center',
     justifyContent: 'center',
   },
   brand: {
     fontFamily: fonts.anton,
-    fontSize: 22,
+    fontSize: 21,
     letterSpacing: 0.6,
-    color: colors.mustard,
+    color: colors.onSurface,
   },
-  location: {
+  liveChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: radius.full,
+    backgroundColor: colors.emberSoft,
+    borderWidth: 1,
+    borderColor: colors.flameGlow,
+  },
+  liveDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+    backgroundColor: colors.flame,
+  },
+  liveText: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 9,
+    letterSpacing: 0.5,
+    color: colors.flame,
+  },
+  locationPill: {
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    gap: 4,
-    marginTop: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 2.5,
+    maxWidth: '100%',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: radius.full,
-    backgroundColor: colors.surfaceLow,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.outlineVariant,
   },
   locationPressed: {
     backgroundColor: colors.surfaceHigh,
   },
-  locationText: {
-    flexShrink: 1,
-    fontFamily: fonts.jakartaBold,
-    fontSize: 11,
-    letterSpacing: 0.2,
-    color: colors.onSurface,
-  },
-  liveRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 3 },
-  liveDot: {
+  statusDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: colors.flameDeep,
   },
-  live: {
+  statusOpen: {
+    backgroundColor: colors.ok,
+  },
+  statusClosed: {
+    backgroundColor: colors.danger,
+  },
+  locationText: {
+    flexShrink: 1,
+    fontFamily: fonts.jakartaSemibold,
+    fontSize: 12,
+    color: colors.onSurface,
+  },
+  etaText: {
+    flexShrink: 0,
     fontFamily: fonts.jakartaBold,
-    fontSize: 10,
-    letterSpacing: 0.6,
-    color: colors.flame,
-    textTransform: 'uppercase',
+    fontSize: 11,
+    color: colors.mustard,
+    fontVariant: ['tabular-nums'],
   },
-  actions: { flexDirection: 'row', gap: space.sm },
+  actions: { flexDirection: 'row', gap: 6, alignItems: 'center' },
   iconBtn: {
-    width: minTouch,
-    height: minTouch,
-    borderRadius: minTouch / 2,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.hairline,
@@ -206,30 +237,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceHigh,
     transform: [{ scale: 0.94 }],
   },
-  badge: {
-    position: 'absolute',
-    top: 4,
-    right: 4,
-    minWidth: 16,
-    height: 16,
-    borderRadius: 8,
-    paddingHorizontal: 4,
-    backgroundColor: colors.flameDeep,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  badgeText: {
-    fontFamily: fonts.jakartaBold,
-    fontSize: 9,
-    color: colors.white,
-  },
   pip: {
     position: 'absolute',
-    top: 10,
-    right: 10,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    top: 8,
+    right: 9,
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
     backgroundColor: colors.flameDeep,
   },
 });

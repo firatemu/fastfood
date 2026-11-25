@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { z } from 'zod';
 
-import { errorMessage, type LoadState } from '../../../components/async-boundary';
+import { type LoadState } from '../../../components/async-boundary';
 import { useBranchContext } from '../../../components/ops/branch-context';
 import { OpsBoundary } from '../../../components/ops/ops-boundary';
 import { useOpsSync } from '../../../components/ops/ops-sync';
@@ -29,6 +29,9 @@ import {
   sumSelectedItemsMinor,
 } from '../../../components/ops/order-detail-v2/order-sidebars';
 import { OrderSummaryHero } from '../../../components/ops/order-detail-v2/order-summary-hero';
+import { PilotPage } from '../../../components/pilot/list-page-chrome';
+import { Button } from '../../../components/ui/button';
+import { Card } from '../../../components/ui/card';
 import { createAdminClient } from '../../../lib/api';
 import { shortId, formatOpsDateTime } from '../../../lib/ops-time';
 import {
@@ -256,8 +259,8 @@ export default function OrderDetailPage() {
       toast.success(`Durum güncellendi: ${orderStatusLabel(res.data.status)}`);
       setTransitionReason('');
       confirm.close();
-    } catch (err) {
-      setError(errorMessage(err));
+    } catch {
+      setError('İşlem tamamlanamadı. Bağlantıyı kontrol edip tekrar deneyin.');
     } finally {
       setBusy(false);
     }
@@ -276,8 +279,8 @@ export default function OrderDetailPage() {
       setState({ status: 'ready', data: res.data });
       toast.success('Şube yeniden atandı.');
       confirm.close();
-    } catch (err) {
-      setError(errorMessage(err));
+    } catch {
+      setError('İşlem tamamlanamadı. Bağlantıyı kontrol edip tekrar deneyin.');
     } finally {
       setBusy(false);
     }
@@ -297,8 +300,8 @@ export default function OrderDetailPage() {
       toast.success('İade talebi gönderildi.');
       confirm.close();
       await load();
-    } catch (err) {
-      setError(errorMessage(err));
+    } catch {
+      setError('İşlem tamamlanamadı. Bağlantıyı kontrol edip tekrar deneyin.');
     } finally {
       setBusy(false);
     }
@@ -325,19 +328,19 @@ export default function OrderDetailPage() {
       toast.success('Kurye ataması gönderildi.');
       confirm.close();
       await load();
-    } catch (err) {
-      setError(errorMessage(err));
+    } catch {
+      setError('İşlem tamamlanamadı. Bağlantıyı kontrol edip tekrar deneyin.');
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <div className="ops-page">
+    <PilotPage>
       {error ? (
-        <p className="ops-alert ops-alert--err" role="alert">
+        <Card className="border-danger/40 bg-danger/5 text-sm text-danger" role="alert">
           {error}
-        </p>
+        </Card>
       ) : null}
 
       {order ? (
@@ -421,14 +424,10 @@ export default function OrderDetailPage() {
         {(current) => {
           const branchName = branches.find((b) => b.id === current.branchId)?.name ?? null;
           return (
-            <div className="order-detail-v2">
-              <button
-                type="button"
-                className="order-detail-v2__back"
-                onClick={() => router.push('/orders')}
-              >
+            <div className="space-y-4">
+              <Button type="button" variant="secondary" size="sm" onClick={() => router.push('/orders')}>
                 ← Siparişler listesi
-              </button>
+              </Button>
 
               <OrderSummaryHero
                 order={current}
@@ -439,15 +438,15 @@ export default function OrderDetailPage() {
 
               <OrderFlowRail order={current} />
 
-              <section className="order-detail-v2__panels">
-                <div className="order-detail-v2__column order-detail-v2__column--side">
+              <section className="grid items-start gap-4 xl:grid-cols-[minmax(280px,360px)_minmax(0,1fr)]">
+                <div className="flex flex-col gap-4">
                   <CustomerCard customer={customer} userId={current.userId} />
                   <DeliveryAddressCard order={current} />
                   <BranchAssignmentsCard order={current} />
                   <PaymentCard payment={payment} />
                   <OrderFinancialCard order={current} extraModifiersCount={extraModifiersCount} />
                 </div>
-                <div className="order-detail-v2__column order-detail-v2__column--main">
+                <div className="flex min-w-0 flex-col gap-4">
                   <OrderOperationsPanel
                     order={current}
                     nextStatuses={nextStatuses}
@@ -512,7 +511,7 @@ export default function OrderDetailPage() {
                 </div>
               </section>
 
-              <div className="order-detail-v2__meta muted">
+              <div className="text-xs text-foreground-muted">
                 {current.events?.length ?? 0} olay · {group ? `${group} grubu` : 'grupsuz'} ·
                 Oluşturma {formatOpsDateTime(current.createdAt)}
               </div>
@@ -520,6 +519,6 @@ export default function OrderDetailPage() {
           );
         }}
       </OpsBoundary>
-    </div>
+    </PilotPage>
   );
 }

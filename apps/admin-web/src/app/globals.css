@@ -28,7 +28,7 @@ body {
   background: var(--ff-surface-container-high);
   color: var(--ff-status-warn-text);
   border-bottom: 1px solid var(--ff-primary-container);
-  font-size: 0.8125rem;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -62,7 +62,7 @@ body {
 .ff-admin-scaffold__session {
   margin: 0 0 1rem;
   color: var(--ff-on-surface-variant);
-  font-size: 0.75rem;
+  font-size: 13px;
 }
 
 .ff-admin-scaffold__section {
@@ -71,7 +71,7 @@ body {
 
 .ff-admin-scaffold__section-label {
   margin: 0 0 0.25rem;
-  font-size: 0.6875rem;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;

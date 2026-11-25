@@ -1,37 +1,49 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Link } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppHeader } from '../../components/app-header';
 import { CategoryChips } from '../../components/category-chips';
 import { ComboCard } from '../../components/combo-card';
+import { DiningContextBanner } from '../../components/dining-context-banner';
+import { FloatingMiniCart } from '../../components/floating-mini-cart';
 import { HomeHeroSlider } from '../../components/home-hero-slider';
 import { HomeReviews } from '../../components/home-reviews';
 import { ProductCard } from '../../components/product-card';
 import { ScrollToTopFab, useScrollToTop } from '../../components/scroll-to-top';
+import { ToastBanner } from '../../components/toast-banner';
 import { EmptyBlock, ErrorBlock, LoadingBlock } from '../../components/ui';
+import { useCartCount } from '../../components/use-cart-count';
 import { formatApiError } from '../../lib/api';
+import { authRouteParams } from '../../lib/auth-nav';
+import { usePreferredBranchId } from '../../lib/branch-preference';
 import { addComboItemsToCart, addProductToCart } from '../../lib/cart';
 import { reconcileCategoryRail } from '../../lib/category-rail';
 import { haptic } from '../../lib/haptics';
 import { fetchStorefrontHome } from '../../lib/home';
 import { formatDeliveryWindow } from '../../lib/money';
 import type { StorefrontHome } from '../../lib/schemas';
+import { trUpper } from '../../lib/text';
+import { useCustomerSession } from '../../lib/use-session';
 import { colors, fonts, radius, space } from '../../theme';
 
 /**
- * Child index of `<CategoryChips>` inside the home ScrollView. The two
- * conditional blocks above it are wrapped in Views that always render, because
- * `React.Children.toArray` drops nulls and would otherwise renumber this.
+ * Child index of `<CategoryChips>` inside the home ScrollView:
+ *   0: Top error + DiningContextBanner container
+ *   1: Hero slider container
+ *   2: CategoryChips sticky bar
  */
-const CATEGORY_HEADER_INDEX = 3;
+const CATEGORY_HEADER_INDEX = 2;
 
 export default function HomeRoute() {
-  const insets = useSafeAreaInsets();
+  const router = useRouter();
   const scrollRef = useRef<ScrollView>(null);
   const top = useScrollToTop();
+  const session = useCustomerSession();
+  const preferredBranchId = usePreferredBranchId();
+  const cartCount = useCartCount();
+
   const [home, setHome] = useState<StorefrontHome | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [error, setError] = useState<string | null>(null);
@@ -39,14 +51,14 @@ export default function HomeRoute() {
   const [nonce, setNonce] = useState(0);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  // The filtered `/storefront/home` response only carries the selected
-  // category, so the rail is kept from the unfiltered responses instead.
+  const [toast, setToast] = useState<string | null>(null);
   const [rail, setRail] = useState<StorefrontHome['categories'] | null>(null);
 
   const loadData = useCallback(async () => {
     try {
       const data = await fetchStorefrontHome({
         categoryId: categoryId ?? undefined,
+        branchId: preferredBranchId ?? undefined,
       });
       setHome(data);
       setRail((current) => reconcileCategoryRail(current, data.categories, categoryId !== null));
@@ -56,7 +68,7 @@ export default function HomeRoute() {
       setError(formatApiError(err));
       setStatus('error');
     }
-  }, [categoryId]);
+  }, [categoryId, preferredBranchId]);
 
   useEffect(() => {
     let alive = true;
@@ -64,6 +76,7 @@ export default function HomeRoute() {
       try {
         const data = await fetchStorefrontHome({
           categoryId: categoryId ?? undefined,
+          branchId: preferredBranchId ?? undefined,
         });
         if (!alive) return;
         setHome(data);
@@ -79,7 +92,19 @@ export default function HomeRoute() {
     return () => {
       alive = false;
     };
-  }, [categoryId, nonce]);
+  }, [categoryId, nonce, preferredBranchId]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void loadData();
+    }, [loadData]),
+  );
+
+  useEffect(() => {
+    if (!toast) return;
+    const id = setTimeout(() => setToast(null), 2800);
+    return () => clearTimeout(id);
+  }, [toast]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -87,6 +112,14 @@ export default function HomeRoute() {
     await loadData();
     setRefreshing(false);
   }, [loadData]);
+
+  const openCart = useCallback(() => {
+    if (session) {
+      router.push('/cart');
+    } else {
+      router.push({ pathname: '/auth', params: authRouteParams('/cart') });
+    }
+  }, [router, session]);
 
   const addProduct = useCallback(
     async (productId: string) => {
@@ -102,6 +135,7 @@ export default function HomeRoute() {
           unitPriceMinorSnapshot: product.basePriceMinor,
           currencySnapshot: product.currency,
         });
+        setToast(`${product.name} sepete eklendi.`);
       } catch (err) {
         setError(formatApiError(err));
       } finally {
@@ -116,6 +150,7 @@ export default function HomeRoute() {
     setBusyId(home.combo.id);
     try {
       await addComboItemsToCart(home.combo.items, home.products);
+      setToast(`${home.combo.name} sepete eklendi.`);
     } catch (err) {
       setError(formatApiError(err));
     } finally {
@@ -123,19 +158,26 @@ export default function HomeRoute() {
     }
   }, [home]);
 
-  const locationLabel = home?.branch
-    ? home.branch.addressLine || home.branch.name
-    : 'Teslimat adresi seçilmedi';
+  const locationLabel = home?.branch ? home.branch.name : 'Şube seç';
   const eta = home?.branch
     ? formatDeliveryWindow(
         home.branch.estimatedDeliveryMinutesMin,
         home.branch.estimatedDeliveryMinutesMax,
       )
     : null;
+  const activeCategoryName = categoryId
+    ? (rail ?? home?.categories ?? []).find((c) => c.id === categoryId)?.name
+    : null;
 
   return (
     <View style={styles.screen}>
-      <AppHeader locationLabel={locationLabel} kitchenLiveCount={home?.kitchenLiveCount} />
+      <AppHeader
+        showLocation
+        locationLabel={locationLabel}
+        etaLabel={eta}
+        kitchenLiveCount={home?.kitchenLiveCount}
+        isAcceptingOrders={home?.branch?.isAcceptingOrders}
+      />
       {status === 'loading' && !home ? (
         <View style={styles.padded}>
           <LoadingBlock label="Menü yükleniyor…" />
@@ -168,19 +210,14 @@ export default function HomeRoute() {
             />
           }
           style={styles.scrollView}
-          contentContainerStyle={styles.scroll}
+          contentContainerStyle={[
+            styles.scroll,
+            { paddingBottom: cartCount > 0 ? 104 : 28 },
+          ]}
           stickyHeaderIndices={[CATEGORY_HEADER_INDEX]}
         >
-          {/* The top inset lives on the ScrollView itself, not on its content
-              container: AppHeader is an absolute overlay, so a sticky header
-              pinned to the content's top edge would sit behind it. Padding the
-              scroll container moves that sticky edge down, under the header. */}
-          {/* Both conditional blocks below are wrapped in a View that always
-              renders. ScrollView runs its children through
-              `React.Children.toArray`, which drops `null` — so a bare
-              `{cond ? … : null}` sibling would renumber every index after it and
-              silently retarget `CATEGORY_HEADER_INDEX` at a different row. */}
-          <View>
+          {/* Child 0: Error & Dining context banner (always rendered for stickyHeaderIndices stability) */}
+          <View style={styles.topStack}>
             {error ? (
               <View style={styles.gutter}>
                 <ErrorBlock
@@ -193,43 +230,12 @@ export default function HomeRoute() {
                 />
               </View>
             ) : null}
-          </View>
-          <View style={styles.gutter}>
-            <View style={styles.banner}>
-              <View style={styles.bannerIcon}>
-                <MaterialCommunityIcons name="lightning-bolt" size={18} color={colors.mustard} />
-              </View>
-              <View style={styles.bannerCopy}>
-                <View style={styles.bannerLiveRow}>
-                  <Text style={styles.bannerLive}>Açık Alev Izgara</Text>
-                  <View style={styles.pip} />
-                </View>
-                <Text style={styles.bannerMeta} numberOfLines={1}>
-                  {home.branch ? home.branch.name : 'Şube seçilmedi'}
-                  {eta ? ` · ${eta}` : ''}
-                  {home.branch?.isAcceptingOrders === false ? ' · Sipariş kapalı' : ''}
-                </Text>
-              </View>
-              {home.kitchenLiveCount > 0 ? (
-                <View style={styles.minBadge}>
-                  <Text style={styles.minLabel}>Izgara</Text>
-                  <Text style={styles.minValue}>{home.kitchenLiveCount} sipariş</Text>
-                </View>
-              ) : null}
+            <View style={styles.gutter}>
+              <DiningContextBanner />
             </View>
-
-            <Link href="/search" asChild>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Menüde ara"
-                style={styles.searchBar}
-              >
-                <MaterialCommunityIcons name="magnify" size={18} color={colors.ash} />
-                <Text style={styles.searchPlaceholder}>Burger, sos veya lezzet ara...</Text>
-              </Pressable>
-            </Link>
           </View>
 
+          {/* Child 1: Hero Slider container */}
           <View>
             {(home.heroSlides?.length ?? 0) > 0 || home.hero ? (
               <View style={styles.gutter}>
@@ -253,6 +259,7 @@ export default function HomeRoute() {
             ) : null}
           </View>
 
+          {/* Child 2: Sticky category rail */}
           <CategoryChips
             categories={rail ?? home.categories}
             selectedId={categoryId}
@@ -261,13 +268,17 @@ export default function HomeRoute() {
 
           <View style={styles.gutter}>
             <View style={styles.sectionHead}>
-              <View>
-                <Text style={styles.sectionTitle}>Orijinal Smash Menü</Text>
+              <View style={styles.sectionCopy}>
+                <Text style={styles.sectionTitle}>
+                  {trUpper(activeCategoryName ?? 'Orijinal Smash Menü')}
+                </Text>
                 <Text style={styles.sectionSub}>
                   Çıtır dantel kenarlar, tereyağlı brioche ekmeği
                 </Text>
               </View>
-              <Text style={styles.popular}>Popüler</Text>
+              <View style={styles.popularPill}>
+                <Text style={styles.popularText}>{home.products.length} ürün</Text>
+              </View>
             </View>
           </View>
 
@@ -292,11 +303,36 @@ export default function HomeRoute() {
                 busy={busyId === home.combo.id}
                 onAdd={() => void addCombo()}
               />
-            ) : (
-              <View style={styles.comboEmpty}>
-                <Text style={styles.sectionSub}>Aktif kombo fırsatı yok.</Text>
+            ) : null}
+          </View>
+
+          <View style={styles.gutter}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                haptic.light();
+                if (session) {
+                  router.push('/account/club');
+                } else {
+                  router.push({ pathname: '/auth', params: authRouteParams('/account/club') });
+                }
+              }}
+              style={({ pressed }) => [styles.clubCard, pressed && styles.clubCardPressed]}
+            >
+              <View style={styles.clubIconWrap}>
+                <MaterialCommunityIcons name="crown-outline" size={22} color={colors.onMustard} />
               </View>
-            )}
+              <View style={styles.clubCopy}>
+                <Text style={styles.clubKicker}>{trUpper('BURGER HOME CLUB')}</Text>
+                <Text style={styles.clubTitle}>Her siparişte puan topla & çark çevir</Text>
+                <Text style={styles.clubMeta}>
+                  {home.socialProof.happyCustomerCount > 0
+                    ? `${home.socialProof.happyCustomerCount}+ mutlu misafir`
+                    : 'Özel ödüller, hediyeler ve Ateş Çarkı ayrıcalığı'}
+                </Text>
+              </View>
+              <MaterialCommunityIcons name="chevron-right" size={20} color={colors.mustard} />
+            </Pressable>
           </View>
 
           <View style={[styles.gutter, styles.craft]}>
@@ -312,7 +348,15 @@ export default function HomeRoute() {
           />
         </ScrollView>
       )}
-      <ScrollToTopFab visible={top.visible} scrollRef={scrollRef} bottom={insets.bottom + 88} />
+
+      <ToastBanner
+        message={toast}
+        actionLabel={toast ? 'Sepete Git' : undefined}
+        onAction={toast ? openCart : undefined}
+        bottom={cartCount > 0 ? 78 : 16}
+      />
+      <FloatingMiniCart bottom={12} />
+      <ScrollToTopFab visible={top.visible} scrollRef={scrollRef} bottom={cartCount > 0 ? 78 : 16} />
     </View>
   );
 }
@@ -335,120 +379,80 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   scrollView: { flex: 1 },
   padded: { padding: space.gutter },
-  scroll: { paddingBottom: space.xl, gap: space.md },
+  scroll: { gap: space.md, paddingTop: space.sm },
+  topStack: { gap: space.sm },
   gutter: { paddingHorizontal: space.gutter },
-  banner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    padding: space.md,
-    borderWidth: 1,
-    borderColor: colors.hairlineBright,
-  },
-  bannerIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.md,
-    backgroundColor: colors.surfaceHigh,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  bannerCopy: { flex: 1, minWidth: 0 },
-  bannerLiveRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  bannerLive: {
-    fontFamily: fonts.jakartaBold,
-    fontSize: 11,
-    letterSpacing: 0.9,
-    textTransform: 'uppercase',
-    color: colors.mustard,
-  },
-  pip: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-    backgroundColor: colors.flameDeep,
-  },
-  bannerMeta: {
-    fontFamily: fonts.jakarta,
-    fontSize: 13,
-    color: colors.onSurface,
-    marginTop: 2,
-  },
-  minBadge: {
-    backgroundColor: colors.surfaceHigh,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: radius.md,
-    alignItems: 'flex-end',
-    borderWidth: 1,
-    borderColor: colors.outlineVariant,
-  },
-  minLabel: {
-    fontFamily: fonts.jakartaBold,
-    fontSize: 10,
-    color: colors.onSurfaceVariant,
-  },
-  minValue: {
-    fontFamily: fonts.jakartaBold,
-    fontSize: 12,
-    color: colors.onSurface,
-  },
   sectionHead: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
     gap: space.sm,
   },
+  sectionCopy: { flex: 1, minWidth: 0 },
   sectionTitle: {
     fontFamily: fonts.jakartaBold,
-    fontSize: 18,
+    fontSize: 17,
     color: colors.onSurface,
-    textTransform: 'uppercase',
   },
   sectionSub: {
     fontFamily: fonts.jakarta,
-    fontSize: 13,
+    fontSize: 12.5,
     color: colors.onSurfaceVariant,
     marginTop: 2,
   },
-  popular: {
-    fontFamily: fonts.jakartaBold,
-    fontSize: 11,
-    color: colors.mustard,
-    backgroundColor: colors.surfaceHigh,
+  popularPill: {
+    backgroundColor: colors.surface,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: colors.mustardBloom,
-    overflow: 'hidden',
+    borderColor: colors.goldBorder,
+  },
+  popularText: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 11,
+    color: colors.mustard,
+    fontVariant: ['tabular-nums'],
   },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   cell: { width: '47%', flexGrow: 1, maxWidth: '48.5%' },
-  comboEmpty: {
-    backgroundColor: colors.surfaceLow,
-    borderRadius: radius.lg,
-    padding: space.md,
-  },
-  searchBar: {
-    marginTop: space.sm,
+  clubCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.sm,
+    gap: 12,
     backgroundColor: colors.surface,
+    borderRadius: radius.xl,
     borderWidth: 1,
-    borderColor: colors.hairlineBright,
-    borderRadius: radius.full,
-    height: 46,
-    paddingHorizontal: space.md,
+    borderColor: colors.goldBorder,
+    padding: space.md,
   },
-  searchPlaceholder: {
-    flex: 1,
+  clubCardPressed: {
+    backgroundColor: colors.surfaceHigh,
+  },
+  clubIconWrap: {
+    width: 42,
+    height: 42,
+    borderRadius: radius.md,
+    backgroundColor: colors.mustard,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  clubCopy: { flex: 1, minWidth: 0, gap: 2 },
+  clubKicker: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 10,
+    letterSpacing: 0.9,
+    color: colors.mustard,
+  },
+  clubTitle: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 14,
+    color: colors.onSurface,
+  },
+  clubMeta: {
     fontFamily: fonts.jakarta,
-    fontSize: 13,
-    color: colors.ash,
+    fontSize: 12,
+    color: colors.onSurfaceVariant,
   },
   craft: { flexDirection: 'row', gap: space.sm },
   craftCell: {

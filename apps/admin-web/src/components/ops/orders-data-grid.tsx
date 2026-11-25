@@ -7,8 +7,11 @@ import type { z } from 'zod';
 
 import { type ColumnId, type ColumnVisibility, defaultVisibility } from '../../lib/column-prefs';
 import { formatOpsDateTime, shortId } from '../../lib/ops-time';
-import { fulfillmentLabel, orderStatusLabel } from '../../lib/order-status';
+import { fulfillmentLabel, orderStatusLabel, type StatusTone } from '../../lib/order-status';
 import type { orderSchema } from '../../lib/schemas';
+import { opsToneToUi } from '../../lib/status-tone-bridge';
+import { IconButton } from '../ui/icon-button';
+import { StatusBadge } from '../ui/status-badge';
 
 import { OrderTimelineModal } from './order-timeline-modal';
 import {
@@ -16,8 +19,67 @@ import {
   deriveElapsedState,
   formatDuration,
 } from './orders-data-grid.helpers';
-import styles from './orders-data-grid.module.css';
 import { ClientPortal } from './portals';
+
+const dg = {
+  grid: 'min-w-0 overflow-hidden rounded-lg border border-border bg-surface text-foreground',
+  gridBar:
+    'flex min-h-[4.25rem] flex-wrap items-center justify-between gap-4 border-b border-border bg-surface-sunken px-4 py-3',
+  gridTitle: 'flex min-w-0 items-center gap-3',
+  gridMark: 'h-9 w-1 shrink-0 rounded-full bg-primary',
+  gridMeta: 'flex flex-wrap items-center gap-2 text-xs text-foreground-muted',
+  count: 'font-mono text-sm font-semibold text-foreground',
+  metaDivider: 'h-3 w-px bg-border',
+  tableViewport: 'max-h-[min(70vh,720px)] overflow-auto',
+  table: 'min-w-full border-collapse text-left text-sm',
+  colOrder: 'w-[11rem]',
+  colStatus: 'w-[9rem]',
+  colMode: 'w-[8rem]',
+  colCustomer: 'w-[10rem]',
+  colItems: 'w-[4.5rem]',
+  colAmount: 'w-[7rem]',
+  colElapsed: 'w-[9rem]',
+  colActions: 'w-[4rem]',
+  actionsHead: 'px-3 py-2 text-right text-xs font-medium text-foreground-muted',
+  emptyRow: 'bg-surface',
+  empty: 'flex flex-col items-center gap-2 px-6 py-12 text-center',
+  emptyIcon: 'text-2xl text-foreground-subtle',
+  orderCell: 'px-3 py-2.5 align-top',
+  orderId: 'block font-mono text-sm font-semibold text-foreground',
+  secondary: 'block text-xs text-foreground-muted',
+  flow: 'inline-flex items-center gap-1.5 text-sm text-foreground',
+  flowIcon:
+    'material-symbols-outlined text-base text-foreground-muted [&:not(.material-symbols-outlined)]:hidden',
+  customer: 'block text-sm font-medium text-foreground',
+  numeric: 'px-3 py-2.5 text-right align-middle tabular-nums',
+  numericHead: 'text-right',
+  itemCount: 'font-mono text-sm font-semibold',
+  amount: 'px-3 py-2.5 text-right font-mono text-sm font-semibold tabular-nums',
+  muted: 'text-foreground-subtle',
+  elapsed: 'inline-flex items-center gap-1.5 text-xs text-foreground-muted',
+  elapsedMarker: 'size-1.5 rounded-full bg-warning',
+  elapsedCaption: 'text-foreground-subtle',
+  actionCell: 'px-2 py-2 text-right',
+  actionTrigger:
+    'inline-flex size-8 items-center justify-center rounded-md border border-transparent text-foreground-muted hover:border-border hover:bg-surface-sunken disabled:opacity-50',
+  menuLayer: 'fixed inset-0 z-50',
+  actionMenu:
+    'fixed z-[51] flex w-[min(17.5rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-lg border border-border bg-surface-raised shadow-lg',
+  menuHeader: 'flex flex-wrap items-start gap-2 border-b border-border px-3 py-3',
+  menuCaption: 'text-xs font-medium uppercase tracking-wide text-foreground-subtle',
+  menuClose:
+    'ml-auto inline-flex size-8 items-center justify-center rounded-md hover:bg-surface-sunken',
+  menuGroup: 'flex flex-col gap-0.5 px-2 py-2',
+  menuGroupLabel: 'px-2 py-1 text-xs font-medium uppercase tracking-wide text-foreground-subtle',
+  menuItem:
+    'flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm text-foreground hover:bg-surface-sunken',
+  menuItemWarning:
+    'flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm text-danger hover:bg-danger/10',
+  warningTag: 'ml-auto text-xs font-medium uppercase',
+  sortButton:
+    'flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs font-medium text-foreground-muted hover:text-foreground',
+  sortText: 'flex flex-col gap-0.5',
+} as const;
 
 type Order = z.infer<typeof orderSchema>;
 type SortKey = 'orderNo' | 'status' | 'mode' | 'customer' | 'items' | 'amount' | 'elapsed';
@@ -275,34 +337,34 @@ export function OrdersDataGrid(props: OrdersDataGridProps) {
   };
 
   return (
-    <div className={styles.grid} data-ff-datagrid="orders-v1">
-      <div className={styles.gridBar}>
-        <div className={styles.gridTitle}>
-          <span className={styles.gridMark} aria-hidden="true" />
+    <div className={dg.grid} data-ff-datagrid="orders-v1">
+      <div className={dg.gridBar}>
+        <div className={dg.gridTitle}>
+          <span className={dg.gridMark} aria-hidden="true" />
           <div>
             <h2>Sipariş defteri</h2>
             <p>Durum, müşteri ve operasyon süresi</p>
           </div>
         </div>
-        <div className={styles.gridMeta} aria-live="polite">
-          <span className={styles.count}>{props.rows.length.toLocaleString('tr-TR')}</span>
+        <div className={dg.gridMeta} aria-live="polite">
+          <span className={dg.count}>{props.rows.length.toLocaleString('tr-TR')}</span>
           <span>kayıt</span>
-          <span className={styles.metaDivider} aria-hidden="true" />
+          <span className={dg.metaDivider} aria-hidden="true" />
           <span>{sort ? 'Bu sayfada sıralanıyor' : 'En yeni siparişler'}</span>
         </div>
       </div>
 
-      <div className={styles.tableViewport} role="region" aria-label="Sipariş listesi" tabIndex={0}>
-        <table className={styles.table} aria-label={props.ariaLabel ?? 'Sipariş tablosu'}>
+      <div className={dg.tableViewport} role="region" aria-label="Sipariş listesi" tabIndex={0}>
+        <table className={dg.table} aria-label={props.ariaLabel ?? 'Sipariş tablosu'}>
           <colgroup>
-            {isShown('orderNo') ? <col className={styles.colOrder} /> : null}
-            {isShown('status') ? <col className={styles.colStatus} /> : null}
-            {isShown('mode') ? <col className={styles.colMode} /> : null}
-            {isShown('customer') ? <col className={styles.colCustomer} /> : null}
-            {isShown('items') ? <col className={styles.colItems} /> : null}
-            {isShown('amount') ? <col className={styles.colAmount} /> : null}
-            {isShown('elapsed') ? <col className={styles.colElapsed} /> : null}
-            {isShown('receipt') ? <col className={styles.colActions} /> : null}
+            {isShown('orderNo') ? <col className={dg.colOrder} /> : null}
+            {isShown('status') ? <col className={dg.colStatus} /> : null}
+            {isShown('mode') ? <col className={dg.colMode} /> : null}
+            {isShown('customer') ? <col className={dg.colCustomer} /> : null}
+            {isShown('items') ? <col className={dg.colItems} /> : null}
+            {isShown('amount') ? <col className={dg.colAmount} /> : null}
+            {isShown('elapsed') ? <col className={dg.colElapsed} /> : null}
+            {isShown('receipt') ? <col className={dg.colActions} /> : null}
           </colgroup>
           <thead>
             <tr>
@@ -376,7 +438,7 @@ export function OrdersDataGrid(props: OrdersDataGridProps) {
                 />
               ) : null}
               {isShown('receipt') ? (
-                <th scope="col" className={styles.actionsHead}>
+                <th scope="col" className={dg.actionsHead}>
                   İşlem
                 </th>
               ) : null}
@@ -384,10 +446,10 @@ export function OrdersDataGrid(props: OrdersDataGridProps) {
           </thead>
           <tbody>
             {rows.length === 0 ? (
-              <tr className={styles.emptyRow}>
+              <tr className={dg.emptyRow}>
                 <td colSpan={Math.max(columnCount, 1)}>
-                  <div className={styles.empty}>
-                    <span className={styles.emptyIcon} aria-hidden="true">
+                  <div className={dg.empty}>
+                    <span className={dg.emptyIcon} aria-hidden="true">
                       —
                     </span>
                     <strong>Bu görünümde sipariş yok</strong>
@@ -423,25 +485,24 @@ export function OrdersDataGrid(props: OrdersDataGridProps) {
                   onKeyDown={(event) => activateRow(row, event)}
                 >
                   {isShown('orderNo') ? (
-                    <td className={styles.orderCell}>
-                      <span className={styles.orderId}>{orderNoOf(row)}</span>
-                      <time className={styles.secondary} dateTime={row.createdAt ?? undefined}>
+                    <td className={dg.orderCell}>
+                      <span className={dg.orderId}>{orderNoOf(row)}</span>
+                      <time className={dg.secondary} dateTime={row.createdAt ?? undefined}>
                         {formatOpsDateTime(row.createdAt)}
                       </time>
                     </td>
                   ) : null}
                   {isShown('status') ? (
                     <td>
-                      <span className={styles.status} data-tone={tone}>
-                        <span className={styles.statusDot} aria-hidden="true" />
+                      <StatusBadge tone={opsToneToUi(tone as StatusTone)}>
                         {orderStatusLabel(row.status)}
-                      </span>
+                      </StatusBadge>
                     </td>
                   ) : null}
                   {isShown('mode') ? (
                     <td>
-                      <span className={styles.flow}>
-                        <span className={styles.flowIcon} aria-hidden="true">
+                      <span className={dg.flow}>
+                        <span className={dg.flowIcon} aria-hidden="true">
                           {row.fulfillmentMode === 'PICKUP' ? 'storefront' : 'delivery_dining'}
                         </span>
                         {fulfillmentLabel(row.fulfillmentMode)}
@@ -450,49 +511,49 @@ export function OrdersDataGrid(props: OrdersDataGridProps) {
                   ) : null}
                   {isShown('customer') ? (
                     <td>
-                      <span className={styles.customer}>{customerNameOf(row)}</span>
-                      <span className={styles.secondary}>
+                      <span className={dg.customer}>{customerNameOf(row)}</span>
+                      <span className={dg.secondary}>
                         {row.userId ? 'Kayıtlı hesap' : 'Misafir siparişi'}
                       </span>
                     </td>
                   ) : null}
                   {isShown('items') ? (
-                    <td className={styles.numeric}>
-                      <span className={styles.itemCount}>{itemCountOf(row)}</span>
+                    <td className={dg.numeric}>
+                      <span className={dg.itemCount}>{itemCountOf(row)}</span>
                     </td>
                   ) : null}
                   {isShown('amount') ? (
-                    <td className={styles.amount}>
+                    <td className={dg.amount}>
                       {row.finalPayableMinor ? (
                         <span>{formatTryMinor(row.finalPayableMinor, row.currency ?? 'TRY')}</span>
                       ) : (
-                        <span className={styles.muted}>—</span>
+                        <span className={dg.muted}>—</span>
                       )}
                     </td>
                   ) : null}
                   {isShown('elapsed') ? (
                     <td>
                       {elapsed ? (
-                        <span className={styles.elapsed} data-state={elapsed.tone}>
-                          <span className={styles.elapsedMarker} aria-hidden="true" />
+                        <span className={dg.elapsed} data-state={elapsed.tone}>
+                          <span className={dg.elapsedMarker} aria-hidden="true" />
                           <span>{formatDuration(elapsed.minutes)}</span>
-                          <span className={styles.elapsedCaption}>
+                          <span className={dg.elapsedCaption}>
                             {elapsed.tone === 'completed' ? 'tamamlandı' : 'devam ediyor'}
                           </span>
                         </span>
                       ) : (
-                        <span className={styles.muted}>—</span>
+                        <span className={dg.muted}>—</span>
                       )}
                     </td>
                   ) : null}
                   {isShown('receipt') ? (
-                    <td className={styles.actionCell}>
-                      <button
+                    <td className={dg.actionCell}>
+                      <IconButton
                         type="button"
-                        className={styles.actionTrigger}
+                        className={dg.actionTrigger}
+                        label={'Sipariş ' + orderNoOf(row) + ' işlemleri'}
                         aria-haspopup="menu"
                         aria-expanded={menu?.orderId === row.id}
-                        aria-label={'Sipariş ' + orderNoOf(row) + ' işlemleri'}
                         data-ff-row-action="actions-toggle"
                         data-order-id={row.id}
                         disabled={busy}
@@ -505,7 +566,7 @@ export function OrdersDataGrid(props: OrdersDataGridProps) {
                         <span className="material-symbols-outlined" aria-hidden="true">
                           more_horiz
                         </span>
-                      </button>
+                      </IconButton>
                     </td>
                   ) : null}
                 </tr>
@@ -517,10 +578,10 @@ export function OrdersDataGrid(props: OrdersDataGridProps) {
 
       <ClientPortal>
         {menu && activeOrder ? (
-          <div className={styles.menuLayer}>
+          <div className={dg.menuLayer}>
             <div
               ref={menuRootRef}
-              className={styles.actionMenu}
+              className={dg.actionMenu}
               data-admin-theme="fastfood-navy"
               role="menu"
               aria-label={'Sipariş ' + orderNoOf(activeOrder) + ' işlemleri'}
@@ -528,19 +589,18 @@ export function OrdersDataGrid(props: OrdersDataGridProps) {
               data-ff-action-menu={activeOrder.id}
               onKeyDown={handleMenuKeyDown}
             >
-              <header className={styles.menuHeader}>
+              <header className={dg.menuHeader}>
                 <div>
-                  <span className={styles.menuCaption}>Sipariş işlemleri</span>
+                  <span className={dg.menuCaption}>Sipariş işlemleri</span>
                   <strong>{orderNoOf(activeOrder)}</strong>
                 </div>
-                <span className={styles.status} data-tone={PILL_TONE[activeOrder.status] ?? 'idle'}>
-                  <span className={styles.statusDot} aria-hidden="true" />
+                <StatusBadge tone={opsToneToUi((PILL_TONE[activeOrder.status] ?? 'idle') as StatusTone)}>
                   {orderStatusLabel(activeOrder.status)}
-                </span>
+                </StatusBadge>
                 <button
                   type="button"
                   role="menuitem"
-                  className={styles.menuClose}
+                  className={dg.menuClose}
                   aria-label="Menüyü kapat"
                   data-ff-action="close-menu"
                   onClick={closeMenu}
@@ -550,8 +610,8 @@ export function OrdersDataGrid(props: OrdersDataGridProps) {
                   </span>
                 </button>
               </header>
-              <div className={styles.menuGroup} role="group" aria-label="Sipariş görüntüleme">
-                <span className={styles.menuGroupLabel}>Görüntüleme</span>
+              <div className={dg.menuGroup} role="group" aria-label="Sipariş görüntüleme">
+                <span className={dg.menuGroupLabel}>Görüntüleme</span>
                 <MenuItem
                   icon="open_in_new"
                   label="Sipariş detayını aç"
@@ -575,8 +635,8 @@ export function OrdersDataGrid(props: OrdersDataGridProps) {
                 />
               </div>
               {transitions.length > 0 ? (
-                <div className={styles.menuGroup} role="group" aria-label="Durum geçişi">
-                  <span className={styles.menuGroupLabel}>Durumu güncelle</span>
+                <div className={dg.menuGroup} role="group" aria-label="Durum geçişi">
+                  <span className={dg.menuGroupLabel}>Durumu güncelle</span>
                   {transitions.map((transition) => (
                     <MenuItem
                       key={transition.toStatus}
@@ -618,7 +678,7 @@ function MenuItem(props: {
     <button
       type="button"
       role="menuitem"
-      className={props.warning ? styles.menuItemWarning : styles.menuItem}
+      className={props.warning ? dg.menuItemWarning : dg.menuItem}
       data-ff-action={props.action}
       disabled={props.disabled}
       onClick={async (event) => {
@@ -631,7 +691,7 @@ function MenuItem(props: {
         {props.icon}
       </span>
       <span>{props.label}</span>
-      {props.warning ? <span className={styles.warningTag}>Dikkat</span> : null}
+      {props.warning ? <span className={dg.warningTag}>Dikkat</span> : null}
     </button>
   );
 }
@@ -653,16 +713,16 @@ function SortHeader(props: {
       scope="col"
       aria-sort={props.ariaSort}
       data-col={props.sortKey}
-      className={props.numeric ? styles.numericHead : undefined}
+      className={props.numeric ? dg.numericHead : undefined}
     >
       <button
         type="button"
-        className={styles.sortButton}
+        className={dg.sortButton}
         onClick={() => props.onSort(props.sortKey)}
         aria-label={props.label + ' kolonuna göre sırala'}
         data-ff-sort-state={active ?? 'none'}
       >
-        <span className={styles.sortText}>
+        <span className={dg.sortText}>
           <span>{props.label}</span>
           {props.hint ? <small>{props.hint}</small> : null}
         </span>

@@ -119,7 +119,7 @@ export default function SettingsPage() {
         <OpsBoundary
           state={state}
           emptyTitle="Ayar yok"
-          emptyDescription="Business setting satırı yok."
+          emptyDescription="Henüz tanımlı işletme ayarı bulunmuyor."
           onRetry={() => void load()}
         >
           {(rows) => (

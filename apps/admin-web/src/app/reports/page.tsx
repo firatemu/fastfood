@@ -147,29 +147,29 @@ export default function ReportsPage() {
           <OperationalMetric
             label="Sipariş"
             value={String(totals.orderCount)}
-            hint="GET admin/reports/sales · tüm günler"
+            hint="Seçili dönem toplamı"
           />
           <OperationalMetric
-            label="Brüt"
+            label="Brüt Satış"
             value={formatTryMinor(totals.grossMinor.toString(), 'TRY')}
-            hint="finalPayableMinor toplamı"
+            hint="Ödenen sipariş tutarı toplamı"
           />
           <OperationalMetric
             label="İade"
             value={formatTryMinor(totals.refundedMinor.toString(), 'TRY')}
-            hint="FAILED hariç iadeler"
+            hint="Tamamlanan ve bekleyen iadeler"
           />
           <OperationalMetric
-            label="Net"
+            label="Net Ciro"
             value={formatTryMinor(totals.netMinor.toString(), 'TRY')}
-            hint="brüt − iade (backend)"
+            hint="Brüt satış eksi iadeler"
           />
         </dl>
       ) : null}
       <OpsBoundary
         state={state}
-        emptyTitle="Rapor boş"
-        emptyDescription="Bu uç henüz toplanmış satır döndürmedi."
+        emptyTitle="Rapor verisi bulunamadı"
+        emptyDescription="Seçili rapor dönemi için henüz kayıt oluşmadı."
         onRetry={() => void load()}
       >
         {(rows) =>

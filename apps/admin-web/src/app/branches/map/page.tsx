@@ -4,11 +4,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { z } from 'zod';
 
 import { OpsIcon } from '../../../components/ops/ops-icon';
+import { mapChrome as styles, mapChromeScope } from '../../../components/pilot/corporate-legacy-styles/map-chrome';
 import { createAdminClient } from '../../../lib/api';
 import { serviceAreasSchema } from '../../../lib/schemas';
 import { useDeferredLoad } from '../../../lib/use-deferred-load';
 
-import styles from './map.module.css';
 
 interface BranchItem {
   id: string;
@@ -367,7 +367,7 @@ export default function TurkeyCoverageMapPage() {
   }
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page} data-corporate-legacy={mapChromeScope}>
       {/* 1. Header */}
       <header className={styles.header}>
         <div className={styles.headerTitleBlock}>
@@ -429,7 +429,9 @@ export default function TurkeyCoverageMapPage() {
           <div className={styles.statValue}>
             {branches.length} <span className={styles.statSub}>Lokasyon</span>
           </div>
-          <span className={styles.statSub}>15/15 Aktif</span>
+          <span className={styles.statSub}>
+            {branches.filter((b) => b.isActive !== false).length}/{branches.length} Aktif
+          </span>
         </div>
 
         <div className={styles.statItem}>
@@ -895,6 +897,6 @@ export default function TurkeyCoverageMapPage() {
           </div>
         </aside>
       </div>
-    </main>
+    </div>
   );
 }

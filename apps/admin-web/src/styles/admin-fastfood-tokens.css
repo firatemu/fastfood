@@ -85,17 +85,19 @@
    * JetBrains Mono. The mono-label rule is a deliberate brand trait:
    * operational labels, table headers and filters are monospaced.
    * ------------------------------------------------------------------- */
-  --ff-font-headline: var(--font-jakarta, 'Plus Jakarta Sans'), ui-sans-serif, sans-serif;
-  --ff-font-body: var(--font-inter, Inter), ui-sans-serif, sans-serif;
-  --ff-font-label: var(--font-jetbrains, 'JetBrains Mono'), ui-monospace, monospace;
+  /* One corporate face for headlines, body and labels. Mono stays for codes only. */
+  --ff-font-headline: var(--font-ibm-plex-sans, 'IBM Plex Sans'), var(--font-ibm-plex-sans-ext, 'IBM Plex Sans'), ui-sans-serif, sans-serif;
+  --ff-font-body: var(--font-ibm-plex-sans, 'IBM Plex Sans'), var(--font-ibm-plex-sans-ext, 'IBM Plex Sans'), ui-sans-serif, sans-serif;
+  --ff-font-label: var(--font-ibm-plex-sans, 'IBM Plex Sans'), var(--font-ibm-plex-sans-ext, 'IBM Plex Sans'), ui-sans-serif, sans-serif;
 
+  /* Five text roles: display 28, section 18, body 16, label 14, meta 13. */
   --ff-text-headline-xl: 28px;
-  --ff-leading-headline-xl: 36px;
+  --ff-leading-headline-xl: 32px;
   --ff-weight-headline-xl: 800;
   --ff-tracking-headline-xl: -0.02em;
 
-  --ff-text-headline-lg: 22px;
-  --ff-leading-headline-lg: 28px;
+  --ff-text-headline-lg: 28px;
+  --ff-leading-headline-lg: 32px;
   --ff-weight-headline-lg: 700;
   --ff-tracking-headline-lg: -0.015em;
 
@@ -104,27 +106,27 @@
   --ff-weight-headline-md: 600;
   --ff-tracking-headline-md: -0.01em;
 
-  --ff-text-headline-sm: 15px;
-  --ff-leading-headline-sm: 20px;
+  --ff-text-headline-sm: 18px;
+  --ff-leading-headline-sm: 24px;
   --ff-weight-headline-sm: 600;
 
-  --ff-text-body-lg: 15px;
-  --ff-leading-body-lg: 22px;
-  --ff-text-body-md: 13px;
-  --ff-leading-body-md: 18px;
-  --ff-text-body-sm: 12px;
-  --ff-leading-body-sm: 16px;
+  --ff-text-body-lg: 16px;
+  --ff-leading-body-lg: 24px;
+  --ff-text-body-md: 16px;
+  --ff-leading-body-md: 24px;
+  --ff-text-body-sm: 13px;
+  --ff-leading-body-sm: 18px;
 
-  --ff-text-label-lg: 13px;
-  --ff-leading-label-lg: 16px;
+  --ff-text-label-lg: 14px;
+  --ff-leading-label-lg: 20px;
   --ff-weight-label-lg: 600;
   --ff-tracking-label-lg: 0.02em;
-  --ff-text-label-md: 11px;
-  --ff-leading-label-md: 14px;
+  --ff-text-label-md: 14px;
+  --ff-leading-label-md: 20px;
   --ff-weight-label-md: 500;
   --ff-tracking-label-md: 0.03em;
-  --ff-text-label-sm: 10px;
-  --ff-leading-label-sm: 12px;
+  --ff-text-label-sm: 13px;
+  --ff-leading-label-sm: 18px;
   --ff-weight-label-sm: 500;
   --ff-tracking-label-sm: 0.04em;
 
@@ -143,10 +145,10 @@
   /* ---------------------------------------------------------------------
    * Shape. `full` in the source config is 0.75rem, not 9999px.
    * ------------------------------------------------------------------- */
-  --ff-radius-default: 0.125rem;
-  --ff-radius-lg: 0.25rem;
-  --ff-radius-xl: 0.5rem;
-  --ff-radius-full: 0.75rem;
+  --ff-radius-default: 0.625rem;
+  --ff-radius-lg: 0.875rem;
+  --ff-radius-xl: 1.125rem;
+  --ff-radius-full: 1.5rem;
 
   /* ---------------------------------------------------------------------
    * Shell metrics.
@@ -188,8 +190,9 @@
   color: var(--ff-on-surface);
   background: var(--ff-surface);
   font-family: var(--ff-font-body);
-  font-size: var(--ff-text-body-md);
-  line-height: var(--ff-leading-body-md);
+  /* Root stays 13px so rem spacing does not shift. Text roles are px above. */
+  font-size: 13px;
+  line-height: 18px;
 }
 
 /* -----------------------------------------------------------------------
@@ -250,7 +253,7 @@
   --ops-control: 34px;
   --ops-font-anton: var(--ff-font-headline);
   --ops-font-sans: var(--ff-font-body);
-  --ops-font-mono: var(--ff-font-label);
+  --ops-font-mono: var(--font-jetbrains, 'JetBrains Mono'), ui-monospace, monospace;
 }
 
 [data-admin-theme='fastfood-navy'] *,
@@ -287,6 +290,9 @@
 :root .material-symbols-outlined {
   flex: 0 0 auto;
   font-family: var(--font-material-symbols), 'Material Symbols Outlined', sans-serif;
+  /* Ligatures only match lowercase names; an uppercase parent turns the icon into text. */
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 [data-admin-theme='fastfood-navy'] .material-symbols-outlined {

@@ -5,7 +5,7 @@
 
 .page {
   --surface-base: var(--ff-surface, #0d1117);
-  --surface-card: var(--ff-surface-container, #161b22);
+  --surface-card: var(--ff-surface-container, #171f33);
   --surface-raised: var(--ff-surface-container-high, #21262d);
   --surface-sunken: var(--ff-surface-container-low, #0b0e14);
   --line-subtle: rgba(255, 255, 255, 0.08);
@@ -63,7 +63,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -76,7 +76,7 @@
 
 .title {
   margin: 0;
-  font-size: clamp(22px, 2.5vw, 28px);
+  font-size: 28px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--text-main);
@@ -134,7 +134,7 @@
 }
 
 .statLabel {
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -142,7 +142,7 @@
 }
 
 .statValue {
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 800;
   color: #fff;
   letter-spacing: -0.02em;
@@ -152,7 +152,7 @@
 }
 
 .statSub {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
@@ -209,7 +209,7 @@
 .cityChip {
   padding: 5px 12px;
   border-radius: var(--radius-pill);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   background: var(--surface-sunken);
   border: 1px solid var(--line-medium);
@@ -354,7 +354,7 @@
 
 .branchLabelText {
   fill: #ffffff;
-  font-size: 9px;
+  font-size: 14px;
   font-weight: 700;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9), 0 0 2px #000;
   pointer-events: none;
@@ -362,7 +362,7 @@
 
 .cityNodeText {
   fill: rgba(255, 255, 255, 0.35);
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.04em;
   pointer-events: none;
@@ -392,7 +392,7 @@
   padding: 10px 18px;
   background: var(--surface-raised);
   border-top: 1px solid var(--line-subtle);
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
@@ -463,7 +463,7 @@
   border-radius: var(--radius-sm);
   background: var(--surface-sunken);
   color: var(--text-main);
-  font-size: 12px;
+  font-size: 13px;
   outline: none;
 }
 .searchInput:focus {
@@ -522,7 +522,7 @@
 
 .branchCode {
   font-family: ui-monospace, SFMono-Regular, monospace;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--accent-gold);
 }
@@ -534,7 +534,7 @@
 }
 
 .branchCityTag {
-  font-size: 10px;
+  font-size: 13px;
   padding: 2px 6px;
   border-radius: var(--radius-xs);
   background: rgba(255, 255, 255, 0.06);
@@ -545,7 +545,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
@@ -572,7 +572,7 @@
 }
 
 .spotlightTitle {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
   color: #fff;
   margin: 0;
@@ -585,7 +585,7 @@
   padding: 10px;
   background: var(--surface-sunken);
   border-radius: var(--radius-sm);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 /* --------------------------------------------------------------------------
@@ -657,7 +657,7 @@
 
 .noticeText {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   color: #c9d1d9;
   line-height: 1.6;
 }
@@ -681,7 +681,7 @@
   border: 1px solid var(--line-medium);
   border-radius: var(--radius-pill);
   padding: 4px 12px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
@@ -691,7 +691,7 @@
 
 .metricPillBadge {
   display: inline-block;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;

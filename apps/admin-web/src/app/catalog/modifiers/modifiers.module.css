@@ -1,7 +1,7 @@
 .page {
-  --canvas: var(--ops-canvas, light-dark(#f4f5f5, #0d0f12));
-  --surface: var(--ops-surface-1, light-dark(#fcfcfd, #161b22));
-  --surface-raised: var(--ops-surface-2, light-dark(#f8f9f9, #1f242d));
+  --canvas: var(--ops-canvas, light-dark(#f4f5f5, #0b1326));
+  --surface: var(--ops-surface-1, light-dark(#fcfcfd, #171f33));
+  --surface-raised: var(--ops-surface-2, light-dark(#f8f9f9, #1e2740));
   --surface-deep: light-dark(#fcfcfd, #11151a);
   --line: var(--ops-keyline, light-dark(#d3d5d9, #2d333f));
   --line-strong: var(--ops-keyline-strong, light-dark(#d3d5d9, #3e4656));
@@ -33,7 +33,7 @@
 .breadcrumb {
   margin: 0 0 7px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.035em;
 }
@@ -47,7 +47,7 @@
   margin: 0;
   color: var(--text);
   font-family: var(--ff-font-headline);
-  font-size: clamp(27px, 2.1vw, 34px);
+  font-size: 28px;
   font-weight: 400;
   letter-spacing: 0.025em;
   line-height: 1.08;
@@ -56,7 +56,7 @@
 .pageHeader p {
   margin: 8px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
   line-height: 19px;
 }
 
@@ -73,7 +73,7 @@
   background: var(--ops-amber-fill);
   color: light-dark(#80662d, #d4c5a5);
   cursor: pointer;
-  font: 700 12px/1 var(--ops-font-sans, Inter, sans-serif);
+  font: 700 14px/1 var(--ops-font-sans, Inter, sans-serif);
   transition:
     background-color 130ms ease,
     border-color 130ms ease,
@@ -132,7 +132,7 @@
 .gridHeading h2 {
   margin: 0;
   color: var(--text);
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 20px;
 }
@@ -140,7 +140,7 @@
 .gridHeading p {
   margin: 3px 0 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 16px;
 }
 
 .gridTools {
@@ -177,7 +177,7 @@
   outline: 0;
   background: transparent;
   color: var(--text);
-  font: 12px/18px var(--ops-font-sans, Inter, sans-serif);
+  font: 16px/18px var(--ops-font-sans, Inter, sans-serif);
 }
 
 .search input::placeholder {
@@ -197,7 +197,7 @@
   background: var(--ff-surface-container);
   color: var(--ff-on-surface);
   cursor: pointer;
-  font: 600 11px/1 var(--ops-font-sans, Inter, sans-serif);
+  font: 600 14px/1 var(--ops-font-sans, Inter, sans-serif);
 }
 
 .search button {
@@ -255,7 +255,7 @@
   padding: 0 8px;
   color: var(--ff-on-surface);
   cursor: pointer;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .columnMenuPanel label:hover {
@@ -287,7 +287,7 @@
   background: transparent;
   color: var(--ff-on-surface-variant);
   cursor: pointer;
-  font: 600 11px/1 var(--ops-font-sans, Inter, sans-serif);
+  font: 600 14px/1 var(--ops-font-sans, Inter, sans-serif);
 }
 
 .filterButton span,
@@ -297,7 +297,7 @@
   border: 1px solid var(--ff-keyline);
   background: var(--ff-surface-container-low-alpha);
   color: var(--ff-on-surface);
-  font: 10px/1 var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 14px/1 var(--ops-font-mono, 'JetBrains Mono', monospace);
   text-align: center;
 }
 
@@ -323,7 +323,7 @@
   gap: 7px;
   margin-left: auto;
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .activeOnly i {
@@ -351,7 +351,7 @@
   border-bottom: 1px solid var(--line-strong);
   background: light-dark(#fcfcfd, #191e25);
   color: light-dark(#58626f, #9ca7b6);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 650;
   letter-spacing: 0.025em;
   white-space: nowrap;
@@ -367,7 +367,7 @@
   padding: 6px 14px;
   border-bottom: 1px solid var(--ff-keyline);
   background: light-dark(#fcfcfd, #171c23);
-  font-size: 12px;
+  font-size: 16px;
   transition: background-color 120ms ease;
 }
 
@@ -403,7 +403,7 @@
 
 .sortMark {
   color: var(--ff-on-surface-variant);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .sortButton:hover .sortMark {
@@ -418,7 +418,7 @@
 .number {
   color: var(--ff-on-surface);
   font-family: var(--ops-font-mono, 'JetBrains Mono', monospace);
-  font-size: 12px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -464,7 +464,7 @@
 
 .groupIdentity strong {
   color: var(--ff-on-surface);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -472,7 +472,7 @@
 .recordId code {
   color: var(--ff-on-surface-variant);
   font-family: var(--ops-font-mono, 'JetBrains Mono', monospace);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .groupLink:hover .groupIdentity strong {
@@ -489,7 +489,7 @@
   border: 1px solid var(--ff-status-ready-border);
   background: var(--ff-status-ready-wash);
   color: var(--ff-status-ready-text);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -535,7 +535,7 @@
 .range {
   color: var(--ff-on-surface-variant);
   font-family: var(--ops-font-mono, 'JetBrains Mono', monospace);
-  font-size: 10px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -556,7 +556,7 @@
   background: transparent;
   color: var(--ff-on-surface-variant);
   cursor: pointer;
-  font: 600 10px/1 var(--ops-font-sans, Inter, sans-serif);
+  font: 600 14px/1 var(--ops-font-sans, Inter, sans-serif);
 }
 
 .detailButton :global(.material-symbols-outlined) {
@@ -579,7 +579,7 @@
   border-top: 1px solid var(--line);
   color: var(--ff-on-surface);
   font-family: var(--ops-font-mono, 'JetBrains Mono', monospace);
-  font-size: 10px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -610,7 +610,7 @@
   border-radius: 2px;
   background: var(--ff-surface-container);
   color: var(--ff-on-surface);
-  font: 11px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 14px var(--ops-font-mono, 'JetBrains Mono', monospace);
 }
 
 .pagination select {
@@ -620,7 +620,7 @@
 .pagination button {
   width: 29px;
   cursor: pointer;
-  font-size: 19px;
+  font-size: 18px;
 }
 
 .pagination button:hover:not(:disabled) {
@@ -658,7 +658,7 @@
   max-width: 400px;
   margin: 6px 0 14px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 16px;
   line-height: 17px;
 }
 
@@ -706,7 +706,7 @@
   background: var(--surface-raised);
   color: var(--ff-on-surface);
   cursor: pointer;
-  font: 600 11px var(--ops-font-sans, Inter, sans-serif);
+  font: 600 14px var(--ops-font-sans, Inter, sans-serif);
 }
 
 .resetButton:hover {
@@ -763,13 +763,13 @@
 
 .dialogHeader > div > span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .dialogHeader h2 {
   margin: 2px 0 0;
   color: var(--text);
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 22px;
 }
@@ -785,7 +785,7 @@
   background: transparent;
   color: var(--ff-on-surface-variant);
   cursor: pointer;
-  font-size: 23px;
+  font-size: 18px;
 }
 
 .closeButton:hover:not(:disabled) {
@@ -806,7 +806,7 @@
 .dialogBody > p:first-child {
   margin: 0 0 17px;
   color: var(--ff-on-surface-variant);
-  font-size: 12px;
+  font-size: 16px;
   line-height: 18px;
 }
 
@@ -814,7 +814,7 @@
   display: grid;
   gap: 7px;
   color: var(--ff-on-surface);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -831,7 +831,7 @@
   outline: 0;
   background: var(--ff-surface-container-low);
   color: var(--text);
-  font: 12px var(--ops-font-sans, Inter, sans-serif);
+  font: 16px var(--ops-font-sans, Inter, sans-serif);
 }
 
 .formField input:focus {
@@ -845,7 +845,7 @@
 
 .formField small {
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 400;
 }
 
@@ -887,12 +887,12 @@
 
 .rulePreview strong {
   color: var(--ff-status-warn-text);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .rulePreview > div > span {
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .formError {
@@ -901,7 +901,7 @@
   gap: 7px;
   margin: 13px 0 0 !important;
   color: var(--ff-status-critical-text) !important;
-  font-size: 11px !important;
+  font-size: 13px !important;
   line-height: 16px !important;
 }
 
@@ -929,7 +929,7 @@
   background: var(--ff-surface-container);
   color: var(--ff-on-surface);
   cursor: pointer;
-  font: 600 11px var(--ops-font-sans, Inter, sans-serif);
+  font: 600 14px var(--ops-font-sans, Inter, sans-serif);
 }
 
 .cancelButton:hover:not(:disabled) {
@@ -1004,7 +1004,7 @@
 
 .editTitle > span {
   color: var(--ff-status-warn-text);
-  font: 650 10px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 650 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
   letter-spacing: 0.12em;
 }
 
@@ -1012,7 +1012,7 @@
   overflow: hidden;
   margin: 5px 0 2px;
   color: var(--ff-on-surface);
-  font-size: clamp(20px, 2.1vw, 27px);
+  font-size: 28px;
   font-weight: 750;
   line-height: 1.16;
   text-overflow: ellipsis;
@@ -1022,7 +1022,7 @@
 .editTitle p {
   margin: 0;
   color: var(--ff-on-surface-variant);
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.4;
 }
 
@@ -1055,7 +1055,7 @@
   background: transparent;
   color: var(--ff-on-surface-variant);
   cursor: pointer;
-  font: 650 12px var(--ops-font-sans, Inter, sans-serif);
+  font: 650 13px var(--ops-font-sans, Inter, sans-serif);
   white-space: nowrap;
 }
 
@@ -1068,7 +1068,7 @@
   border-radius: 4px;
   background: var(--ff-surface-container-high);
   color: var(--ff-on-surface);
-  font: 650 10px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 650 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
   font-style: normal;
 }
 
@@ -1135,7 +1135,7 @@
 
 .sectionHeading > div > span {
   color: var(--ff-status-warn-text);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
 }
@@ -1143,12 +1143,12 @@
 .sectionHeading h3 {
   margin: 0;
   color: var(--ff-on-surface);
-  font-size: 19px;
+  font-size: 18px;
 }
 
 .sectionHeading > span {
   color: var(--ff-on-surface-variant);
-  font: 11px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
 }
 
 .managementField {
@@ -1156,7 +1156,7 @@
   min-width: 0;
   gap: 8px;
   color: var(--ff-on-surface);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -1171,7 +1171,7 @@
   outline: none;
   background: var(--ff-surface-container-low);
   color: var(--ff-on-surface);
-  font: 13px var(--ops-font-sans, Inter, sans-serif);
+  font: 16px var(--ops-font-sans, Inter, sans-serif);
 }
 
 .managementField input:focus,
@@ -1198,7 +1198,7 @@
   background: var(--ff-status-warn-wash);
   color: var(--ff-primary);
   cursor: pointer;
-  font: 650 12px var(--ops-font-sans, Inter, sans-serif);
+  font: 650 13px var(--ops-font-sans, Inter, sans-serif);
   white-space: nowrap;
 }
 
@@ -1253,13 +1253,13 @@
 
 .optionInfo span {
   color: var(--ff-on-surface);
-  font: 12px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
 }
 
 .optionInfo small,
 .productLink small {
   color: var(--ff-ink-faint);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .optionActions {
@@ -1278,7 +1278,7 @@
   background: var(--ff-surface-container);
   color: var(--ff-on-surface);
   cursor: pointer;
-  font: 600 11px var(--ops-font-sans, Inter, sans-serif);
+  font: 600 14px var(--ops-font-sans, Inter, sans-serif);
   white-space: nowrap;
 }
 
@@ -1352,7 +1352,7 @@
   display: grid;
   gap: 3px;
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -1366,7 +1366,7 @@
   outline: none;
   background: var(--ff-surface-container-low);
   color: var(--ff-on-surface);
-  font: 11px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 16px var(--ops-font-mono, 'JetBrains Mono', monospace);
 }
 
 .orderField input:focus,
@@ -1387,7 +1387,7 @@
   background: var(--ff-surface-container);
   color: var(--ff-on-surface);
   cursor: pointer;
-  font: 600 11px var(--ops-font-sans, Inter, sans-serif);
+  font: 600 14px var(--ops-font-sans, Inter, sans-serif);
   white-space: nowrap;
 }
 
@@ -1406,7 +1406,7 @@
   padding: 10px;
   border: 1px dashed var(--line-strong);
   color: var(--ff-on-surface-variant);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .archiveButton {
@@ -1417,7 +1417,7 @@
   background: var(--ff-status-critical-wash);
   color: var(--ff-status-critical-text);
   cursor: pointer;
-  font: 600 12px var(--ops-font-sans, Inter, sans-serif);
+  font: 600 14px var(--ops-font-sans, Inter, sans-serif);
 }
 
 .archiveButton:hover:not(:disabled) {
@@ -1440,13 +1440,13 @@
 
 .recordId > span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .recordId code {
   overflow-wrap: anywhere;
   color: var(--ff-on-surface);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 @keyframes spin {
@@ -1662,12 +1662,12 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .pageHeader p {
-  font: 400 13px/18px var(--ff-font-body);
+  font: 400 16px/18px var(--ff-font-body);
   color: var(--ff-on-surface-variant);
 }
 
 :global([data-admin-theme='fastfood-navy']) .breadcrumb {
-  font: 500 11px/14px var(--ff-font-label);
+  font: 500 13px/14px var(--ff-font-label);
   letter-spacing: 0.03em;
   color: var(--ff-on-surface-variant);
 }
@@ -1693,7 +1693,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .gridHeading p {
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 16px/16px var(--ff-font-body);
   color: var(--ff-on-surface-variant);
 }
 
@@ -1708,7 +1708,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .search input {
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 16px/16px var(--ff-font-body);
   color: var(--ff-on-surface);
 }
 
@@ -1720,7 +1720,7 @@
   background: var(--ff-surface-container-low);
   border-bottom-color: var(--ff-keyline);
   color: var(--ff-on-surface-variant);
-  font: 500 11px/14px var(--ff-font-label);
+  font: 500 14px/14px var(--ff-font-label);
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
@@ -1734,7 +1734,7 @@
   background: var(--ff-surface-container-low);
   border-bottom-color: var(--ff-surface-container-high);
   color: var(--ff-on-surface);
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 16px/16px var(--ff-font-body);
 }
 
 :global([data-admin-theme='fastfood-navy']) .table tbody tr:nth-child(even) td {
@@ -1757,7 +1757,7 @@
   border: 1px solid var(--ff-primary-container);
   background: var(--ff-primary-container);
   color: var(--ff-on-primary-container);
-  font: 600 13px/18px var(--ff-font-body);
+  font: 600 14px/18px var(--ff-font-body);
 }
 
 :global([data-admin-theme='fastfood-navy']) .createButton:hover,
@@ -1774,7 +1774,7 @@
   border: 1px solid var(--ff-keyline);
   background: var(--ff-surface-container-high);
   color: var(--ff-on-surface-variant);
-  font: 500 12px/16px var(--ff-font-body);
+  font: 500 14px/16px var(--ff-font-body);
 }
 
 :global([data-admin-theme='fastfood-navy']) .statePanel {

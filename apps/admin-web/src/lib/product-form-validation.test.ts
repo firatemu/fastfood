@@ -4,8 +4,10 @@ import {
   PRODUCT_FORM_FIELD_ORDER,
   PRODUCT_FORM_MESSAGES,
   firstInvalidField,
+  validateProductCreate,
   validateProductForm,
   visibleProductFormErrors,
+  type ProductCreateValues,
   type ProductFormValues,
 } from './product-form-validation';
 
@@ -134,5 +136,36 @@ describe('visibleProductFormErrors', () => {
 
   it('shows every touched field at once', () => {
     expect(visibleProductFormErrors(errors, new Set(['name', 'displayOrder']))).toEqual(errors);
+  });
+});
+
+const creatable: ProductCreateValues = {
+  ...valid,
+  slug: 'home-classic-burger',
+  description: 'İki köfte.',
+};
+
+describe('validateProductCreate', () => {
+  it('accepts the create body', () => {
+    expect(validateProductCreate(creatable)).toEqual({});
+  });
+
+  it('requires a price, unlike the edit form', () => {
+    expect(validateProductCreate({ ...creatable, basePriceMajor: '  ' }).basePriceMajor).toBe(
+      'Baz fiyat zorunlu. Örn. 129,90',
+    );
+  });
+
+  it('requires a slug within 128 characters', () => {
+    expect(validateProductCreate({ ...creatable, slug: '' }).slug).toBe('Slug zorunlu.');
+    expect(validateProductCreate({ ...creatable, slug: 'a'.repeat(129) }).slug).toBe(
+      'Slug en fazla 128 karakter olabilir.',
+    );
+  });
+
+  it('rejects a description over 2048 characters', () => {
+    expect(validateProductCreate({ ...creatable, description: 'a'.repeat(2049) }).description).toBe(
+      'Açıklama en fazla 2048 karakter olabilir.',
+    );
   });
 });

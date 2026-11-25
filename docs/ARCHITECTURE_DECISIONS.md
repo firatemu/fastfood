@@ -1,8 +1,8 @@
 # FASTFOOD — Consolidated Architecture Decision Records (ADRs)
 
 > **Status:** Authoritative registry of all accepted architectural decisions for FASTFOOD / BURGER HOME.  
-> **Last Updated:** 2026-10-24  
-> **Consolidation Note:** Consolidates historical individual ADR records (ADR-001 through ADR-023) into a single, unified reference.
+> **Last Updated:** 2026-11-18  
+> **Consolidation Note:** Consolidates historical individual ADR records (ADR-001 through ADR-026) into a single, unified reference.
 
 ---
 
@@ -27,7 +27,10 @@
 | **ADR-016** | Admin-Created Staff & Managed Passwords         | `ACCEPTED`   | 2026-09-26 | Admin / Auth       | Staff accounts created by Super Admins with secure temporary passwords and mandatory initial rotation.            |
 | **ADR-017** | Home Merchandising Slider                       | `ACCEPTED`   | 2026-09-26 | Storefront         | Server-driven hero promo carousel with active slides managed from Admin Catalog.                                  |
 | **ADR-018** | Configurable Home Slider Playback               | `ACCEPTED`   | 2026-09-26 | Storefront         | Configurable autoplay intervals with hover/touch pause and keyboard navigation.                                   |
-| **ADR-019** | Admin Visual System — "Navy" Design Set         | `ACCEPTED`   | 2026-10-07 | Admin Web          | Deep Navy theme (`surface #0b1326`, orange action `#f97316`, high-contrast typography, zero gradients).           |
+| **ADR-019** | Admin Visual System — "Navy" Design Set         | `SUPERSEDED` | 2026-10-07 | Admin Web          | Superseded by **ADR-024** (corporate light-first design system). Historical Navy reference only.                  |
+| **ADR-024** | Admin Corporate Design System                   | `ACCEPTED`   | 2026-11-18 | Admin Web          | Light-first corporate ops UI; owned primitives in `apps/admin-web/src/components/ui/` (not `@fastfood/ui-web`).   |
+| **ADR-025** | Admin Web Cross-Cutting UI Dependencies         | `ACCEPTED`   | 2026-11-18 | Admin Web          | Tailwind CSS 4.1.13, Radix primitives, React Hook Form, pinned `maplibre-gl` (admin foundation).                  |
+| **ADR-026** | Map Rendering — MapLibre + OpenFreeMap          | `ACCEPTED`   | 2026-11-18 | Maps (all clients) | In-app map tiles/styles via MapLibre + OpenFreeMap; Google Maps deep links for courier device navigation only.    |
 | **ADR-020** | Burger Builder Removal from Customer UI         | `ACCEPTED`   | 2026-10-22 | Customer UI        | Custom burger builder removed; replaced with rich ingredient modifiers on core menu items.                        |
 | **ADR-021** | VPS Coolify Sandbox Deployment                  | `ACTIVE`     | 2026-10-11 | Infra / Demo       | Authorized single VPS environment on Coolify (`*.azem.cloud`) using sandbox/mock third-party providers.           |
 | **ADR-022** | Real iyzico Sandbox Checkout Form               | `ACCEPTED`   | 2026-10-12 | Payments           | Integrated iyzico Checkout Form (3DS) in sandbox mode. Card PAN/CVV never touches FASTFOOD backend.               |
@@ -104,8 +107,41 @@
 
 ### ADR-019: Admin Visual System — "Navy" Operations Theme
 
+- **Status:** `SUPERSEDED` by **ADR-024** (2026-11-18). Retained for historical context during migration.
 - **Context:** Operational dashboard needed a modern, dark, fatigue-reducing interface for kitchen, courier, and manager users.
 - **Decision:** Superseded ADR-009. Locked Admin Web to deep Navy palette (`#0b1326` background, `#131b2e` low surface, `#f97316` action orange, JetBrains Mono for monetary/order codes). Fake controls and decorative gradients are forbidden.
+
+### ADR-024: Admin Corporate Design System — Light-First Operations UI
+
+- **Context:** ADR-019 optimized for a always-dark Navy shell. Operators also need a light-first, neutral corporate surface for long-form admin work, while kitchen remains dark. Document 32 §7 defaults foundational web primitives to `@fastfood/ui-web`, which carries the retired Stitch-era system and conflicts with an admin-specific Tailwind + Radix stack aligned to storefront toolchain lines (Tailwind 4.1.13).
+- **Decision:**
+  - Admin Web adopts a **corporate operations design system**: light mode default, neutral gray surfaces, orange (`#f97316`) reserved for primary actions and selected states; dark mode supported globally; `/kitchen` remains always dark regardless of user theme.
+  - Typography: **Inter** for body and headings; **JetBrains Mono** (tabular figures) for money and order codes. Anton and Plus Jakarta Sans are removed from admin during migration.
+  - Primitives live under `apps/admin-web/src/components/ui/` and are owned by the admin app. Admin feature code must **not** extend `@fastfood/ui-web` for new foundational components (resolves document 32 §7 tension for admin only; storefront/mobile rules unchanged per ADR-007/008).
+  - Material Symbols icon font, existing toast behavior (restyled only), multi-tab “open pages” behavior, API calls, permissions, and business rules are preserved.
+- **Consequences:** Phased page migration (module CSS retirement, shell replacement). Human visual approval via dev-only `/ui-kit` before bulk page cutover. ADR-019 marked superseded; ADR-009 remains superseded by ADR-019 historically.
+
+### ADR-025: Admin Web Cross-Cutting UI Dependencies
+
+- **Context:** Admin corporate UI requires the same Tailwind major line as storefront, accessible primitives, form library alignment with document 32, and a pinned map runtime for later map unification (ADR-026).
+- **Decision:** Lock the following in `apps/admin-web` manifests (exact patches per document 33):
+  - `tailwindcss` / `@tailwindcss/postcss` **4.1.13** (match `@fastfood/storefront-web`).
+  - **Radix UI** primitives (`@radix-ui/react-*`) for dialogs, menus, selects, tabs, tooltips, checkbox, switch, label, slot—consumed only through `components/ui/` wrappers.
+  - **React Hook Form** + **@hookform/resolvers** with existing shared **Zod** schemas.
+  - **maplibre-gl** pinned npm version (no CDN script tags); loaded only through map modules in later phases.
+  - **TanStack Table** remains the data-grid engine (ADR-013); corporate DataGrid wraps it.
+- **Consequences:** Tailwind preflight was disabled during Faz 1–5 while `app/**/*.module.css` coexisted; **re-enabled in Faz 6** (2026-11-18) after zero app module CSS. Transitional scoped `corporate-legacy` CSS remains until final page re-markup. New `*.module.css` under `src/app/` is forbidden via ESLint. Version bumps require ADR amendment or successor ADR.
+
+### ADR-026: Map Rendering — MapLibre GL + OpenFreeMap
+
+- **Context:** Implementation lock-in and integration docs named Google Maps Platform as the canonical map stack for rendering, which does not match the product goal of self-hosted-style vector tiles without mandatory Google API keys for display. Courier workflows still require opening Google Maps on the device for turn-by-turn navigation (documents 15, 26).
+- **Decision:**
+  - **In-app map rendering** (admin branch/coverage editors, storefront address/tracking embeds, customer-mobile WebView HTML) uses **MapLibre GL JS** (npm, pinned) with **OpenFreeMap** (or configurable compatible) vector tile style URLs from project config—**no CDN** map library loads.
+  - Visible **attribution** is required on every map surface.
+  - **Geocoding** is out of scope for this ADR; coordinates continue to come from domain data / PostGIS.
+  - **Google Maps Platform** is **not** used for tile rendering or in-app map SDK embedding after migration. **Google Maps deep links** (and similar OS handoff) remain for **courier navigation** to destination coordinates when available.
+  - Provider adapters (`MapsProvider` naming in document 03) denote the **MapLibre/OpenFreeMap rendering contract**, not the Google Maps JavaScript API.
+- **Consequences:** Updates documents 32, 20, 00, 03, 44, 33. Shared `packages/maps` (or equivalent) in implementation Phase 5; `GOOGLE_MAPS_API_KEY` rendering requirement removed from config when surfaces migrate. Customer Web + Mobile parity required per customer-capability rules when those surfaces change.
 
 ### ADR-020: Burger Builder Removal from Customer Surfaces
 

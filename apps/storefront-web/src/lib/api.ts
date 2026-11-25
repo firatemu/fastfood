@@ -48,7 +48,11 @@ export interface CustomerSession {
 const REFRESH_SKEW_MS = 60_000;
 
 function apiBaseUrl(): string {
-  return API_BASE_URL.endsWith('/') ? API_BASE_URL : `${API_BASE_URL}/`;
+  const configured = process.env.NEXT_PUBLIC_API_BASE_URL;
+  const resolved =
+    configured ??
+    (typeof window !== 'undefined' ? `${window.location.origin}/api/v1` : API_BASE_URL);
+  return resolved.endsWith('/') ? resolved : `${resolved}/`;
 }
 
 /**

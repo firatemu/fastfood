@@ -34,7 +34,7 @@ import { ShopError, ShopSkeleton } from './shop-states';
  * HTML and leaves nested activation ambiguous.
  */
 export function NotificationsPage() {
-  const { toast } = useAccountUi();
+  const { confirm, toast } = useAccountUi();
 
   const [items, setItems] = useState<InboxNotification[]>([]);
   const [unread, setUnread] = useState(0);
@@ -109,9 +109,13 @@ export function NotificationsPage() {
   );
 
   const clearAll = useCallback(async () => {
-    if (!window.confirm('Tüm bildirimleri silmek istediğinizden emin misiniz?')) {
-      return;
-    }
+    const ok = await confirm({
+      title: 'Tüm bildirimler silinsin mi?',
+      body: 'Gelen kutundaki tüm bildirim kayıtları kalıcı olarak temizlenecek.',
+      confirmLabel: 'Tümünü sil',
+      tone: 'danger',
+    });
+    if (!ok) return;
     try {
       await clearAllNotifications();
       setItems([]);
@@ -123,7 +127,7 @@ export function NotificationsPage() {
       setError(message);
       toast.error('Bildirimler silinemedi.', message);
     }
-  }, [toast]);
+  }, [confirm, toast]);
 
   if (status === 'loading') return <ShopSkeleton />;
   if (status === 'error') {

@@ -9,14 +9,17 @@ import { OpsBoundary } from '../../components/ops/ops-boundary';
 import { OpsIcon } from '../../components/ops/ops-icon';
 import { useOpsSync } from '../../components/ops/ops-sync';
 import { useOpsToast } from '../../components/ops/ops-toast';
+import {
+  supportLayout as styles,
+  supportLayoutScope,
+} from '../../components/pilot/corporate-legacy-styles/support-layout';
+import { KpiCard } from '../../components/ui/kpi-card';
 import { createAdminClient } from '../../lib/api';
 import {
   adminSupportConversationDetailSchema,
   adminSupportConversationsSchema,
 } from '../../lib/schemas';
 import { useDeferredLoad } from '../../lib/use-deferred-load';
-
-import styles from './support.module.css';
 
 type ConversationSummary = z.infer<typeof adminSupportConversationsSchema>['data'][number];
 type ConversationDetail = z.infer<typeof adminSupportConversationDetailSchema>['data'];
@@ -107,7 +110,6 @@ export default function SupportAdminPage() {
       const res = await createAdminClient().request({
         path: `admin/support/conversations/${conversationId}`,
         query: { _t: Date.now() },
-        headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
         schema: adminSupportConversationDetailSchema,
       });
       if (seq !== detailRequestSeq.current) return;
@@ -115,7 +117,11 @@ export default function SupportAdminPage() {
         if (!prev || prev.id !== res.data.id) return res.data;
         const prevCount = prev.messages?.length ?? 0;
         const nextCount = res.data.messages?.length ?? 0;
-        if (prevCount === nextCount && prev.status === res.data.status && prev.updatedAt === res.data.updatedAt) {
+        if (
+          prevCount === nextCount &&
+          prev.status === res.data.status &&
+          prev.updatedAt === res.data.updatedAt
+        ) {
           const prevLast = prev.messages?.[prevCount - 1]?.id;
           const nextLast = res.data.messages?.[nextCount - 1]?.id;
           if (prevLast === nextLast) return prev;
@@ -144,7 +150,6 @@ export default function SupportAdminPage() {
         const res = await createAdminClient().request({
           path: 'admin/support/conversations',
           query: { status: 'ALL', includeEmpty: 'false', limit: 150, _t: Date.now() },
-          headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
           schema: adminSupportConversationsSchema,
         });
         const rows = res.data;
@@ -198,7 +203,6 @@ export default function SupportAdminPage() {
         const res = await createAdminClient().request({
           path: `admin/support/conversations/${selectedId}`,
           query: { _t: Date.now() },
-          headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
           schema: adminSupportConversationDetailSchema,
         });
         if (!cancelled && res.data) {
@@ -403,9 +407,7 @@ export default function SupportAdminPage() {
         schema: adminSupportConversationDetailSchema,
       });
       syncSummaryFromDetail(res.data);
-      toast.success(
-        nextStatus === 'CLOSED' ? 'Görüşme kapatıldı.' : 'Görüşme yeniden açıldı.',
-      );
+      toast.success(nextStatus === 'CLOSED' ? 'Görüşme kapatıldı.' : 'Görüşme yeniden açıldı.');
     } catch (err) {
       toast.error(`Görüşme durumu güncellenemedi: ${errorMessage(err)}`);
     } finally {
@@ -414,7 +416,7 @@ export default function SupportAdminPage() {
   }, [detail, syncSummaryFromDetail, toast, updatingStatus]);
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-corporate-legacy={supportLayoutScope}>
       <div className={styles.pageHeader}>
         <div>
           <div className={styles.breadcrumb}>
@@ -422,7 +424,8 @@ export default function SupportAdminPage() {
           </div>
           <h1>MÜŞTERİ MESAJLARI</h1>
           <p>
-            Web ve mobil uygulama üzerinden gelen müşteri destek taleplerini görüntüleyin ve yanıtlayın.
+            Web ve mobil uygulama üzerinden gelen müşteri destek taleplerini görüntüleyin ve
+            yanıtlayın.
           </p>
         </div>
         <div className={styles.headerActions}>
@@ -437,24 +440,12 @@ export default function SupportAdminPage() {
         </div>
       </div>
 
-      <dl className={styles.kpiGrid}>
-        <div className={`${styles.kpiCard} ${styles.kpiCardAccent}`}>
-          <dt className={styles.kpiLabel}>Yanıt Bekleyen</dt>
-          <dd className={styles.kpiValue}>{metrics.needsReply}</dd>
-        </div>
-        <div className={styles.kpiCard}>
-          <dt className={styles.kpiLabel}>Açık Görüşmeler</dt>
-          <dd className={styles.kpiValue}>{metrics.open}</dd>
-        </div>
-        <div className={styles.kpiCard}>
-          <dt className={styles.kpiLabel}>Kapatılanlar</dt>
-          <dd className={styles.kpiValue}>{metrics.closed}</dd>
-        </div>
-        <div className={styles.kpiCard}>
-          <dt className={styles.kpiLabel}>Toplam Görüşme</dt>
-          <dd className={styles.kpiValue}>{metrics.total}</dd>
-        </div>
-      </dl>
+      <section className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Destek özeti">
+        <KpiCard label="Yanıt bekleyen" value={String(metrics.needsReply)} />
+        <KpiCard label="Açık görüşmeler" value={String(metrics.open)} />
+        <KpiCard label="Kapatılanlar" value={String(metrics.closed)} />
+        <KpiCard label="Toplam görüşme" value={String(metrics.total)} />
+      </section>
 
       <OpsBoundary
         state={listState}
@@ -679,7 +670,8 @@ export default function SupportAdminPage() {
                   <div className={styles.composer}>
                     {detail.status === 'CLOSED' ? (
                       <p className={styles.closedNote}>
-                        Bu görüşme kapatılmış durumda. Yanıt gönderirseniz görüşme otomatik olarak yeniden açılır.
+                        Bu görüşme kapatılmış durumda. Yanıt gönderirseniz görüşme otomatik olarak
+                        yeniden açılır.
                       </p>
                     ) : null}
 

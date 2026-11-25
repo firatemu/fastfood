@@ -1,0 +1,110 @@
+/* Corporate admin design tokens (ADR-024). Preflight on (Faz 6); app module CSS removed in Faz 4; corporate-legacy scoped CSS remains transitional. */
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@custom-variant dark (&:where([data-color-mode='dark'], [data-color-mode='dark'] *));
+
+@theme {
+  --font-sans: var(--font-ibm-plex-sans), var(--font-ibm-plex-sans-ext), 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --color-primary: #d97316;
+  --color-primary-foreground: #fffaf3;
+  --color-surface: #f7f6f2;
+  --color-surface-raised: #ffffff;
+  --color-surface-sunken: #efede7;
+  --color-border: #e4e0d8;
+  --color-border-strong: #cfc9bc;
+  --color-foreground: #171614;
+  --color-foreground-muted: #59554d;
+  --color-foreground-subtle: #78736a;
+  --color-danger: #c2412d;
+  --color-danger-foreground: #fffaf3;
+  --color-success: #16794c;
+  --color-warning: #a16207;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 1px rgb(15 23 42 / 0.03);
+  --shadow-md: 0 8px 24px -6px rgb(15 23 42 / 0.1), 0 2px 6px -2px rgb(15 23 42 / 0.05);
+
+  --spacing-page: 1.5rem;
+
+  /* Absolute roles. The admin root is 13px, so rem utilities would collapse. */
+  --text-xs: 13px;
+  --text-xs--line-height: 18px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 24px;
+  --text-xl: 18px;
+  --text-xl--line-height: 24px;
+  --text-2xl: 28px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 28px;
+  --text-3xl--line-height: 32px;
+  --text-4xl: 28px;
+  --text-4xl--line-height: 32px;
+}
+
+/*
+ * Utilities read these variables. Declared unlayered so they beat the
+ * imported Tailwind theme, which is locked to rem and collapses on the
+ * 13px admin root.
+ */
+small {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+:root,
+:host {
+  --text-xs: 13px;
+  --text-xs--line-height: 18px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 24px;
+  --text-xl: 18px;
+  --text-xl--line-height: 24px;
+  --text-2xl: 28px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 28px;
+  --text-3xl--line-height: 32px;
+  --text-4xl: 28px;
+  --text-4xl--line-height: 32px;
+}
+
+@layer theme {
+  :root,
+  :host {
+    @variant dark {
+      --color-primary: #f59e0b;
+      --color-primary-foreground: #120d06;
+      --color-surface: #0b1120;
+      --color-surface-raised: #121a2d;
+      --color-surface-sunken: #0e1526;
+      --color-border: rgb(226 232 240 / 10%);
+      --color-border-strong: rgb(226 232 240 / 20%);
+      --color-foreground: #edf2fc;
+      --color-foreground-muted: #a5b4cf;
+      --color-foreground-subtle: #7686a3;
+      --color-danger: #ef4444;
+      --color-danger-foreground: #fff7f7;
+      --color-success: #22c55e;
+      --color-warning: #f59e0b;
+      --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.28);
+      --shadow-md: 0 12px 32px -8px rgb(0 0 0 / 0.45);
+    }
+  }
+}

@@ -1,6 +1,6 @@
 .page {
-  --surface: var(--ops-surface-1, light-dark(#fcfcfd, #161b22));
-  --raised: var(--ops-surface-2, light-dark(#f8f9f9, #1f242d));
+  --surface: var(--ops-surface-1, light-dark(#fcfcfd, #171f33));
+  --raised: var(--ops-surface-2, light-dark(#f8f9f9, #1e2740));
   --line: var(--ops-keyline, light-dark(#d3d5d9, #2d333f));
   --line-strong: var(--ops-keyline-strong, light-dark(#c1c6d0, #3e4656));
   --text: var(--ops-on-surface, light-dark(#24262e, #e0e2ea));
@@ -26,7 +26,7 @@
 .breadcrumb {
   margin-bottom: 6px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -41,7 +41,7 @@
   margin: 0;
   color: var(--text);
   font-family: var(--ff-font-headline, Anton, sans-serif);
-  font-size: clamp(26px, 2.2vw, 34px);
+  font-size: 28px;
   font-weight: 400;
   letter-spacing: 0.025em;
   line-height: 1.1;
@@ -50,7 +50,7 @@
 .pageHeader p {
   margin: 6px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .headerActions {
@@ -69,7 +69,7 @@
   border: 1px solid var(--line);
   background: var(--raised);
   color: var(--text);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -107,7 +107,7 @@
 }
 
 .kpiLabel {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -116,7 +116,7 @@
 
 .kpiValue {
   font-family: var(--ff-font-headline, Anton, sans-serif);
-  font-size: 26px;
+  font-size: 28px;
   line-height: 1.1;
   color: var(--text);
 }
@@ -225,7 +225,7 @@
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -242,7 +242,7 @@
 }
 
 .filterCount {
-  font-size: 11px;
+  font-size: 13px;
   opacity: 0.8;
 }
 
@@ -301,7 +301,7 @@
 }
 
 .convoTime {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -315,7 +315,7 @@
 
 .convoPreview {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -329,7 +329,7 @@
   align-items: center;
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -358,7 +358,7 @@
   align-items: center;
   padding: 2px 7px;
   border-radius: 6px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   background: var(--raised);
   border: 1px solid var(--line);
@@ -402,7 +402,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -432,7 +432,7 @@
   border: 1px solid var(--line-strong);
   background: var(--surface);
   color: var(--text);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
@@ -497,7 +497,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -510,7 +510,7 @@
 
 .bubbleBody {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--text);
   white-space: pre-wrap;
@@ -539,7 +539,7 @@
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
 }
@@ -563,7 +563,7 @@
 }
 
 .replyLabel {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -571,7 +571,7 @@
 }
 
 .replyHint {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -628,7 +628,7 @@
 
 .closedNote {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 

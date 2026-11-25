@@ -26,6 +26,7 @@
     "@fastfood/config": "workspace:*",
     "@fastfood/contracts": "workspace:*",
     "@fastfood/domain-types": "workspace:*",
+    "@fastfood/maps": "workspace:*",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "57.0.21",
     "expo-blur": "57.0.3",

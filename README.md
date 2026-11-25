@@ -28,9 +28,8 @@ task:
 7. The task-specific documents routed by `docs/README.md`
 8. Nearby code and tests
 
-Do not preload historical phase reports. The active repository retains only
-the final technical summary and final human test plan under
-`project-reports/final/`.
+Do not preload historical phase reports. Use `docs/QA_TEST_GUIDE.md` for local
+human QA and verification steps.
 
 ## Workspace
 
@@ -42,9 +41,8 @@ the final technical summary and final human test plan under
 - `apps/courier-mobile` — courier iOS/Android app
 - `packages/` — shared contracts, configuration, UI, and infrastructure code
 - `fastfood-project-docs/` — authoritative product and engineering contracts
-- `docs/` — consolidated ADRs, project history, and QA test guide
+- `docs/` — consolidated ADRs, customer platform matrix, and QA test guide
 - `design-references/` — visual design mockups and Stitch prompt references
-- `project-reports/final/` — final completion summary and human test plan only
 
 ## Local development
 

@@ -1,13 +1,14 @@
 import type { ReactElement } from 'react';
 import { StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-native';
 
+import { trUpper } from '../lib/text';
 import { colors, fonts, minTouch, radius, space } from '../theme';
 
 export function FormField(props: TextInputProps & { label: string; error?: string }): ReactElement {
   const { label, error, style, ...input } = props;
   return (
     <View style={styles.wrap}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.label}>{trUpper(label)}</Text>
       <TextInput placeholderTextColor={colors.ash} style={[styles.input, style]} {...input} />
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>
@@ -20,7 +21,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.jakartaBold,
     fontSize: 11,
     letterSpacing: 0.8,
-    textTransform: 'uppercase',
     color: colors.onSurfaceVariant,
   },
   input: {

@@ -1,4 +1,9 @@
-import type { ReactNode } from 'react';
+'use client';
+
+import type { ColumnDef } from '@tanstack/react-table';
+import { isValidElement, useMemo, type ReactNode } from 'react';
+
+import { DataGrid } from '../ui/data-grid';
 
 export interface OperationalTableColumn<T> {
   key: string;
@@ -14,48 +19,48 @@ export interface OperationalTableProps<T> {
   rowKey: (row: T) => string;
   ariaLabel: string;
   onRowClick?: (row: T) => void;
+  onRefresh?: () => void;
+  storageKey?: string;
 }
 
+function plain(value: ReactNode): string {
+  if (value == null || typeof value === 'boolean') return '';
+  if (typeof value === 'string' || typeof value === 'number') return String(value);
+  if (Array.isArray(value)) return value.map(plain).join(' ');
+  if (isValidElement(value)) {
+    const props = value.props as { children?: ReactNode };
+    return plain(props.children);
+  }
+  return '';
+}
+
+/** Legacy table API, rendered by the shared enterprise DataGrid. */
 export function OperationalTable<T>(props: OperationalTableProps<T>) {
+  const columns = useMemo(
+    () =>
+      props.columns.map((column) => ({
+        id: column.key,
+        accessorFn: (row: T) => plain(column.render(row)),
+        header: () => column.header,
+        cell: ({ row }: { row: { original: T } }) => (
+          <span className={column.numeric || column.mono ? 'tabular-nums' : undefined}>
+            {column.render(row.original)}
+          </span>
+        ),
+      })) as ColumnDef<T, unknown>[],
+    [props.columns],
+  );
+
   return (
-    <div className="ops-table-wrap">
-      <table className="ops-table" aria-label={props.ariaLabel}>
-        <thead>
-          <tr>
-            {props.columns.map((col) => (
-              <th key={col.key} className={col.numeric ? 'num' : undefined}>
-                {col.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {props.rows.map((row) => (
-            <tr
-              key={props.rowKey(row)}
-              data-clickable={props.onRowClick ? true : undefined}
-              onClick={props.onRowClick ? () => props.onRowClick?.(row) : undefined}
-              onKeyDown={
-                props.onRowClick
-                  ? (event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        props.onRowClick?.(row);
-                      }
-                    }
-                  : undefined
-              }
-              tabIndex={props.onRowClick ? 0 : undefined}
-            >
-              {props.columns.map((col) => (
-                <td key={col.key} className={col.numeric ? 'num' : col.mono ? 'mono' : undefined}>
-                  {col.render(row)}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <DataGrid
+      data={props.rows}
+      columns={columns}
+      ariaLabel={props.ariaLabel}
+      getRowId={(row) => props.rowKey(row)}
+      onRowClick={props.onRowClick}
+      onRefresh={props.onRefresh}
+      storageKey={props.storageKey ?? props.ariaLabel}
+      exportFileName={props.ariaLabel}
+    />
   );
 }

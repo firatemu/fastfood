@@ -1,16 +1,20 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { z } from 'zod';
 
 import { errorMessage, type LoadState } from '../../../components/async-boundary';
-import { ConfirmDialog } from '../../../components/ops/confirm-dialog';
+import { BranchLocationPickerMap } from '../../../components/maps/branch-location-picker-dynamic';
 import { OpsBoundary } from '../../../components/ops/ops-boundary';
-import { OpsPageHeader } from '../../../components/ops/ops-page-header';
 import { useOpsSync } from '../../../components/ops/ops-sync';
 import { useOpsToast } from '../../../components/ops/ops-toast';
-import { ActionButton, KeylineCard, StatusBadge } from '../../../components/ops/ops-ui';
+import { PilotPage } from '../../../components/pilot/list-page-chrome';
+import { Button } from '../../../components/ui/button';
+import { Card, CardHeader } from '../../../components/ui/card';
+import { ConfirmDialog } from '../../../components/ui/confirm-dialog';
+import { PageHeader } from '../../../components/ui/page-header';
+import { StatusBadge } from '../../../components/ui/status-badge';
 import { createAdminClient } from '../../../lib/api';
 import { digitsOnlyMinor, isE164Phone, isHhMm, weekdayLabel } from '../../../lib/fulfillment-ops';
 import {
@@ -122,10 +126,11 @@ function ServiceAreaRow({
               aria-label="Öncelik"
               onChange={(e) => setEditPriority(e.target.value)}
             />
-            <ActionButton variant="primary" disabled={busy} onClick={() => void saveEdit()}>
+            <Button variant="primary" disabled={busy} onClick={() => void saveEdit()}>
               {busy ? 'Kaydediliyor' : 'Kaydet'}
-            </ActionButton>
-            <ActionButton
+            </Button>
+            <Button
+              variant="secondary"
               disabled={busy}
               onClick={() => {
                 setEditing(false);
@@ -135,7 +140,7 @@ function ServiceAreaRow({
               }}
             >
               İptal
-            </ActionButton>
+            </Button>
           </>
         ) : (
           <>
@@ -151,12 +156,12 @@ function ServiceAreaRow({
             >
               Öncelik {area.priority ?? '—'}
             </span>
-            <ActionButton disabled={busy} onClick={() => setEditing(true)}>
+            <Button variant="secondary" size="sm" disabled={busy} onClick={() => setEditing(true)}>
               Düzenle
-            </ActionButton>
-            <ActionButton variant="danger" disabled={busy} onClick={() => setConfirmDelete(true)}>
+            </Button>
+            <Button variant="danger" size="sm" disabled={busy} onClick={() => setConfirmDelete(true)}>
               Sil
-            </ActionButton>
+            </Button>
           </>
         )}
       </div>
@@ -167,12 +172,10 @@ function ServiceAreaRow({
       ) : null}
       <ConfirmDialog
         open={confirmDelete}
+        onOpenChange={setConfirmDelete}
         title="Servis alanını kaldır"
-        body={`"${area.name ?? area.id}" alanını pasife almak istediğinizden emin misiniz? Bu işlem geri alınamaz.`}
+        description={`"${area.name ?? area.id}" alanını pasife almak istediğinizden emin misiniz? Bu işlem geri alınamaz.`}
         confirmLabel="Kaldır"
-        danger
-        busy={busy}
-        onCancel={() => setConfirmDelete(false)}
         onConfirm={() => void doDelete()}
       />
     </>
@@ -224,14 +227,13 @@ function ServiceAreasCard({ branchId }: { branchId: string }) {
   const areas = areasState.status === 'ready' ? areasState.data : [];
 
   return (
-    <KeylineCard
-      title="Hizmet bölgeleri"
-      actions={
-        <ActionButton disabled={busy} onClick={() => void generate10km()}>
+    <Card>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <CardHeader className="mb-0">Hizmet bölgeleri</CardHeader>
+        <Button variant="secondary" size="sm" disabled={busy} onClick={() => void generate10km()}>
           + Alan ekle (10 km)
-        </ActionButton>
-      }
-    >
+        </Button>
+      </div>
       <p className="ops-page__lede" style={{ marginBottom: '0.75rem' }}>
         Seçili şubeye tanımlı aktif alanlar
       </p>
@@ -262,7 +264,7 @@ function ServiceAreasCard({ branchId }: { branchId: string }) {
           ))}
         </div>
       )}
-    </KeylineCard>
+    </Card>
   );
 }
 
@@ -288,9 +290,8 @@ export default function BranchDetailPage() {
   const [hoursBusy, setHoursBusy] = useState(false);
   const [confirmAccepting, setConfirmAccepting] = useState(false);
 
-  // Map picker reference & sync
-  const iframeRef = useRef<HTMLIFrameElement>(null);
   const [mapLoaded, setMapLoaded] = useState(false);
+  const [mapFocus, setMapFocus] = useState<{ latitude: number; longitude: number } | null>(null);
 
   const apply = useCallback((branch: Branch, nextHours: HourRow[]) => {
     setName(branch.name);
@@ -336,48 +337,6 @@ export default function BranchDetailPage() {
 
   useDeferredLoad(() => void load(), [load]);
 
-  // Handle postMessage communication from the map picker iframe
-  useEffect(() => {
-    function receiveMapMessage(event: MessageEvent<unknown>) {
-      let message = event.data;
-      if (typeof message === 'string') {
-        try {
-          message = JSON.parse(message);
-        } catch {
-          return;
-        }
-      }
-      if (!message || typeof message !== 'object') return;
-
-      const payload = message as { type?: string; latitude?: number; longitude?: number };
-
-      if (payload.type === 'map-ready') {
-        setMapLoaded(true);
-      } else if (payload.type === 'location-selected') {
-        if (typeof payload.latitude === 'number' && typeof payload.longitude === 'number') {
-          setLatitude(payload.latitude.toFixed(6));
-          setLongitude(payload.longitude.toFixed(6));
-        }
-      }
-    }
-
-    window.addEventListener('message', receiveMapMessage);
-    return () => window.removeEventListener('message', receiveMapMessage);
-  }, []);
-
-  // Send focus/location update to map iframe
-  const sendLocationToMap = useCallback((lat: number, lng: number) => {
-    iframeRef.current?.contentWindow?.postMessage(
-      JSON.stringify({
-        type: 'focus-location',
-        latitude: lat,
-        longitude: lng,
-      }),
-      '*',
-    );
-  }, []);
-
-  // Update map when coordinates input changes or when user clicks "Haritada Göster"
   const handleCoordinateFocus = () => {
     const lat = Number(latitude);
     const lng = Number(longitude);
@@ -389,7 +348,7 @@ export default function BranchDetailPage() {
       lng >= -180 &&
       lng <= 180
     ) {
-      sendLocationToMap(lat, lng);
+      setMapFocus({ latitude: lat, longitude: lng });
     }
   };
 
@@ -505,30 +464,30 @@ export default function BranchDetailPage() {
   }
 
   return (
-    <div className="ops-page">
+    <PilotPage>
       <OpsBoundary state={state} emptyTitle="Şube yok" onRetry={() => void load()}>
         {(branch) => {
-          const initialMapUrl = `/branch-location-picker.html?lat=${branch.latitude ?? 39.0}&lng=${branch.longitude ?? 35.0}`;
+          const mapLat = branch.latitude ?? 39.0;
+          const mapLng = branch.longitude ?? 35.0;
 
           return (
             <>
-              <OpsPageHeader
+              <PageHeader
                 title={branch.name ?? branch.code ?? 'Şube'}
-                scope={branch.code ?? undefined}
-                lede="Şubenin kimliğini, harita koordinatlarını, çalışma saatlerini ve sipariş alım durumunu yönetin. Seçilen harita konumu 10 km müşteri servis ağının merkezini belirler."
+                description={`Şube kodu ${branch.code ?? '—'}. Şubenin kimliğini, harita koordinatlarını, çalışma saatlerini ve sipariş alım durumunu yönetin. Seçilen harita konumu 10 km müşteri servis ağının merkezini belirler.`}
                 actions={
-                  <StatusBadge tone={branch.isAcceptingOrders === false ? 'warn' : 'ready'}>
+                  <StatusBadge tone={branch.isAcceptingOrders === false ? 'warning' : 'success'}>
                     {branch.isAcceptingOrders === false ? 'Sipariş kapalı' : 'Sipariş alıyor'}
                   </StatusBadge>
                 }
               />
 
               {/* Main Top Section: Branch Info Form & Interactive Map Picker Side-by-Side */}
-              <div className="ops-split">
-                {/* Form Card */}
-                <KeylineCard title="Şube Bilgileri">
-                  <div className="ops-form">
-                    <p className="ops-page__lede">
+              <div className="grid gap-4 xl:grid-cols-2">
+                <Card>
+                  <CardHeader>Şube bilgileri</CardHeader>
+                  <div className="space-y-3">
+                    <p className="text-sm text-foreground-muted">
                       Kod <span className="mono">{branch.code ?? '—'}</span> · Gel-al{' '}
                       {branch.pickupEnabled === false ? 'hayır' : 'evet'} · Teslimat{' '}
                       {branch.deliveryEnabled === false ? 'hayır' : 'evet'} · Aktif{' '}
@@ -586,7 +545,9 @@ export default function BranchDetailPage() {
                         >
                           📍 Şube GPS Koordinatları
                         </span>
-                        <ActionButton onClick={handleCoordinateFocus}>Haritada Odakla</ActionButton>
+                        <Button variant="secondary" size="sm" onClick={handleCoordinateFocus}>
+                          Haritada odakla
+                        </Button>
                       </div>
 
                       <div
@@ -650,50 +611,53 @@ export default function BranchDetailPage() {
                       </label>
                     </div>
 
-                    <div className="ops-form-actions">
-                      <ActionButton
+                    <div className="flex flex-wrap gap-2">
+                      <Button
                         variant="primary"
                         onClick={() => void saveProfile()}
                         disabled={busy}
                       >
                         {busy ? 'Kaydediliyor…' : 'Şube Bilgilerini Kaydet'}
-                      </ActionButton>
+                      </Button>
                       {branch.isAcceptingOrders === false ? (
-                        <ActionButton disabled={busy} onClick={() => void setAccepting(true)}>
+                        <Button disabled={busy} onClick={() => void setAccepting(true)}>
                           Sipariş alımını aç
-                        </ActionButton>
+                        </Button>
                       ) : (
-                        <ActionButton
+                        <Button
                           variant="danger"
                           disabled={busy}
                           onClick={() => setConfirmAccepting(true)}
                         >
                           Sipariş alımını kapat
-                        </ActionButton>
+                        </Button>
                       )}
                     </div>
                   </div>
-                </KeylineCard>
+                </Card>
 
-                {/* Map Location Picker Card */}
-                <KeylineCard
-                  title="Harita ile Konum Seçimi"
-                  actions={
-                    branch.latitude != null && branch.longitude != null ? (
-                      <ActionButton
+                <Card>
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <CardHeader className="mb-0">Harita ile konum seçimi</CardHeader>
+                    {branch.latitude != null && branch.longitude != null ? (
+                      <Button
+                        variant="secondary"
+                        size="sm"
                         onClick={() => {
                           const savedLatitude = branch.latitude ?? 0;
                           const savedLongitude = branch.longitude ?? 0;
                           setLatitude(String(savedLatitude));
                           setLongitude(String(savedLongitude));
-                          sendLocationToMap(savedLatitude, savedLongitude);
+                          setMapFocus({
+                            latitude: savedLatitude,
+                            longitude: savedLongitude,
+                          });
                         }}
                       >
-                        Kayıtlı Konuma Sıfırla
-                      </ActionButton>
-                    ) : undefined
-                  }
-                >
+                        Kayıtlı konuma sıfırla
+                      </Button>
+                    ) : null}
+                  </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                     <div
                       style={{
@@ -736,11 +700,15 @@ export default function BranchDetailPage() {
                         background: '#0d1117',
                       }}
                     >
-                      <iframe
-                        ref={iframeRef}
-                        src={initialMapUrl}
-                        title="Şube Konum Belirleme Haritası"
-                        style={{ width: '100%', height: '100%', border: 'none', display: 'block' }}
+                      <BranchLocationPickerMap
+                        latitude={mapLat}
+                        longitude={mapLng}
+                        focus={mapFocus}
+                        onReady={() => setMapLoaded(true)}
+                        onLocationSelected={(lat, lng) => {
+                          setLatitude(lat.toFixed(6));
+                          setLongitude(lng.toFixed(6));
+                        }}
                       />
                       {!mapLoaded && (
                         <div
@@ -776,12 +744,12 @@ export default function BranchDetailPage() {
                       butonuna basmayı unutmayın.
                     </div>
                   </div>
-                </KeylineCard>
+                </Card>
               </div>
 
-              {/* Lower Section: Operating Hours & Service Areas */}
-              <div className="ops-split" style={{ marginTop: '1.5rem' }}>
-                <KeylineCard title="Çalışma saatleri">
+              <div className="mt-6 grid gap-4 xl:grid-cols-2">
+                <Card>
+                  <CardHeader>Çalışma saatleri</CardHeader>
                   <div className="ops-form">
                     {hours.map((row) => (
                       <div className="ops-field" key={row.dayOfWeek}>
@@ -834,15 +802,15 @@ export default function BranchDetailPage() {
                         </span>
                       </div>
                     ))}
-                    <ActionButton
+                    <Button
                       variant="primary"
                       onClick={() => void saveHours()}
                       disabled={hoursBusy}
                     >
                       {hoursBusy ? 'Kaydediliyor…' : 'Saatleri kaydet'}
-                    </ActionButton>
+                    </Button>
                   </div>
-                </KeylineCard>
+                </Card>
 
                 <ServiceAreasCard branchId={branchId} />
               </div>
@@ -852,14 +820,12 @@ export default function BranchDetailPage() {
       </OpsBoundary>
       <ConfirmDialog
         open={confirmAccepting}
+        onOpenChange={setConfirmAccepting}
         title="Sipariş alımını kapat"
-        body="Bu şube yeni sipariş kabul etmez. Pickup/delivery bayrakları değişmez (PATCH yok)."
+        description="Bu şube yeni sipariş kabul etmez. Pickup/delivery bayrakları değişmez (PATCH yok)."
         confirmLabel="Kapat"
-        danger
-        busy={busy}
-        onCancel={() => setConfirmAccepting(false)}
         onConfirm={() => void setAccepting(false)}
       />
-    </div>
+    </PilotPage>
   );
 }

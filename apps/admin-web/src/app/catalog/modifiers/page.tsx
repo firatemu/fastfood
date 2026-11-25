@@ -19,6 +19,7 @@ import { OpsIcon } from '../../../components/ops/ops-icon';
 import { useOpsSync } from '../../../components/ops/ops-sync';
 import { useOpsToast } from '../../../components/ops/ops-toast';
 import { ActionButton } from '../../../components/ops/ops-ui';
+import { modifiersGrid as styles, modifiersGridScope } from '../../../components/pilot/corporate-legacy-styles/modifiers-grid';
 import { createAdminClient } from '../../../lib/api';
 import { modifierBoundsValid } from '../../../lib/catalog-ops';
 import {
@@ -30,7 +31,6 @@ import {
 } from '../../../lib/schemas';
 import { useDeferredLoad } from '../../../lib/use-deferred-load';
 
-import styles from './modifiers.module.css';
 
 type ModifierGroup = z.infer<typeof adminModifierGroupsSchema>['data'][number];
 type ViewFilter = 'all' | 'required' | 'optional';
@@ -550,7 +550,7 @@ export default function ModifiersPage() {
   const hasLoaded = state.status === 'ready' || state.status === 'empty';
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-corporate-legacy={modifiersGridScope}>
       <header className={styles.pageHeader}>
         <div>
           <div className={styles.breadcrumb}>

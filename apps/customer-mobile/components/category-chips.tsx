@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { haptic } from '../lib/haptics';
 import type { StorefrontHome } from '../lib/schemas';
+import { trUpper } from '../lib/text';
 import { colors, fonts, radius, space } from '../theme';
 
 export function CategoryChips(props: {
@@ -13,14 +14,11 @@ export function CategoryChips(props: {
 }): ReactElement {
   const total = props.categories.reduce((n, category) => n + category.productCount, 0);
   return (
-    // This bar is a sticky header inside the home ScrollView, so it needs its own
-    // opaque background — without one, product cards show through it while pinned,
-    // and `zIndex` keeps it above them.
     <View style={styles.root}>
       <View style={styles.head}>
         <View style={styles.headTitleRow}>
           <MaterialCommunityIcons name="silverware-clean" size={14} color={colors.mustard} />
-          <Text style={styles.headLabel}>Menü Kategorileri</Text>
+          <Text style={styles.headLabel}>{trUpper('Menü Kategorileri')}</Text>
         </View>
         <Text style={styles.headCount}>{total} Ürün</Text>
       </View>
@@ -91,13 +89,20 @@ function Chip(props: {
 }
 
 const styles = StyleSheet.create({
-  root: { backgroundColor: colors.canvas, zIndex: 1, paddingVertical: 4 },
+  root: {
+    backgroundColor: colors.canvas,
+    zIndex: 5,
+    paddingTop: 6,
+    paddingBottom: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.hairline,
+  },
   head: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: space.gutter,
-    marginBottom: space.sm,
+    marginBottom: 6,
   },
   headTitleRow: {
     flexDirection: 'row',
@@ -106,28 +111,28 @@ const styles = StyleSheet.create({
   },
   headLabel: {
     fontFamily: fonts.jakartaBold,
-    fontSize: 12,
+    fontSize: 11,
     letterSpacing: 0.7,
-    textTransform: 'uppercase',
     color: colors.onSurface,
   },
   headCount: {
     fontFamily: fonts.jakartaBold,
     fontSize: 11,
     color: colors.mustard,
+    fontVariant: ['tabular-nums'],
   },
-  row: { paddingHorizontal: space.gutter, gap: 8, paddingVertical: 4 },
+  row: { paddingHorizontal: space.gutter, gap: 8, paddingVertical: 2 },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 14,
+    paddingHorizontal: 13,
     paddingVertical: 7,
     borderRadius: radius.full,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.outlineVariant,
-    minHeight: 38,
+    minHeight: 36,
     justifyContent: 'center',
   },
   chipPressed: {
@@ -140,7 +145,7 @@ const styles = StyleSheet.create({
   chipText: {
     fontFamily: fonts.jakartaBold,
     fontSize: 12,
-    letterSpacing: 0.2,
+    letterSpacing: 0.1,
     color: colors.onSurface,
   },
   chipTextOn: { color: colors.onMustard },
@@ -157,6 +162,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.jakartaBold,
     fontSize: 10,
     color: colors.onSurfaceVariant,
+    fontVariant: ['tabular-nums'],
   },
   chipCountTextOn: {
     color: colors.onMustard,

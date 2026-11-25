@@ -3,7 +3,6 @@
 import { formatTryMinor } from '@fastfood/contracts';
 import { adminPagePermission } from '@fastfood/domain-types';
 import {
-  flexRender,
   getCoreRowModel,
   getPaginationRowModel,
   getSortedRowModel,
@@ -18,12 +17,30 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import type { z } from 'zod';
 
 import { errorMessage, type LoadState } from '../../components/async-boundary';
+import { BranchLocationPickerMap } from '../../components/maps/branch-location-picker-dynamic';
 import { useBranchContext } from '../../components/ops/branch-context';
 import { OpsIcon } from '../../components/ops/ops-icon';
 import { useOpsSync } from '../../components/ops/ops-sync';
 import { useOpsToast } from '../../components/ops/ops-toast';
 import { hasStaffPermission, useStaffAccess } from '../../components/ops/staff-access-context';
+import { CorporateDataTable } from '../../components/pilot/corporate-data-table';
+import { sheet as styles } from '../../components/pilot/corporate-sheet-layout';
+import {
+  ColumnVisibilityMenu,
+  ListPaginationFooter,
+  ListSearchField,
+  PilotListCard,
+  PilotListPageHeader,
+  PilotPage,
+  SegmentedFilter,
+} from '../../components/pilot/list-page-chrome';
+import { Button } from '../../components/ui/button';
+import { Dialog, DialogContent } from '../../components/ui/dialog';
+import { EmptyState } from '../../components/ui/empty-state';
+import { ErrorState } from '../../components/ui/error-state';
+import { StatusBadge as UiStatusBadge } from '../../components/ui/status-badge';
 import { createAdminClient } from '../../lib/api';
+import { cn } from '../../lib/cn';
 import {
   PROFILE_FIELDS,
   PROFILE_LIMITS,
@@ -46,8 +63,6 @@ import {
   unknownDataSchema,
 } from '../../lib/schemas';
 import { useDeferredLoad } from '../../lib/use-deferred-load';
-
-import styles from './branches.module.css';
 
 type Branch = z.infer<typeof adminBranchesSchema>['data'][number];
 type Hour = z.infer<typeof operatingHoursSchema>['data'][number];
@@ -150,42 +165,11 @@ export default function BranchesPage() {
   const dialogRef = useRef<HTMLElement | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
-  const mapIframeRef = useRef<HTMLIFrameElement | null>(null);
   const requestId = useRef(0);
-
-  // Synchronize location selected from the embedded map picker iframe
-  useEffect(() => {
-    function receiveMapMessage(event: MessageEvent<unknown>) {
-      let message = event.data;
-      if (typeof message === 'string') {
-        try {
-          message = JSON.parse(message);
-        } catch {
-          return;
-        }
-      }
-      if (!message || typeof message !== 'object') return;
-      const payload = message as { type?: string; latitude?: number; longitude?: number };
-      if (payload.type === 'location-selected') {
-        if (typeof payload.latitude === 'number' && typeof payload.longitude === 'number') {
-          const lat = payload.latitude.toFixed(6);
-          const lng = payload.longitude.toFixed(6);
-          setDraft((current) => ({
-            ...current,
-            latitude: lat,
-            longitude: lng,
-          }));
-          setFieldErrors((current) => ({
-            ...current,
-            latitude: undefined,
-            longitude: undefined,
-          }));
-        }
-      }
-    }
-    window.addEventListener('message', receiveMapMessage);
-    return () => window.removeEventListener('message', receiveMapMessage);
-  }, []);
+  const [createMapFocus, setCreateMapFocus] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
 
   function syncMapToDraft(latStr: string, lngStr: string) {
     const lat = Number(latStr);
@@ -198,10 +182,7 @@ export default function BranchesPage() {
       lng >= -180 &&
       lng <= 180
     ) {
-      mapIframeRef.current?.contentWindow?.postMessage(
-        JSON.stringify({ type: 'focus-location', latitude: lat, longitude: lng }),
-        '*',
-      );
+      setCreateMapFocus({ latitude: lat, longitude: lng });
     }
   }
 
@@ -514,19 +495,19 @@ export default function BranchesPage() {
         sortingFn: (a, b) => a.original.name.localeCompare(b.original.name, 'tr'),
         cell: ({ row }) => (
           <button
-            className={styles.branchLink}
+            className="flex w-full items-center gap-3 text-left"
             type="button"
             onClick={(event) => {
               event.stopPropagation();
               void openEdit(row.original);
             }}
           >
-            <span className={styles.branchMark}>
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <OpsIcon name="storefront" />
             </span>
-            <span className={styles.branchIdentity}>
-              <strong>{row.original.name}</strong>
-              <small>
+            <span className="min-w-0">
+              <strong className="block truncate">{row.original.name}</strong>
+              <small className="text-xs text-foreground-muted">
                 {row.original.code ?? 'Kod yok'}
                 {row.original.isActive === false ? ' · PASİF KAYIT' : ''}
               </small>
@@ -539,7 +520,7 @@ export default function BranchesPage() {
         accessorFn: (row) => row.addressLine ?? '',
         header: 'Konum',
         cell: ({ row }) => (
-          <span className={styles.address} title={row.original.addressLine}>
+          <span className="block max-w-[12rem] truncate text-sm" title={row.original.addressLine}>
             {row.original.addressLine || '—'}
           </span>
         ),
@@ -549,22 +530,21 @@ export default function BranchesPage() {
         accessorFn: (row) => (acceptsOrders(row) ? 1 : 0),
         header: 'Sipariş alımı',
         cell: ({ row }) => (
-          <span
-            className={
+          <UiStatusBadge
+            tone={
               row.original.isActive === false
-                ? styles.statusInactive
+                ? 'neutral'
                 : acceptsOrders(row.original)
-                  ? styles.statusOpen
-                  : styles.statusPaused
+                  ? 'success'
+                  : 'warning'
             }
           >
-            <i />
             {row.original.isActive === false
               ? 'Kayıt pasif'
               : acceptsOrders(row.original)
                 ? 'Açık'
                 : 'Duraklatıldı'}
-          </span>
+          </UiStatusBadge>
         ),
       },
       {
@@ -575,9 +555,9 @@ export default function BranchesPage() {
           const administrator = row.original.administrator;
           const active = administrator?.status === 'ACTIVE';
           return (
-            <span className={active ? styles.managerCell : styles.managerPending}>
-              <i />
-              <span className={styles.managerLabel}>
+            <span className={cn('flex items-center gap-2 text-sm', !active && 'text-foreground-muted')}>
+              <span className={cn('size-2 rounded-full', active ? 'bg-success' : 'bg-warning')} />
+              <span>
                 {administrator
                   ? `${administrator.displayName || 'Ad belirtilmemiş'}${active ? '' : ' · Davet bekliyor'}`
                   : 'Atanmadı · Kullanıcılardan davet edin'}
@@ -592,13 +572,11 @@ export default function BranchesPage() {
           `${row.deliveryEnabled !== false ? 1 : 0}${row.pickupEnabled !== false ? 1 : 0}`,
         header: 'Kanallar',
         cell: ({ row }) => (
-          <span className={styles.channels}>
-            <span
-              className={row.original.deliveryEnabled === false ? styles.channelOff : undefined}
-            >
+          <span className="flex flex-wrap gap-2 text-xs font-medium">
+            <span className={row.original.deliveryEnabled === false ? 'text-foreground-subtle line-through' : undefined}>
               Teslimat
             </span>
-            <span className={row.original.pickupEnabled === false ? styles.channelOff : undefined}>
+            <span className={row.original.pickupEnabled === false ? 'text-foreground-subtle line-through' : undefined}>
               Gel-al
             </span>
           </span>
@@ -610,7 +588,7 @@ export default function BranchesPage() {
         header: 'Min. sipariş',
         sortingFn: (a, b) => compareMinor(a.original.minOrderMinor, b.original.minOrderMinor),
         cell: ({ row }) => (
-          <span className={styles.money}>{formatTryMinor(row.original.minOrderMinor ?? '0')}</span>
+          <span className="font-mono text-sm tabular-nums">{formatTryMinor(row.original.minOrderMinor ?? '0')}</span>
         ),
       },
       {
@@ -619,7 +597,7 @@ export default function BranchesPage() {
         header: 'Teslimat ücreti',
         sortingFn: (a, b) => compareMinor(a.original.deliveryFeeMinor, b.original.deliveryFeeMinor),
         cell: ({ row }) => (
-          <span className={styles.money}>
+          <span className="font-mono text-sm tabular-nums">
             {formatTryMinor(row.original.deliveryFeeMinor ?? '0')}
           </span>
         ),
@@ -630,16 +608,17 @@ export default function BranchesPage() {
         enableHiding: false,
         enableSorting: false,
         cell: ({ row }) => (
-          <button
-            className={styles.rowAction}
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={(event) => {
               event.stopPropagation();
               void openEdit(row.original);
             }}
           >
             Düzenle <OpsIcon name="arrow_outward" />
-          </button>
+          </Button>
         ),
       },
     ],
@@ -658,124 +637,95 @@ export default function BranchesPage() {
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
   });
+
+  const columnItems = table
+    .getAllLeafColumns()
+    .filter((column) => column.getCanHide())
+    .map((column) => ({
+      id: column.id,
+      label: String(column.columnDef.header),
+      visible: column.getIsVisible(),
+      onChange: column.getToggleVisibilityHandler(),
+    }));
+
   const selected = dialog?.kind === 'edit' ? (detail ?? dialog.branch) : null;
 
+  const drawerTitle =
+    dialog?.kind === 'create' ? 'Yeni şube oluştur' : (selected?.name ?? 'Şube düzenle');
+  const drawerDescription =
+    dialog?.kind === 'create'
+      ? 'Şubenin kimliğini, konumunu ve ücretlerini tanımlayın.'
+      : 'Şube ayarları, çalışma saatleri ve hizmet bölgesi.';
+
   return (
-    <main className={styles.page}>
-      <header className={styles.pageHeader}>
-        <div>
-          <div className={styles.breadcrumb}>
-            OPERASYON <span>/</span> ŞUBELER
-          </div>
-          <h1>Şubeler</h1>
-          <p>Konum, sipariş alımı ve hizmet kapsamını tek yerden yönetin.</p>
-        </div>
-        {canCreateBranch ? (
-          <button className={styles.primaryButton} type="button" onClick={openCreate}>
-            <OpsIcon name="add" /> Yeni şube
-          </button>
-        ) : null}
-      </header>
-      <section className={styles.gridPanel} aria-label="Şube yönetimi">
-        <div className={styles.gridHeader}>
-          <div>
-            <span className={styles.eyebrow}>ŞUBE PORTFÖYÜ</span>
-            <h2>Şube kayıtları</h2>
-            <p>{branches.length} şube kayıtlı</p>
-          </div>
-          <div className={styles.gridTools}>
-            <label className={styles.search}>
-              <OpsIcon name="search" />
-              <input
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  table.setPageIndex(0);
-                }}
-                placeholder="Şube, kod veya adres ara"
-                aria-label="Şubelerde ara"
-              />
-              {query ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery('');
-                    table.setPageIndex(0);
-                  }}
-                  aria-label="Aramayı temizle"
-                >
-                  ×
-                </button>
-              ) : null}
-            </label>
-            <div className={styles.columnMenu} ref={menuRef}>
-              <button
-                className={styles.toolButton}
-                type="button"
-                aria-expanded={columnMenuOpen}
-                onClick={() => setColumnMenuOpen((open) => !open)}
-              >
-                <OpsIcon name="view_column" /> Sütunlar
-              </button>
-              {columnMenuOpen ? (
-                <div className={styles.columnMenuPanel}>
-                  {table
-                    .getAllLeafColumns()
-                    .filter((column) => column.getCanHide())
-                    .map((column) => (
-                      <label key={column.id}>
-                        <input
-                          type="checkbox"
-                          checked={column.getIsVisible()}
-                          onChange={column.getToggleVisibilityHandler()}
-                        />
-                        {String(column.columnDef.header)}
-                      </label>
-                    ))}
-                </div>
-              ) : null}
-            </div>
-            <button
-              className={styles.toolButton}
-              type="button"
-              onClick={() => void load()}
-              aria-label="Şubeleri yenile"
-            >
+    <PilotPage>
+      <PilotListPageHeader
+        title="Şubeler"
+        description="Konum, sipariş alımı ve hizmet kapsamını tek yerden yönetin."
+        actions={
+          canCreateBranch ? (
+            <Button type="button" onClick={openCreate}>
+              <OpsIcon name="add" /> Yeni şube
+            </Button>
+          ) : undefined
+        }
+      />
+      <PilotListCard
+        title="Şube portföyü"
+        description={`${branches.length} şube kayıtlı`}
+        toolbar={
+          <>
+            <ListSearchField
+              value={query}
+              onChange={(value) => {
+                setQuery(value);
+                table.setPageIndex(0);
+              }}
+              placeholder="Şube, kod veya adres ara"
+              ariaLabel="Şubelerde ara"
+              onClear={() => {
+                setQuery('');
+                table.setPageIndex(0);
+              }}
+            />
+            <ColumnVisibilityMenu
+              open={columnMenuOpen}
+              onToggle={() => setColumnMenuOpen((open) => !open)}
+              menuRef={menuRef}
+              items={columnItems}
+            />
+            <Button type="button" variant="secondary" size="sm" onClick={() => void load()} aria-label="Şubeleri yenile">
               <OpsIcon name="refresh" />
-            </button>
-          </div>
-        </div>
-        <div className={styles.filters}>
-          <div className={styles.segmented} aria-label="Sipariş alımı filtresi">
-            {(
-              [
-                ['all', 'Tümü', branches.length],
-                ['open', 'Sipariş alıyor', branches.filter(acceptsOrders).length],
-                [
-                  'paused',
-                  'Sipariş almıyor',
-                  branches.filter((branch) => !acceptsOrders(branch)).length,
-                ],
-              ] as const
-            ).map(([value, label, count]) => (
-              <button
-                key={value}
-                type="button"
-                className={statusFilter === value ? styles.filterActive : styles.filterButton}
-                aria-pressed={statusFilter === value}
-                onClick={() => {
-                  setStatusFilter(value);
-                  table.setPageIndex(0);
-                }}
-              >
-                {label} <span>{count}</span>
-              </button>
-            ))}
-          </div>
-          <span className={styles.filterDivider} />
-          <label className={styles.modeSelect}>
-            Kanal{' '}
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-wrap items-center gap-3">
+          <SegmentedFilter
+            value={statusFilter}
+            ariaLabel="Sipariş alımı filtresi"
+            onChange={(value) => {
+              setStatusFilter(value);
+              table.setPageIndex(0);
+            }}
+            options={[
+              { value: 'all', label: 'Tümü', hint: String(branches.length) },
+              {
+                value: 'open',
+                label: 'Sipariş alıyor',
+                hint: String(branches.filter(acceptsOrders).length),
+              },
+              {
+                value: 'paused',
+                label: 'Sipariş almıyor',
+                hint: String(branches.filter((branch) => !acceptsOrders(branch)).length),
+              },
+            ]}
+          />
+          <label className="flex items-center gap-2 text-sm text-foreground-muted">
+            Kanal
             <select
+              className="rounded-md border border-border bg-surface px-2 py-1"
               value={modeFilter}
               onChange={(event) => {
                 setModeFilter(event.target.value as typeof modeFilter);
@@ -788,162 +738,112 @@ export default function BranchesPage() {
             </select>
           </label>
         </div>
+
         {state.status === 'loading' ? (
-          <div className={styles.statePanel} role="status">
-            <OpsIcon name="progress_activity" />
-            <strong>Şubeler yükleniyor</strong>
-            <span>Güncel kayıtlar getiriliyor.</span>
-          </div>
+          <EmptyState title="Şubeler yükleniyor" description="Güncel kayıtlar getiriliyor." />
         ) : state.status === 'error' ? (
-          <div className={styles.statePanel} role="alert">
-            <OpsIcon name="error" />
-            <strong>Şubeler alınamadı</strong>
-            <span>{errorMessage(state.error)}</span>
-            <button type="button" onClick={() => void load()}>
-              Tekrar dene
-            </button>
-          </div>
+          <ErrorState title="Şubeler alınamadı" message={errorMessage(state.error)} onRetry={() => void load()} />
         ) : state.status === 'empty' ? (
-          <div className={styles.statePanel}>
-            <OpsIcon name="storefront" />
-            <strong>Henüz şube yok</strong>
-            <span>İlk şubeyi oluşturarak operasyonu başlatın.</span>
-            {canCreateBranch ? (
-              <button type="button" onClick={openCreate}>
-                Şube oluştur
-              </button>
-            ) : null}
-          </div>
+          <EmptyState
+            title="Henüz şube yok"
+            description="İlk şubeyi oluşturarak operasyonu başlatın."
+            action={
+              canCreateBranch ? (
+                <Button type="button" onClick={openCreate}>
+                  Şube oluştur
+                </Button>
+              ) : undefined
+            }
+          />
         ) : filtered.length === 0 ? (
-          <div className={styles.statePanel}>
-            <OpsIcon name="filter_alt_off" />
-            <strong>Sonuç bulunamadı</strong>
-            <span>Aramayı veya filtreleri değiştirin.</span>
-            <button
-              type="button"
-              onClick={() => {
-                setQuery('');
-                setStatusFilter('all');
-                setModeFilter('all');
-                table.setPageIndex(0);
-              }}
-            >
-              Filtreleri temizle
-            </button>
-          </div>
+          <EmptyState
+            title="Sonuç bulunamadı"
+            description="Aramayı veya filtreleri değiştirin."
+            action={
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setQuery('');
+                  setStatusFilter('all');
+                  setModeFilter('all');
+                  table.setPageIndex(0);
+                }}
+              >
+                Filtreleri temizle
+              </Button>
+            }
+          />
         ) : (
-          <div className={styles.tableScroll}>
-            <table className={styles.table} aria-label="Şubeler veri tablosu">
-              <thead>
-                {table.getHeaderGroups().map((group) => (
-                  <tr key={group.id}>
-                    {group.headers.map((header) => (
-                      <th key={header.id} scope="col">
-                        {header.isPlaceholder ? null : header.column.getCanSort() ? (
-                          <button
-                            className={styles.sortButton}
-                            type="button"
-                            onClick={header.column.getToggleSortingHandler()}
-                            aria-label={`${String(header.column.columnDef.header)} sütununa göre sırala`}
-                          >
-                            {flexRender(header.column.columnDef.header, header.getContext())}
-                            <span>
-                              {header.column.getIsSorted() === 'asc'
-                                ? '↑'
-                                : header.column.getIsSorted() === 'desc'
-                                  ? '↓'
-                                  : '↕'}
-                            </span>
-                          </button>
-                        ) : (
-                          flexRender(header.column.columnDef.header, header.getContext())
-                        )}
-                      </th>
-                    ))}
-                  </tr>
-                ))}
-              </thead>
-              <tbody>
-                {table.getRowModel().rows.map((row) => (
-                  <tr
-                    key={row.id}
-                    className={`${styles.clickableRow} ${row.original.isActive === false ? styles.inactiveRow : ''}`}
-                    tabIndex={0}
-                    aria-label={`${row.original.name} şubesini düzenle`}
-                    onClick={() => void openEdit(row.original)}
-                    onKeyDown={(event) => {
-                      if (
-                        event.target === event.currentTarget &&
-                        (event.key === 'Enter' || event.key === ' ')
-                      ) {
-                        event.preventDefault();
-                        void openEdit(row.original);
-                      }
-                    }}
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id}>
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <CorporateDataTable
+            table={table}
+            ariaLabel="Şubeler veri tablosu"
+            onRowClick={(branch) => void openEdit(branch)}
+            rowClassName={(branch) => (branch.isActive === false ? 'opacity-60' : undefined)}
+          />
         )}
+
         {state.status === 'ready' && filtered.length > 0 ? (
-          <footer className={styles.gridFooter}>
-            <span>
-              {pagination.pageIndex * pagination.pageSize + 1}–
-              {Math.min((pagination.pageIndex + 1) * pagination.pageSize, filtered.length)} /{' '}
-              {filtered.length} şube
-            </span>
-            <div className={styles.pagination}>
-              <label>
-                Satır{' '}
-                <select
-                  value={pagination.pageSize}
-                  onChange={(event) => table.setPageSize(Number(event.target.value))}
-                >
-                  {PAGE_SIZES.map((size) => (
-                    <option key={size} value={size}>
-                      {size}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button
-                type="button"
-                onClick={() => table.previousPage()}
-                disabled={!table.getCanPreviousPage()}
-                aria-label="Önceki sayfa"
-              >
-                <OpsIcon name="chevron_left" />
-              </button>
-              <span>
-                {pagination.pageIndex + 1} / {table.getPageCount()}
-              </span>
-              <button
-                type="button"
-                onClick={() => table.nextPage()}
-                disabled={!table.getCanNextPage()}
-                aria-label="Sonraki sayfa"
-              >
-                <OpsIcon name="chevron_right" />
-              </button>
-            </div>
-          </footer>
+          <ListPaginationFooter
+            summary={`${pagination.pageIndex * pagination.pageSize + 1}–${Math.min(
+              (pagination.pageIndex + 1) * pagination.pageSize,
+              filtered.length,
+            )} / ${filtered.length} şube`}
+            pageSize={pagination.pageSize}
+            pageSizes={PAGE_SIZES}
+            onPageSizeChange={(size) => table.setPageSize(size)}
+            pageIndex={pagination.pageIndex}
+            pageCount={table.getPageCount()}
+            onPrevious={() => table.previousPage()}
+            onNext={() => table.nextPage()}
+            canPrevious={table.getCanPreviousPage()}
+            canNext={table.getCanNextPage()}
+          />
         ) : null}
-      </section>
-      {dialog ? (
-        <div
-          className={styles.overlay}
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeDialog();
-          }}
-        >
+      </PilotListCard>
+      <Dialog
+        open={Boolean(dialog)}
+        onOpenChange={(open) => {
+          if (!open) closeDialog();
+        }}
+      >
+        {dialog ? (
+          <DialogContent
+            size="sheet"
+            hideTitle
+            title={drawerTitle}
+            description={drawerDescription}
+            className="gap-0 p-0"
+            footer={
+              <footer className="flex flex-wrap items-center justify-between gap-3 text-xs font-medium uppercase tracking-wide text-foreground-subtle">
+                <span>{dialog.kind === 'create' ? 'YENİ ŞUBE' : (selected?.code ?? 'ŞUBE')}</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button type="button" variant="secondary" onClick={closeDialog} disabled={busy}>
+                    Kapat
+                  </Button>
+                  {(
+                    dialog.kind === 'create' ? canCreateBranch : tab === 'profile' && canUpdateBranch
+                  ) ? (
+                    <Button
+                      type="submit"
+                      form="branch-profile-form"
+                      disabled={busy || Boolean(detailError) || (dialog.kind === 'edit' && !detail)}
+                    >
+                      {busy
+                        ? 'Kaydediliyor…'
+                        : dialog.kind === 'create'
+                          ? 'Şubeyi oluştur'
+                          : 'Değişiklikleri kaydet'}
+                    </Button>
+                  ) : tab === 'hours' && canUpdateBranch ? (
+                    <Button type="button" onClick={() => void saveHours()} disabled={busy || !hours}>
+                      {busy ? 'Kaydediliyor…' : 'Saatleri kaydet'}
+                    </Button>
+                  ) : null}
+                </div>
+              </footer>
+            }
+          >
           <section
             className={styles.dialog}
             ref={dialogRef}
@@ -1238,15 +1138,21 @@ export default function BranchesPage() {
                                 background: '#0d1117',
                               }}
                             >
-                              <iframe
-                                ref={mapIframeRef}
-                                src={`/branch-location-picker.html?lat=${draft.latitude || '39.0'}&lng=${draft.longitude || '35.0'}`}
-                                title="Şube Konum Belirleme Haritası"
-                                style={{
-                                  width: '100%',
-                                  height: '100%',
-                                  border: 'none',
-                                  display: 'block',
+                              <BranchLocationPickerMap
+                                latitude={Number(draft.latitude) || 39}
+                                longitude={Number(draft.longitude) || 35}
+                                focus={createMapFocus}
+                                onLocationSelected={(lat, lng) => {
+                                  setDraft((current) => ({
+                                    ...current,
+                                    latitude: lat.toFixed(6),
+                                    longitude: lng.toFixed(6),
+                                  }));
+                                  setFieldErrors((current) => ({
+                                    ...current,
+                                    latitude: undefined,
+                                    longitude: undefined,
+                                  }));
                                 }}
                               />
                             </div>
@@ -1665,47 +1571,10 @@ export default function BranchesPage() {
                 </div>
               )}
             </div>
-            <footer className={styles.dialogFooter}>
-              <span>{dialog.kind === 'create' ? 'YENİ ŞUBE' : (selected?.code ?? 'ŞUBE')}</span>
-              <div>
-                <button
-                  className={styles.secondaryButton}
-                  type="button"
-                  onClick={closeDialog}
-                  disabled={busy}
-                >
-                  Kapat
-                </button>
-                {(
-                  dialog.kind === 'create' ? canCreateBranch : tab === 'profile' && canUpdateBranch
-                ) ? (
-                  <button
-                    className={styles.primaryButton}
-                    type="submit"
-                    form="branch-profile-form"
-                    disabled={busy || Boolean(detailError) || (dialog.kind === 'edit' && !detail)}
-                  >
-                    {busy
-                      ? 'Kaydediliyor…'
-                      : dialog.kind === 'create'
-                        ? 'Şubeyi oluştur'
-                        : 'Değişiklikleri kaydet'}
-                  </button>
-                ) : tab === 'hours' && canUpdateBranch ? (
-                  <button
-                    className={styles.primaryButton}
-                    type="button"
-                    onClick={() => void saveHours()}
-                    disabled={busy || !hours}
-                  >
-                    {busy ? 'Kaydediliyor…' : 'Saatleri kaydet'}
-                  </button>
-                ) : null}
-              </div>
-            </footer>
           </section>
-        </div>
-      ) : null}
-    </main>
+          </DialogContent>
+        ) : null}
+      </Dialog>
+    </PilotPage>
   );
 }

@@ -1,0 +1,894 @@
+/* Auto-generated from apps/admin-web/src/app/roles/roles.module.css — do not edit by hand */
+[data-corporate-legacy="roles"].catalogMark, [data-corporate-legacy="roles"] .catalogMark {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  border: 1px solid var(--ff-keyline);
+  background: light-dark(#f8f9f9, #1d2730);
+  color: light-dark(#2e6185, #b9d4e7);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+[data-corporate-legacy="roles"].catalogMark .material-symbols-outlined, [data-corporate-legacy="roles"] .catalogMark .material-symbols-outlined {
+  font-size: 17px;
+}
+[data-corporate-legacy="roles"].scopeNote, [data-corporate-legacy="roles"] .scopeNote {
+  margin-left: auto;
+  color: light-dark(#58636f, #8393a4);
+  font-size: 13px;
+}
+[data-corporate-legacy="roles"].area, [data-corporate-legacy="roles"] .area {
+  display: inline-block;
+  padding: 5px 8px;
+  border: 1px solid var(--ff-keyline);
+  background: light-dark(#f8f9f9, #202936);
+  color: var(--ff-status-info-text);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+[data-corporate-legacy="roles"].description, [data-corporate-legacy="roles"] .description {
+  color: light-dark(#24292e, #b6c4d1);
+  font-size: 13px;
+}
+[data-corporate-legacy="roles"].count, [data-corporate-legacy="roles"] .count {
+  color: light-dark(#986f15, #f0d394);
+  font: 700 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
+}
+[data-corporate-legacy="roles"].hero, [data-corporate-legacy="roles"] .hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 15px 0 17px;
+  padding: 19px;
+  border: 1px solid var(--ff-keyline);
+  background: var(--ff-surface-container-low);
+}
+[data-corporate-legacy="roles"].hero > div, [data-corporate-legacy="roles"] .hero > div {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+[data-corporate-legacy="roles"].hero strong, [data-corporate-legacy="roles"] .hero strong {
+  overflow-wrap: anywhere;
+  color: var(--ff-primary);
+  font-family: var(--ff-font-headline);
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+[data-corporate-legacy="roles"].hero small, [data-corporate-legacy="roles"] .hero small {
+  color: var(--ff-status-info-text);
+  font-size: 13px;
+}
+[data-corporate-legacy="roles"].hero .material-symbols-outlined, [data-corporate-legacy="roles"] .hero .material-symbols-outlined {
+  color: var(--ff-status-warn-text);
+  font-size: 37px;
+}
+[data-corporate-legacy="roles"].permissionList, [data-corporate-legacy="roles"] .permissionList,
+[data-corporate-legacy="roles"].staffList, [data-corporate-legacy="roles"] .staffList {
+  display: grid;
+  border-top: 1px solid var(--ff-keyline);
+}
+[data-corporate-legacy="roles"].permissionList > div, [data-corporate-legacy="roles"] .permissionList > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-right: 1px solid var(--ff-keyline);
+  border-bottom: 1px solid var(--ff-keyline);
+  border-left: 1px solid var(--ff-keyline);
+  background: var(--ff-surface-container);
+}
+[data-corporate-legacy="roles"].permissionList > div:nth-child(even), [data-corporate-legacy="roles"] .permissionList > div:nth-child(even) {
+  background: var(--ff-surface-container);
+}
+[data-corporate-legacy="roles"].permissionList span, [data-corporate-legacy="roles"] .permissionList span,
+[data-corporate-legacy="roles"].staffList > div, [data-corporate-legacy="roles"] .staffList > div {
+  display: grid;
+  gap: 4px;
+}
+[data-corporate-legacy="roles"].permissionList strong, [data-corporate-legacy="roles"] .permissionList strong,
+[data-corporate-legacy="roles"].staffList strong, [data-corporate-legacy="roles"] .staffList strong {
+  font-size: 13px;
+}
+[data-corporate-legacy="roles"].permissionList small, [data-corporate-legacy="roles"] .permissionList small,
+[data-corporate-legacy="roles"].staffList small, [data-corporate-legacy="roles"] .staffList small {
+  color: var(--ff-on-surface-variant);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
+}
+[data-corporate-legacy="roles"].permissionList em, [data-corporate-legacy="roles"] .permissionList em {
+  color: var(--ff-status-warn-text);
+  font-size: 13px;
+  font-style: normal;
+  white-space: nowrap;
+}
+[data-corporate-legacy="roles"].staffList, [data-corporate-legacy="roles"] .staffList {
+  max-height: 150px;
+  overflow: auto;
+}
+[data-corporate-legacy="roles"].staffList > div, [data-corporate-legacy="roles"] .staffList > div {
+  padding: 10px 12px;
+  border-right: 1px solid var(--ff-keyline);
+  border-bottom: 1px solid var(--ff-keyline);
+  border-left: 1px solid var(--ff-keyline);
+  background: var(--ff-surface-container);
+}
+[data-corporate-legacy="roles"].staffList > div:nth-child(even), [data-corporate-legacy="roles"] .staffList > div:nth-child(even) {
+  background: var(--ff-surface-container);
+}
+[data-corporate-legacy="roles"].assignRow, [data-corporate-legacy="roles"] .assignRow {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+}
+[data-corporate-legacy="roles"].assignRow label, [data-corporate-legacy="roles"] .assignRow label {
+  flex: 1;
+}
+[data-corporate-legacy="roles"].confirmIcon, [data-corporate-legacy="roles"] .confirmIcon {
+  color: light-dark(#9c6a11, #efc06d);
+}
+[data-corporate-legacy="roles"].confirmIcon .material-symbols-outlined, [data-corporate-legacy="roles"] .confirmIcon .material-symbols-outlined {
+  font-size: 27px;
+}
+@media (max-width: 650px) {
+  [data-corporate-legacy="roles"].scopeNote, [data-corporate-legacy="roles"] .scopeNote {
+    width: 100%;
+    margin-left: 0;
+  }
+  [data-corporate-legacy="roles"].assignRow, [data-corporate-legacy="roles"] .assignRow {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  [data-corporate-legacy="roles"].assignRow button, [data-corporate-legacy="roles"] .assignRow button {
+    align-self: flex-end;
+  }
+}
+
+[data-corporate-legacy="roles"].accessModel, [data-corporate-legacy="roles"] .accessModel {
+  --access-surface: var(--ops-surface-1, light-dark(#fcfcfd, #171f33));
+  --access-raised: var(--ops-surface-2, light-dark(#f8f9f9, #1e2740));
+  --access-base: var(--ops-canvas-sub, light-dark(#fcfcfd, #13171c));
+  --access-line: var(--ops-keyline, light-dark(#d3d5d9, #2d333f));
+  --access-line-strong: var(--ops-keyline-strong, light-dark(#d3d5d9, #3e4656));
+  --access-text: var(--ops-on-surface, light-dark(#24262e, #e0e2ea));
+  --access-muted: var(--ff-on-surface-variant);
+  --access-amber: var(--ff-primary);
+  --access-ready: var(--ff-status-ready);
+  --access-ready-well: var(
+    --ops-ready-well,
+    light-dark(rgba(233, 246, 242, 0.12), rgba(16, 185, 129, 0.12))
+  );
+  display: grid;
+  gap: 12px;
+  margin: 2px 0 20px;
+}
+
+[data-corporate-legacy="roles"].rolesPage, [data-corporate-legacy="roles"] .rolesPage {
+  --roles-amber: var(--ff-primary);
+  --roles-line: var(--ops-keyline, light-dark(#d3d5d9, #2d333f));
+  --roles-text: var(--ops-on-surface, light-dark(#24262e, #e0e2ea));
+  --roles-muted: var(--ff-on-surface-variant);
+}
+
+[data-corporate-legacy="roles"].rolesHeader, [data-corporate-legacy="roles"] .rolesHeader {
+  align-items: center;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--roles-line);
+}
+
+[data-corporate-legacy="roles"].rolesHeader h1, [data-corporate-legacy="roles"] .rolesHeader h1 {
+  color: var(--roles-text);
+  font-family: var(--ops-font-sans, Inter, ui-sans-serif, sans-serif);
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+  text-transform: none;
+}
+
+[data-corporate-legacy="roles"].rolesHeader p, [data-corporate-legacy="roles"] .rolesHeader p {
+  color: var(--roles-muted);
+  font-size: 16px;
+}
+
+[data-corporate-legacy="roles"].rolesBreadcrumb, [data-corporate-legacy="roles"] .rolesBreadcrumb {
+  color: var(--roles-muted);
+}
+
+[data-corporate-legacy="roles"].modelIntro, [data-corporate-legacy="roles"] .modelIntro {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  overflow: hidden;
+  padding: 22px 24px;
+  border: 1px solid var(--access-line-strong);
+  background: var(--ff-surface-container-low);
+  box-shadow: inset 3px 0 var(--access-amber);
+}
+
+[data-corporate-legacy="roles"].modelGlyph, [data-corporate-legacy="roles"] .modelGlyph {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--ops-amber-border) 42%, transparent);
+  background: var(--ops-amber-well, light-dark(rgba(244, 187, 52, 0.08), rgba(254, 179, 0, 0.08)));
+  color: var(--ops-amber-text);
+}
+
+[data-corporate-legacy="roles"].modelGlyph .material-symbols-outlined, [data-corporate-legacy="roles"] .modelGlyph .material-symbols-outlined {
+  font-size: 24px;
+}
+
+[data-corporate-legacy="roles"].modelCopy, [data-corporate-legacy="roles"] .modelCopy {
+  min-width: 0;
+}
+
+[data-corporate-legacy="roles"].modelKicker, [data-corporate-legacy="roles"] .modelKicker {
+  color: var(--ops-amber-text);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+[data-corporate-legacy="roles"].modelCopy h2, [data-corporate-legacy="roles"] .modelCopy h2 {
+  margin: 5px 0 5px;
+  color: var(--access-text);
+  font-family: var(--ops-font-sans, Inter, sans-serif);
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.18;
+}
+
+[data-corporate-legacy="roles"].modelCopy p, [data-corporate-legacy="roles"] .modelCopy p,
+[data-corporate-legacy="roles"].matrixHeader p, [data-corporate-legacy="roles"] .matrixHeader p {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--access-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+[data-corporate-legacy="roles"].modelStats, [data-corporate-legacy="roles"] .modelStats {
+  display: flex;
+  min-width: 272px;
+  align-self: stretch;
+  align-items: center;
+  border-left: 1px solid var(--access-line);
+}
+
+[data-corporate-legacy="roles"].modelStats > div, [data-corporate-legacy="roles"] .modelStats > div {
+  display: grid;
+  min-width: 86px;
+  gap: 3px;
+  padding: 0 15px;
+}
+
+[data-corporate-legacy="roles"].modelStats > div + div, [data-corporate-legacy="roles"] .modelStats > div + div {
+  border-left: 1px solid var(--access-line);
+}
+
+[data-corporate-legacy="roles"].modelStats strong, [data-corporate-legacy="roles"] .modelStats strong {
+  color: var(--access-text);
+  font-size: 18px;
+  font-weight: 680;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-corporate-legacy="roles"].modelStats span, [data-corporate-legacy="roles"] .modelStats span {
+  color: var(--access-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+[data-corporate-legacy="roles"].roleCards, [data-corporate-legacy="roles"] .roleCards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+[data-corporate-legacy="roles"].roleCard, [data-corporate-legacy="roles"] .roleCard {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--access-line);
+  border-radius: 3px;
+  background: var(--access-surface);
+  color: var(--access-text);
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    transform 140ms ease;
+}
+
+[data-corporate-legacy="roles"].roleCard:hover, [data-corporate-legacy="roles"] .roleCard:hover {
+  border-color: var(--access-line-strong);
+  background: var(--access-raised);
+}
+
+[data-corporate-legacy="roles"].roleCard:focus-visible, [data-corporate-legacy="roles"] .roleCard:focus-visible {
+  outline: 2px solid var(--ops-amber-border);
+  outline-offset: 2px;
+}
+
+[data-corporate-legacy="roles"].roleCardSelected, [data-corporate-legacy="roles"] .roleCardSelected {
+  border-color: var(--ops-amber-border);
+  background: var(--ff-surface-container-highest);
+  box-shadow: inset 2px 0 var(--access-amber);
+}
+
+[data-corporate-legacy="roles"].roleCardMain, [data-corporate-legacy="roles"] .roleCardMain {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 12px;
+  width: 100%;
+  min-height: 93px;
+  padding: 12px 14px 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-corporate-legacy="roles"].roleCardMain:focus-visible, [data-corporate-legacy="roles"] .roleCardMain:focus-visible {
+  outline: 2px solid var(--ops-amber-border);
+  outline-offset: -3px;
+}
+
+[data-corporate-legacy="roles"].roleCardOpen, [data-corporate-legacy="roles"] .roleCardOpen {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 27px;
+  align-self: flex-end;
+  margin: 0 13px 10px 0;
+  padding: 0 8px;
+  border: 1px solid var(--access-line-strong);
+  background: var(--access-raised);
+  color: var(--access-ready);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+[data-corporate-legacy="roles"].roleCardOpen:hover, [data-corporate-legacy="roles"] .roleCardOpen:hover,
+[data-corporate-legacy="roles"].roleCardOpen:focus-visible, [data-corporate-legacy="roles"] .roleCardOpen:focus-visible {
+  border-color: var(--access-ready);
+  outline: none;
+  background: var(--access-ready-well);
+}
+
+[data-corporate-legacy="roles"].roleCardOpen .material-symbols-outlined, [data-corporate-legacy="roles"] .roleCardOpen .material-symbols-outlined {
+  font-size: 14px;
+}
+
+[data-corporate-legacy="roles"].roleCardIcon, [data-corporate-legacy="roles"] .roleCardIcon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  grid-row: span 2;
+  place-items: center;
+  border: 1px solid var(--access-line-strong);
+  background: var(--access-raised);
+  color: var(--access-ready);
+}
+
+[data-corporate-legacy="roles"].roleCardSelected .roleCardIcon, [data-corporate-legacy="roles"] .roleCardSelected .roleCardIcon {
+  border-color: color-mix(in srgb, var(--ops-amber-border) 40%, transparent);
+  background: var(--ff-status-warn-wash);
+  color: var(--ops-amber-text);
+}
+
+[data-corporate-legacy="roles"].roleCardIcon .material-symbols-outlined, [data-corporate-legacy="roles"] .roleCardIcon .material-symbols-outlined {
+  font-size: 20px;
+}
+
+[data-corporate-legacy="roles"].roleCardText, [data-corporate-legacy="roles"] .roleCardText,
+[data-corporate-legacy="roles"].roleCardCount, [data-corporate-legacy="roles"] .roleCardCount {
+  display: grid;
+  gap: 3px;
+}
+
+[data-corporate-legacy="roles"].roleCardText strong, [data-corporate-legacy="roles"] .roleCardText strong {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 680;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-corporate-legacy="roles"].roleCardText small, [data-corporate-legacy="roles"] .roleCardText small,
+[data-corporate-legacy="roles"].roleCardCount small, [data-corporate-legacy="roles"] .roleCardCount small {
+  color: var(--access-muted);
+  font-size: 13px;
+}
+
+[data-corporate-legacy="roles"].roleCardCount, [data-corporate-legacy="roles"] .roleCardCount {
+  justify-items: end;
+  color: var(--ops-amber-text);
+  font-size: 16px;
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-corporate-legacy="roles"].roleCardCount small, [data-corporate-legacy="roles"] .roleCardCount small {
+  color: var(--access-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+[data-corporate-legacy="roles"].roleCardDescription, [data-corporate-legacy="roles"] .roleCardDescription {
+  grid-column: 2 / -1;
+  min-height: 28px;
+  color: var(--access-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+[data-corporate-legacy="roles"].matrixPanel, [data-corporate-legacy="roles"] .matrixPanel {
+  overflow: hidden;
+  border: 1px solid var(--access-line);
+  background: var(--access-base);
+}
+
+[data-corporate-legacy="roles"].matrixHeader, [data-corporate-legacy="roles"] .matrixHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 15px 17px 13px;
+  border-bottom: 1px solid var(--access-line);
+}
+
+[data-corporate-legacy="roles"].matrixHeader h3, [data-corporate-legacy="roles"] .matrixHeader h3 {
+  margin: 4px 0 3px;
+  color: var(--access-text);
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+[data-corporate-legacy="roles"].matrixSelect, [data-corporate-legacy="roles"] .matrixSelect {
+  display: grid;
+  min-width: 190px;
+  gap: 5px;
+  color: var(--access-muted);
+  font-size: 13px;
+}
+
+[data-corporate-legacy="roles"].matrixSelect select, [data-corporate-legacy="roles"] .matrixSelect select {
+  min-height: 34px;
+  padding: 0 28px 0 10px;
+  border: 1px solid var(--access-line-strong);
+  border-radius: 2px;
+  background: var(--access-raised);
+  color: var(--access-text);
+  font: inherit;
+  font-size: 16px;
+}
+
+[data-corporate-legacy="roles"].matrixScroll, [data-corporate-legacy="roles"] .matrixScroll {
+  max-height: 410px;
+  overflow: auto;
+  scrollbar-color: var(--access-line-strong) var(--access-surface);
+  scrollbar-width: thin;
+}
+
+[data-corporate-legacy="roles"].matrixTable, [data-corporate-legacy="roles"] .matrixTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+[data-corporate-legacy="roles"].matrixTable thead, [data-corporate-legacy="roles"] .matrixTable thead {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: var(--access-raised);
+}
+
+[data-corporate-legacy="roles"].matrixTable th, [data-corporate-legacy="roles"] .matrixTable th,
+[data-corporate-legacy="roles"].matrixTable td, [data-corporate-legacy="roles"] .matrixTable td {
+  height: 31px;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--access-line);
+  text-align: center;
+}
+
+[data-corporate-legacy="roles"].matrixTable thead th, [data-corporate-legacy="roles"] .matrixTable thead th {
+  color: var(--access-muted);
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+[data-corporate-legacy="roles"].matrixTable thead th:first-child, [data-corporate-legacy="roles"] .matrixTable thead th:first-child,
+[data-corporate-legacy="roles"].matrixTable tbody th, [data-corporate-legacy="roles"] .matrixTable tbody th {
+  width: 42%;
+  text-align: left;
+}
+
+[data-corporate-legacy="roles"].matrixTable tbody th, [data-corporate-legacy="roles"] .matrixTable tbody th {
+  color: var(--access-text);
+  font-size: 14px;
+  font-weight: 550;
+}
+
+[data-corporate-legacy="roles"].matrixTable tbody tr:hover, [data-corporate-legacy="roles"] .matrixTable tbody tr:hover {
+  background: var(--access-surface);
+}
+
+[data-corporate-legacy="roles"].matrixGrant, [data-corporate-legacy="roles"] .matrixGrant {
+  display: inline-grid;
+  width: 19px;
+  height: 19px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1;
+}
+
+[data-corporate-legacy="roles"].matrixAllowed, [data-corporate-legacy="roles"] .matrixAllowed {
+  border-color: color-mix(in srgb, var(--access-ready) 24%, transparent);
+  background: var(--access-ready-well);
+  color: var(--access-ready);
+}
+
+[data-corporate-legacy="roles"].matrixDenied, [data-corporate-legacy="roles"] .matrixDenied {
+  color: var(--access-muted);
+}
+
+[data-corporate-legacy="roles"].matrixUnknown, [data-corporate-legacy="roles"] .matrixUnknown,
+[data-corporate-legacy="roles"].matrixUnsupported, [data-corporate-legacy="roles"] .matrixUnsupported {
+  color: var(--access-muted);
+}
+
+[data-corporate-legacy="roles"].matrixNote, [data-corporate-legacy="roles"] .matrixNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  padding: 10px 14px;
+  border-top: 1px solid var(--access-line);
+  color: var(--access-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+[data-corporate-legacy="roles"].matrixNote .material-symbols-outlined, [data-corporate-legacy="roles"] .matrixNote .material-symbols-outlined {
+  flex: 0 0 auto;
+  color: var(--access-ready);
+  font-size: 15px;
+}
+
+@media (max-width: 1000px) {
+  [data-corporate-legacy="roles"].modelIntro, [data-corporate-legacy="roles"] .modelIntro {
+    grid-template-columns: 42px minmax(0, 1fr);
+  }
+
+  [data-corporate-legacy="roles"].modelGlyph, [data-corporate-legacy="roles"] .modelGlyph {
+    width: 42px;
+    height: 42px;
+  }
+
+  [data-corporate-legacy="roles"].modelStats, [data-corporate-legacy="roles"] .modelStats {
+    grid-column: 2;
+    min-width: 0;
+    border-top: 1px solid var(--access-line);
+    border-left: 0;
+    padding-top: 12px;
+  }
+
+  [data-corporate-legacy="roles"].modelStats > div:first-child, [data-corporate-legacy="roles"] .modelStats > div:first-child {
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  [data-corporate-legacy="roles"].modelIntro, [data-corporate-legacy="roles"] .modelIntro {
+    grid-template-columns: 36px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  [data-corporate-legacy="roles"].modelGlyph, [data-corporate-legacy="roles"] .modelGlyph {
+    width: 36px;
+    height: 36px;
+  }
+
+  [data-corporate-legacy="roles"].modelGlyph .material-symbols-outlined, [data-corporate-legacy="roles"] .modelGlyph .material-symbols-outlined {
+    font-size: 19px;
+  }
+
+  [data-corporate-legacy="roles"].modelStats, [data-corporate-legacy="roles"] .modelStats {
+    gap: 0;
+  }
+
+  [data-corporate-legacy="roles"].modelStats > div, [data-corporate-legacy="roles"] .modelStats > div {
+    min-width: 0;
+    flex: 1;
+    padding: 0 9px;
+  }
+
+  [data-corporate-legacy="roles"].modelStats strong, [data-corporate-legacy="roles"] .modelStats strong {
+    font-size: 18px;
+  }
+
+  [data-corporate-legacy="roles"].roleCards, [data-corporate-legacy="roles"] .roleCards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-corporate-legacy="roles"].roleCard, [data-corporate-legacy="roles"] .roleCard {
+    min-height: 84px;
+  }
+
+  [data-corporate-legacy="roles"].matrixHeader, [data-corporate-legacy="roles"] .matrixHeader {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  [data-corporate-legacy="roles"].matrixSelect, [data-corporate-legacy="roles"] .matrixSelect {
+    min-width: 0;
+  }
+
+  [data-corporate-legacy="roles"].matrixTable, [data-corporate-legacy="roles"] .matrixTable {
+    min-width: 580px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-corporate-legacy="roles"].roleCard, [data-corporate-legacy="roles"] .roleCard {
+    transition: none;
+  }
+}
+
+/* @block:navy-a8-shared */
+/* ==========================================================================
+   FASTFOOD Admin — Navy list-page language (ADR-019, phase A8)
+
+   These screens have no frame in the design set, so this block carries the
+   list-page grammar established by the catalog screens in A7: label-role
+   headers, divide-y rows instead of zebra, mono identifiers, `surface-container
+   -low` panels with `shadow-sm`, and a 2px/4px/8px/12px shape scale.
+
+   Class names differ per module (`gridPanel` vs `panel`, `sortMark` vs
+   `sortIndicator`, ...), so the block is applied with **selector-level
+   pruning**: a selector is emitted only if that stylesheet defines it.
+   ========================================================================== */
+/* --- page shell --- */
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].rolesBreadcrumb, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .rolesBreadcrumb {
+  font: 500 13px/14px var(--ff-font-label);
+  letter-spacing: 0.03em;
+  color: var(--ff-on-surface-variant);
+}
+
+/* --- panel --- */
+
+/* --- search well --- */
+
+/* --- filter chips / segmented control --- */
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].count, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .count {
+  font: 500 13px/18px var(--ff-font-label);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ff-on-surface-variant);
+}
+
+/* --- table: label header, divide-y, no zebra --- */
+
+/* --- identity columns --- */
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].catalogMark, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .catalogMark {
+  background: var(--ff-surface-container-high);
+  color: var(--ff-on-surface-variant);
+  border-radius: var(--ff-radius-lg);
+}
+
+/* --- mono identifier columns --- */
+
+/* --- status + scope badges --- */
+
+/* --- buttons --- */
+
+/* --- forms --- */
+
+/* --- notices, states, overlays --- */
+
+/* --- dialogs --- */
+
+/* --- column menu --- */
+
+/* --- misc --- */
+/* @end:navy-a8-shared */
+
+/* @block:navy-a8-domain */
+/* ==========================================================================
+   FASTFOOD Admin — Navy domain blocks (ADR-019, phase A8)
+
+   Follow-up to the shared list-page block for the five screens whose class
+   vocabulary barely overlapped: roles, invite, order-items-dialog,
+   column-visibility-menu and customer-detail. Applied with the same
+   selector-level pruning.
+   ========================================================================== */
+/* ---------------------------------------------------------------- roles --- */
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].rolesHeader, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .rolesHeader {
+  padding: var(--ff-space-lg);
+  background: var(--ff-surface-container-low);
+  border: 1px solid var(--ff-keyline);
+  border-radius: var(--ff-radius-xl);
+  box-shadow: var(--ff-shadow-surface);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].hero, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .hero {
+  font-family: var(--ff-font-headline);
+  font-size: var(--ff-text-headline-xl);
+  font-weight: var(--ff-weight-headline-xl);
+  line-height: var(--ff-leading-headline-xl);
+  letter-spacing: var(--ff-tracking-headline-xl);
+  color: var(--ff-on-surface);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].modelKicker, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .modelKicker {
+  font: 500 13px/18px var(--ff-font-label);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ff-primary-container);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].modelIntro, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .modelIntro,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].modelCopy, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .modelCopy,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].description, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .description,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].scopeNote, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .scopeNote,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].matrixNote, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .matrixNote {
+  font: 400 13px/18px var(--ff-font-body);
+  color: var(--ff-on-surface-variant);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].modelGlyph, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .modelGlyph {
+  background: var(--ff-surface-container-highest);
+  color: var(--ff-primary-container);
+  border-radius: var(--ff-radius-xl);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].modelStats, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .modelStats {
+  gap: var(--ff-space-sm);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].modelStats > div, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .modelStats > div {
+  padding: var(--ff-space-sm) var(--ff-space-md);
+  background: var(--ff-surface-container);
+  border-radius: var(--ff-radius-lg);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].modelStats strong, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .modelStats strong,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].roleCardCount, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .roleCardCount,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].count, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .count {
+  font-family: var(--ff-font-label);
+  font-size: var(--ff-text-headline-md);
+  font-weight: 700;
+  color: var(--ff-on-surface);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].roleCards, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .roleCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--ff-space-md);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].roleCard, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .roleCard {
+  padding: var(--ff-space-md);
+  background: var(--ff-surface-container-low);
+  border: 1px solid var(--ff-keyline);
+  border-radius: var(--ff-radius-xl);
+  box-shadow: var(--ff-shadow-surface);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].roleCard:hover, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .roleCard:hover {
+  border-color: var(--ff-outline-variant);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].roleCardSelected, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .roleCardSelected {
+  border-color: var(--ff-primary-container);
+  background: var(--ff-accent-wash);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].roleCardText, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .roleCardText,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].roleCardDescription, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .roleCardDescription {
+  font: 400 13px/16px var(--ff-font-body);
+  color: var(--ff-on-surface-variant);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].roleCardIcon, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .roleCardIcon {
+  background: var(--ff-surface-container-high);
+  color: var(--ff-on-surface-variant);
+  border-radius: var(--ff-radius-lg);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].matrixPanel, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .matrixPanel {
+  background: var(--ff-surface-container-low);
+  border: 1px solid var(--ff-keyline);
+  border-radius: var(--ff-radius-xl);
+  box-shadow: var(--ff-shadow-surface);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].matrixTable thead th, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .matrixTable thead th {
+  background: var(--ff-surface-container-low);
+  color: var(--ff-on-surface-variant);
+  font: 500 14px/14px var(--ff-font-label);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  border-bottom-color: var(--ff-keyline);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].matrixTable td, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .matrixTable td {
+  background: var(--ff-surface-container-low);
+  border-bottom-color: var(--ff-surface-container-high);
+  font: 400 16px/16px var(--ff-font-body);
+  color: var(--ff-on-surface);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].matrixGrant, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .matrixGrant {
+  color: var(--ff-tertiary);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].matrixDenied, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .matrixDenied {
+  color: var(--ff-on-surface-variant);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].matrixAllowed, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .matrixAllowed {
+  color: var(--ff-tertiary);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].matrixUnsupported, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .matrixUnsupported,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].matrixUnknown, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .matrixUnknown {
+  color: var(--ff-ink-faint);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].matrixScroll, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .matrixScroll,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].permissionList, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .permissionList,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].staffList, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .staffList,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].accessModel, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .accessModel {
+  background: var(--ff-surface-container-low);
+  border-color: var(--ff-keyline);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].area, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .area,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].assignRow, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .assignRow {
+  padding: var(--ff-space-sm) var(--ff-space-md);
+  background: var(--ff-surface-container);
+  border-radius: var(--ff-radius-lg);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"].confirmIcon, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="roles"] .confirmIcon {
+  color: var(--ff-primary-container);
+}
+
+/* --------------------------------------------------------------- invite --- */
+
+/* ---------------------------------------------------- order items dialog --- */
+
+/* ------------------------------------------------- column visibility menu --- */
+
+/* -------------------------------------------------------- customer detail --- */
+/* @end:navy-a8-domain */

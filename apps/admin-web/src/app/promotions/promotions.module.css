@@ -1,6 +1,6 @@
 .page {
-  --surface: light-dark(#fcfcfd, #161b22);
-  --raised: light-dark(#f8f9f9, #1f242d);
+  --surface: light-dark(#fcfcfd, #171f33);
+  --raised: light-dark(#f8f9f9, #1e2740);
   --line: light-dark(#d3d5d9, #2d333f);
   --strong: light-dark(#efeff0, #3e4656);
   --muted: light-dark(#58626f, #97a5b6);
@@ -22,7 +22,7 @@
 .breadcrumb {
   margin-bottom: 7px;
   color: light-dark(#58626f, #a5b1c0);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 750;
   letter-spacing: 0.08em;
 }
@@ -33,7 +33,7 @@
 .pageHeader h1 {
   margin: 0;
   font-family: var(--ff-font-headline);
-  font-size: clamp(28px, 2.5vw, 37px);
+  font-size: 28px;
   font-weight: 400;
   letter-spacing: 0.025em;
   line-height: 1.08;
@@ -41,7 +41,7 @@
 .pageHeader p {
   margin: 8px 0 0;
   color: light-dark(#58636f, #9dabba);
-  font-size: 13px;
+  font-size: 16px;
 }
 .primaryButton,
 .secondaryButton,
@@ -59,7 +59,7 @@
   background: var(--ff-surface-container);
   color: var(--ff-on-surface);
   cursor: pointer;
-  font: 700 12px var(--ops-font-sans, Inter, sans-serif);
+  font: 700 14px var(--ops-font-sans, Inter, sans-serif);
   white-space: nowrap;
 }
 .primaryButton {
@@ -109,18 +109,18 @@
 }
 .eyebrow {
   color: light-dark(#976c16, #eac16f);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.09em;
 }
 .gridHeader h2 {
   margin: 3px 0 0;
-  font-size: 16px;
+  font-size: 18px;
 }
 .gridHeader p {
   margin: 4px 0 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 16px;
 }
 .gridTools {
   display: flex;
@@ -152,7 +152,7 @@
   outline: 0;
   background: transparent;
   color: light-dark(#24282e, #e4e8ee);
-  font: 12px var(--ops-font-sans, Inter, sans-serif);
+  font: 16px var(--ops-font-sans, Inter, sans-serif);
 }
 .search input::placeholder {
   color: light-dark(#58626f, #8391a3);
@@ -167,7 +167,7 @@
 .toolButton {
   min-height: 36px;
   padding: 0 10px;
-  font-size: 11px;
+  font-size: 14px;
 }
 .columnMenu {
   position: relative;
@@ -190,7 +190,7 @@
   gap: 9px;
   padding: 8px;
   color: var(--ff-on-surface);
-  font-size: 11px;
+  font-size: 14px;
   cursor: pointer;
 }
 .columnMenuPanel label:hover {
@@ -221,7 +221,7 @@
   background: transparent;
   color: light-dark(#58636f, #a9b6c5);
   cursor: pointer;
-  font: 700 11px var(--ops-font-sans, Inter, sans-serif);
+  font: 700 14px var(--ops-font-sans, Inter, sans-serif);
 }
 .filterButton:hover {
   color: light-dark(#292929, #ffffff);
@@ -241,7 +241,7 @@
   align-items: center;
   gap: 7px;
   color: var(--ff-on-surface-variant);
-  font-size: 11px;
+  font-size: 14px;
 }
 .selectLabel select,
 .gridFooter select {
@@ -250,7 +250,7 @@
   border: 1px solid var(--strong);
   background: var(--ff-surface-container);
   color: var(--ff-on-surface);
-  font: 11px var(--ops-font-sans, Inter, sans-serif);
+  font: 16px var(--ops-font-sans, Inter, sans-serif);
 }
 .tableScroll {
   min-height: 180px;
@@ -269,7 +269,7 @@
   border-bottom: 1px solid var(--strong);
   background: var(--ff-surface-container);
   color: light-dark(#58636f, #a7b3c1);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 750;
   white-space: nowrap;
 }
@@ -283,7 +283,7 @@
   border-bottom: 1px solid var(--ff-keyline);
   background: light-dark(#fcfcfd, #192029);
   color: var(--ff-on-surface);
-  font-size: 12px;
+  font-size: 16px;
   transition: background 0.12s;
 }
 .table tbody tr:nth-child(even) td {
@@ -331,14 +331,14 @@
 }
 .nameButton strong {
   color: var(--ff-on-surface);
-  font-size: 12px;
+  font-size: 14px;
 }
 .nameButton:hover strong {
   color: var(--ff-primary);
 }
 .nameButton small {
   color: var(--ff-on-surface-variant);
-  font: 10px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 14px var(--ops-font-mono, 'JetBrains Mono', monospace);
 }
 .nameMark {
   display: grid;
@@ -359,7 +359,7 @@
 }
 .periodCell {
   color: var(--ff-on-surface-variant);
-  font: 11px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
   white-space: nowrap;
 }
 .active,
@@ -371,7 +371,7 @@
   border: 1px solid var(--ff-keyline);
   background: var(--ff-surface-container);
   color: light-dark(#2e844f, #a8dfbd);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 750;
   white-space: nowrap;
 }
@@ -396,7 +396,7 @@
   border-color: transparent;
   background: transparent;
   color: light-dark(#24292e, #b3c0cc);
-  font-size: 10px;
+  font-size: 13px;
 }
 .rowAction:hover {
   border-color: var(--ff-primary-container);
@@ -415,7 +415,7 @@
   padding: 20px;
   color: light-dark(#58636f, #a6b5c4);
   text-align: center;
-  font-size: 12px;
+  font-size: 13px;
 }
 .statePanel :global(.material-symbols-outlined) {
   color: var(--ff-status-warn-text);
@@ -428,7 +428,7 @@
 .statePanel button {
   min-height: 31px;
   margin-top: 6px;
-  font-size: 11px;
+  font-size: 14px;
 }
 .gridFooter {
   display: flex;
@@ -439,7 +439,7 @@
   padding: 8px 15px;
   border-top: 1px solid var(--line);
   color: var(--ff-on-surface-variant);
-  font-size: 11px;
+  font-size: 13px;
 }
 .gridFooter > div,
 .gridFooter label {
@@ -501,7 +501,7 @@
 .dialogHeader p {
   margin: 6px 0 0;
   color: var(--ff-on-surface-variant);
-  font-size: 12px;
+  font-size: 16px;
 }
 .closeButton {
   width: 32px;
@@ -542,7 +542,7 @@
   border: 1px solid var(--ff-primary-container);
   background: var(--ff-surface-container-high);
   color: var(--ff-primary);
-  font: 700 11px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 700 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
 }
 .sectionTitle > div {
   display: grid;
@@ -553,7 +553,7 @@
 }
 .sectionTitle small {
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 13px;
 }
 .formGrid {
   display: grid;
@@ -565,13 +565,13 @@
   align-content: start;
   gap: 7px;
   color: var(--ff-on-surface);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 .field small {
   display: inline;
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 400;
 }
 .field em {
@@ -587,7 +587,7 @@
   outline: 0;
   background: light-dark(#eef1f4, #11171e);
   color: light-dark(#24282e, #e8ebef);
-  font: 12px var(--ops-font-sans, Inter, sans-serif);
+  font: 16px var(--ops-font-sans, Inter, sans-serif);
   color-scheme: inherit;
 }
 .field input:focus,
@@ -625,12 +625,12 @@
 }
 .checkGrid strong,
 .branchChoice strong {
-  font-size: 11px;
+  font-size: 13px;
 }
 .checkGrid small,
 .branchChoice small {
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 13px;
 }
 .branchGrid {
   display: grid;
@@ -648,7 +648,7 @@
   gap: 7px;
   margin: 14px 0 0;
   color: light-dark(#58636f, #91a2b3);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
 }
 .note :global(.material-symbols-outlined) {
@@ -660,7 +660,7 @@
   border: 1px solid light-dark(#cb9a95, #8a4a43);
   background: light-dark(#f4f3f3, #3a2524);
   color: light-dark(#a51f0d, #ffc2ba);
-  font-size: 12px;
+  font-size: 13px;
 }
 .dialogFooter {
   display: flex;
@@ -686,12 +686,12 @@
 .detailLead strong {
   color: var(--ff-primary);
   font-family: var(--ff-font-headline);
-  font-size: 31px;
+  font-size: 28px;
   font-weight: 400;
 }
 .detailLead small {
   color: var(--ff-on-surface-variant);
-  font-size: 11px;
+  font-size: 13px;
 }
 .detailGrid {
   display: grid;
@@ -709,11 +709,11 @@
 }
 .detailGrid span {
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 13px;
 }
 .detailGrid strong {
   color: var(--ff-on-surface);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
 }
 .mono {
@@ -729,7 +729,7 @@
   border: 1px solid var(--ff-keyline);
   background: var(--ff-surface-container);
   color: var(--ff-on-surface);
-  font-size: 11px;
+  font-size: 13px;
 }
 .confirmOverlay {
   z-index: 1010;
@@ -749,12 +749,12 @@
 }
 .confirm h2 {
   margin: 12px 0 8px;
-  font-size: 19px;
+  font-size: 18px;
 }
 .confirm p {
   margin: 0;
   color: var(--ff-on-surface-variant);
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.6;
 }
 .confirm > div {
@@ -845,18 +845,18 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .pageHeader p {
-  font: 400 13px/18px var(--ff-font-body);
+  font: 400 16px/18px var(--ff-font-body);
   color: var(--ff-on-surface-variant);
 }
 
 :global([data-admin-theme='fastfood-navy']) .breadcrumb {
-  font: 500 11px/14px var(--ff-font-label);
+  font: 500 13px/14px var(--ff-font-label);
   letter-spacing: 0.03em;
   color: var(--ff-on-surface-variant);
 }
 
 :global([data-admin-theme='fastfood-navy']) .eyebrow {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ff-on-surface-variant);
@@ -899,7 +899,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .search input {
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 16px/16px var(--ff-font-body);
   color: var(--ff-on-surface);
 }
 
@@ -910,7 +910,7 @@
 /* --- filter chips / segmented control --- */
 
 :global([data-admin-theme='fastfood-navy']) .filterButton {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 14px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   border-radius: var(--ff-radius-lg);
   padding: 4px var(--ff-space-sm);
@@ -948,7 +948,7 @@
   background: var(--ff-surface-container-low);
   border-bottom-color: var(--ff-keyline);
   color: var(--ff-on-surface-variant);
-  font: 500 11px/14px var(--ff-font-label);
+  font: 500 14px/14px var(--ff-font-label);
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
@@ -962,7 +962,7 @@
   background: var(--ff-surface-container-low);
   border-bottom-color: var(--ff-surface-container-high);
   color: var(--ff-on-surface);
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 16px/16px var(--ff-font-body);
 }
 
 :global([data-admin-theme='fastfood-navy']) .table tbody tr:nth-child(even) td,
@@ -984,7 +984,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .sortButton {
-  font: 500 11px/14px var(--ff-font-label);
+  font: 500 14px/14px var(--ff-font-label);
   letter-spacing: 0.03em;
   color: inherit;
 }
@@ -1021,15 +1021,14 @@
 
 /* --- buttons --- */
 
-:global([data-admin-theme='fastfood-navy']) .primaryButton,
-:global([data-admin-theme='fastfood-navy']) .nameButton {
+:global([data-admin-theme='fastfood-navy']) .primaryButton {
   min-height: 36px;
   padding: 0 var(--ff-space-md);
   border-radius: var(--ff-radius-lg);
   border: 1px solid var(--ff-primary-container);
   background: var(--ff-primary-container);
   color: var(--ff-on-primary-container);
-  font: 600 13px/18px var(--ff-font-body);
+  font: 600 14px/18px var(--ff-font-body);
 }
 
 :global([data-admin-theme='fastfood-navy']) .primaryButton:hover:not(:disabled) {
@@ -1048,7 +1047,7 @@
   border: 1px solid var(--ff-keyline);
   background: var(--ff-surface-container-high);
   color: var(--ff-on-surface-variant);
-  font: 500 12px/16px var(--ff-font-body);
+  font: 500 14px/16px var(--ff-font-body);
 }
 
 :global([data-admin-theme='fastfood-navy']) .dangerButton {
@@ -1066,7 +1065,7 @@
 /* --- forms --- */
 
 :global([data-admin-theme='fastfood-navy']) .selectLabel {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 14px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ff-on-surface-variant);
@@ -1082,7 +1081,7 @@
   border-color: var(--ff-keyline);
   border-radius: var(--ff-radius-lg);
   color: var(--ff-on-surface);
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 16px/16px var(--ff-font-body);
 }
 
 :global([data-admin-theme='fastfood-navy']) .field input:focus-visible {
@@ -1094,7 +1093,7 @@
 
 :global([data-admin-theme='fastfood-navy']) .formError,
 :global([data-admin-theme='fastfood-navy']) .note {
-  font: 500 11px/14px var(--ff-font-body);
+  font: 500 13px/14px var(--ff-font-body);
   padding: var(--ff-space-sm) var(--ff-space-md);
   border-radius: var(--ff-radius-lg);
   border: 1px solid var(--ff-keyline);

@@ -1,3 +1,5 @@
+import { MaterialIcon } from './material-icon';
+
 export function PaymentMethodSelector({
   methods,
   selected,
@@ -34,13 +36,12 @@ export function PaymentMethodSelector({
             } disabled:opacity-40 disabled:cursor-not-allowed`}
             data-ff-pay-method={method.code}
           >
-            <span
-              className={`material-symbols-outlined text-2xl ${
+            <MaterialIcon
+              name={icons[method.code] ?? 'payments'}
+              className={`text-2xl ${
                 active ? 'text-amber-400 drop-shadow-[0_0_8px_rgba(254,179,0,0.5)]' : 'text-neutral-400'
               }`}
-            >
-              {icons[method.code] ?? 'payments'}
-            </span>
+            />
             <span className="text-center leading-tight font-medium">{method.label}</span>
             {!method.available && method.disabledReason ? (
               <span className="font-sans text-[10px] text-neutral-500 normal-case">

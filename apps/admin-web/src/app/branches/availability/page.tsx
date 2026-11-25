@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  flexRender,
   getCoreRowModel,
   getPaginationRowModel,
   getSortedRowModel,
@@ -17,6 +16,19 @@ import { errorMessage, type LoadState } from '../../../components/async-boundary
 import { useBranchContext } from '../../../components/ops/branch-context';
 import { useOpsSync } from '../../../components/ops/ops-sync';
 import { useOpsToast } from '../../../components/ops/ops-toast';
+import { CorporateDataTable } from '../../../components/pilot/corporate-data-table';
+import {
+  ListPaginationFooter,
+  ListSearchField,
+  PilotListCard,
+  PilotListPageHeader,
+  PilotPage,
+  SegmentedFilter,
+} from '../../../components/pilot/list-page-chrome';
+import { Button } from '../../../components/ui/button';
+import { EmptyState } from '../../../components/ui/empty-state';
+import { ErrorState } from '../../../components/ui/error-state';
+import { StatusBadge } from '../../../components/ui/status-badge';
 import { createAdminClient } from '../../../lib/api';
 import { filterAvailabilityRows, type AvailabilityFilter } from '../../../lib/fulfillment-ops';
 import {
@@ -25,7 +37,7 @@ import {
 } from '../../../lib/schemas';
 import { useDeferredLoad } from '../../../lib/use-deferred-load';
 
-import styles from './availability.module.css';
+import { AvailabilityEditorDialog } from './availability-editor-dialog';
 
 type Row = z.infer<typeof productAvailabilityListSchema>['data'][number];
 type Editor = { row: Row; branchId: string };
@@ -50,7 +62,6 @@ export default function ProductAvailabilityPage() {
   const [busy, setBusy] = useState(false);
   const requestId = useRef(0);
   const currentBranchId = useRef(branchId);
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
@@ -86,12 +97,6 @@ export default function ProductAvailabilityPage() {
   useDeferredLoad(() => void load(), [load]);
 
   const activeEditor = editor?.branchId === branchId ? editor : null;
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (activeEditor && !dialog.open) dialog.showModal();
-    if (!activeEditor && dialog.open) dialog.close();
-  }, [activeEditor]);
 
   const allRows = state.status === 'ready' && loadedBranchId === branchId ? state.data : EMPTY_ROWS;
   const visibleRows = useMemo(
@@ -166,18 +171,16 @@ export default function ProductAvailabilityPage() {
         id: 'name',
         accessorFn: (row) => row.name.toLocaleLowerCase('tr-TR'),
         header: 'Ürün',
-        cell: ({ row }) => <strong className={styles.productName}>{row.original.name}</strong>,
+        cell: ({ row }) => <span className="font-semibold text-foreground">{row.original.name}</span>,
       },
       {
         id: 'global',
         accessorFn: (row) => (row.isActive === false ? 0 : 1),
         header: 'Genel katalog',
         cell: ({ row }) => (
-          <span
-            className={row.original.isActive === false ? styles.badgeMuted : styles.badgeNeutral}
-          >
+          <StatusBadge tone={row.original.isActive === false ? 'neutral' : 'primary'}>
             {row.original.isActive === false ? 'Pasif' : 'Aktif'}
-          </span>
+          </StatusBadge>
         ),
       },
       {
@@ -185,9 +188,9 @@ export default function ProductAvailabilityPage() {
         accessorFn: (row) => (row.isAvailable ? 1 : 0),
         header: 'Şube durumu',
         cell: ({ row }) => (
-          <span className={row.original.isAvailable ? styles.badgeReady : styles.badgePaused}>
+          <StatusBadge tone={row.original.isAvailable ? 'success' : 'warning'}>
             {row.original.isAvailable ? 'Müsait' : 'Durduruldu'}
-          </span>
+          </StatusBadge>
         ),
       },
       {
@@ -195,7 +198,7 @@ export default function ProductAvailabilityPage() {
         accessorFn: (row) => row.reason ?? '',
         header: 'Gerekçe',
         cell: ({ row }) => (
-          <span className={styles.reason} title={row.original.reason ?? undefined}>
+          <span className="text-sm text-foreground-muted" title={row.original.reason ?? undefined}>
             {row.original.isAvailable ? '—' : row.original.reason?.trim() || 'Belirtilmedi'}
           </span>
         ),
@@ -205,14 +208,15 @@ export default function ProductAvailabilityPage() {
         header: 'İşlem',
         enableSorting: false,
         cell: ({ row }) => (
-          <button
+          <Button
             type="button"
-            className={styles.rowAction}
+            variant="secondary"
+            size="sm"
             onClick={(event) => openEditor(row.original, event.currentTarget)}
             aria-label={`${row.original.name} şube müsaitliğini düzenle`}
           >
             Düzenle
-          </button>
+          </Button>
         ),
       },
     ],
@@ -239,269 +243,117 @@ export default function ProductAvailabilityPage() {
     (draftAvailable !== activeEditor.row.isAvailable ||
       (!draftAvailable && draftReason.trim() !== (activeEditor.row.reason ?? '').trim()));
 
-  return (
-    <main className={styles.page}>
-      <header className={styles.pageHeader}>
-        <div>
-          <p className={styles.breadcrumb}>Şubeler / Ürün müsaitliği</p>
-          <h1>Ürün müsaitliği</h1>
-          <p>Ürünlerin şubedeki satış durumunu yönetin.</p>
-        </div>
-        <div className={styles.branchContext}>
-          <span>Seçili şube</span>
-          <strong>{branchName}</strong>
-        </div>
-      </header>
+  const filterOptions = useMemo(
+    () =>
+      (
+        [
+          ['', 'Tümü', counts.all],
+          ['available', 'Şubede müsait', counts.available],
+          ['unavailable', 'Şubede durdurulan', counts.unavailable],
+          ['globally-inactive', 'Genel pasif', counts.inactive],
+        ] as const
+      ).map(([value, label, count]) => ({ value, label, hint: String(count) })),
+    [counts],
+  );
 
-      <div className={styles.scopeNote}>
-        <span className={styles.scopeIcon} aria-hidden="true">
+  return (
+    <PilotPage>
+      <PilotListPageHeader
+        title="Ürün müsaitliği"
+        description="Ürünlerin şubedeki satış durumunu yönetin."
+        meta={
+          <span className="text-sm text-foreground-muted">
+            Seçili şube: <strong className="text-foreground">{branchName}</strong>
+          </span>
+        }
+      />
+
+      <p className="flex items-start gap-2 rounded-lg border border-info/30 bg-info/10 px-3 py-2 text-xs text-info">
+        <span aria-hidden className="grid size-4 shrink-0 place-items-center rounded-full border border-info text-xs font-serif">
           i
         </span>
         Genel katalogda pasif olan ürünler, şubede müsait görünse de müşterilere sunulmaz.
-      </div>
+      </p>
 
-      <section className={styles.panel} aria-label="Şube ürün müsaitliği">
-        <div className={styles.panelHead}>
-          <div>
-            <h2>Ürün listesi</h2>
-            <p>
-              {counts.all} katalog ürünü · {branchName}
-            </p>
-          </div>
-          <label className={styles.search}>
-            <span aria-hidden="true">⌕</span>
-            <input
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                table.setPageIndex(0);
-              }}
-              placeholder="Ürün adı ara"
-              aria-label="Ürün ara"
-            />
-          </label>
-        </div>
-
-        <div className={styles.filters} role="group" aria-label="Müsaitlik filtresi">
-          {(
-            [
-              ['', 'Tümü', counts.all],
-              ['available', 'Şubede müsait', counts.available],
-              ['unavailable', 'Şubede durdurulan', counts.unavailable],
-              ['globally-inactive', 'Genel pasif', counts.inactive],
-            ] as const
-          ).map(([value, label, count]) => (
-            <button
-              key={value}
-              type="button"
-              className={filter === value ? styles.filterActive : styles.filter}
-              aria-pressed={filter === value}
-              onClick={() => {
-                setFilter(value);
-                table.setPageIndex(0);
-              }}
-            >
-              {label}
-              <span>{count}</span>
-            </button>
-          ))}
-        </div>
+      <PilotListCard
+        title="Ürün listesi"
+        description={`${counts.all} katalog ürünü · ${branchName}`}
+        toolbar={
+          <ListSearchField
+            value={query}
+            onChange={(value) => {
+              setQuery(value);
+              table.setPageIndex(0);
+            }}
+            placeholder="Ürün adı ara"
+            ariaLabel="Ürün ara"
+            onClear={() => {
+              setQuery('');
+              table.setPageIndex(0);
+            }}
+          />
+        }
+      >
+        <SegmentedFilter
+          value={filter}
+          ariaLabel="Müsaitlik filtresi"
+          onChange={(value) => {
+            setFilter(value as AvailabilityFilter);
+            table.setPageIndex(0);
+          }}
+          options={filterOptions}
+        />
 
         {loadingForBranch || state.status === 'loading' ? (
-          <div className={styles.statePanel}>Ürün müsaitliği yükleniyor…</div>
+          <EmptyState title="Ürün müsaitliği yükleniyor" description="Kayıtlar getiriliyor." />
         ) : state.status === 'error' ? (
-          <div className={styles.statePanel}>
-            <strong>Ürün müsaitliği açılamadı</strong>
-            <span>{errorMessage(state.error)}</span>
-            <button type="button" onClick={() => void load()}>
-              Tekrar dene
-            </button>
-          </div>
+          <ErrorState
+            title="Ürün müsaitliği açılamadı"
+            message={errorMessage(state.error)}
+            onRetry={() => void load()}
+          />
         ) : state.status === 'empty' ? (
-          <div className={styles.statePanel}>Katalogda henüz ürün bulunmuyor.</div>
+          <EmptyState title="Ürün yok" description="Katalogda henüz ürün bulunmuyor." />
         ) : canShowTable && visibleRows.length === 0 ? (
-          <div className={styles.statePanel}>Bu arama veya filtreyle eşleşen ürün yok.</div>
+          <EmptyState title="Eşleşen ürün yok" description="Aramayı veya filtreyi değiştirin." />
         ) : canShowTable ? (
-          <>
-            <div className={styles.tableScroll}>
-              <table className={styles.table} aria-label="Şube ürün müsaitliği">
-                <thead>
-                  {table.getHeaderGroups().map((group) => (
-                    <tr key={group.id}>
-                      {group.headers.map((header) => (
-                        <th key={header.id} scope="col">
-                          {header.column.getCanSort() ? (
-                            <button type="button" onClick={header.column.getToggleSortingHandler()}>
-                              {flexRender(header.column.columnDef.header, header.getContext())}
-                              <span aria-hidden="true">
-                                {header.column.getIsSorted() === 'asc'
-                                  ? ' ↑'
-                                  : header.column.getIsSorted() === 'desc'
-                                    ? ' ↓'
-                                    : ' ↕'}
-                              </span>
-                            </button>
-                          ) : (
-                            flexRender(header.column.columnDef.header, header.getContext())
-                          )}
-                        </th>
-                      ))}
-                    </tr>
-                  ))}
-                </thead>
-                <tbody>
-                  {table.getRowModel().rows.map((row) => (
-                    <tr key={row.id}>
-                      {row.getVisibleCells().map((cell) => (
-                        <td key={cell.id}>
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className={styles.tableFooter}>
-              <span>{visibleRows.length} ürün bulundu</span>
-              <div className={styles.pageControls}>
-                <label>
-                  Sayfa başına
-                  <select
-                    value={pagination.pageSize}
-                    onChange={(event) => table.setPageSize(Number(event.target.value))}
-                  >
-                    {PAGE_SIZES.map((size) => (
-                      <option key={size} value={size}>
-                        {size}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <button
-                  type="button"
-                  onClick={() => table.previousPage()}
-                  disabled={!table.getCanPreviousPage()}
-                  aria-label="Önceki sayfa"
-                >
-                  ‹
-                </button>
-                <span>
-                  {pagination.pageIndex + 1} / {table.getPageCount() || 1}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => table.nextPage()}
-                  disabled={!table.getCanNextPage()}
-                  aria-label="Sonraki sayfa"
-                >
-                  ›
-                </button>
-              </div>
-            </div>
-          </>
+          <CorporateDataTable table={table} ariaLabel="Şube ürün müsaitliği" />
         ) : null}
-      </section>
 
-      <dialog
-        ref={dialogRef}
-        className={styles.dialog}
-        onCancel={(event) => {
-          if (busy) event.preventDefault();
-          else setEditor(null);
+        {canShowTable && visibleRows.length > 0 ? (
+          <ListPaginationFooter
+            summary={`${visibleRows.length} ürün bulundu`}
+            pageSize={pagination.pageSize}
+            pageSizes={PAGE_SIZES}
+            onPageSizeChange={(size) => table.setPageSize(size)}
+            pageIndex={pagination.pageIndex}
+            pageCount={table.getPageCount()}
+            onPrevious={() => table.previousPage()}
+            onNext={() => table.nextPage()}
+            canPrevious={table.getCanPreviousPage()}
+            canNext={table.getCanNextPage()}
+          />
+        ) : null}
+      </PilotListCard>
+
+      <AvailabilityEditorDialog
+        editor={
+          activeEditor
+            ? { ...activeEditor, branchName }
+            : null
+        }
+        draftAvailable={draftAvailable}
+        draftReason={draftReason}
+        busy={busy}
+        hasChanges={hasChanges}
+        onDraftAvailable={(value) => {
+          setDraftAvailable(value);
+          if (value) setDraftReason('');
         }}
-        onClose={() => {
-          setEditor(null);
-          triggerRef.current?.focus();
-        }}
-        aria-labelledby="availability-dialog-title"
-      >
-        {activeEditor && (
-          <form onSubmit={(event) => void saveAvailability(event)}>
-            <div className={styles.dialogHead}>
-              <div>
-                <span>Şube ürün ayarı</span>
-                <h2 id="availability-dialog-title">{activeEditor.row.name}</h2>
-                <p>{branchName}</p>
-              </div>
-              <button
-                type="button"
-                className={styles.closeButton}
-                onClick={closeEditor}
-                disabled={busy}
-                aria-label="Pencereyi kapat"
-              >
-                ×
-              </button>
-            </div>
-            <div className={styles.dialogBody}>
-              {activeEditor.row.isActive === false && (
-                <div className={styles.inactiveNote}>
-                  Bu ürün genel katalogda pasif. Şube ayarını açsanız bile müşterilere sunulmaz.
-                </div>
-              )}
-              <fieldset className={styles.choiceGroup}>
-                <legend>Bu şubedeki durum</legend>
-                <label className={draftAvailable ? styles.choiceSelected : styles.choice}>
-                  <input
-                    type="radio"
-                    name="availability"
-                    checked={draftAvailable}
-                    onChange={() => {
-                      setDraftAvailable(true);
-                      setDraftReason('');
-                    }}
-                  />
-                  <span>
-                    <strong>Müsait</strong>
-                    <small>Ürün bu şubede satışa açık.</small>
-                  </span>
-                </label>
-                <label className={!draftAvailable ? styles.choiceSelected : styles.choice}>
-                  <input
-                    type="radio"
-                    name="availability"
-                    checked={!draftAvailable}
-                    onChange={() => setDraftAvailable(false)}
-                  />
-                  <span>
-                    <strong>Durduruldu</strong>
-                    <small>Ürün bu şubede müşteriye sunulmaz.</small>
-                  </span>
-                </label>
-              </fieldset>
-              {!draftAvailable && (
-                <label className={styles.reasonField}>
-                  <span>
-                    Gerekçe <small>İsteğe bağlı</small>
-                  </span>
-                  <textarea
-                    value={draftReason}
-                    onChange={(event) => setDraftReason(event.target.value)}
-                    maxLength={255}
-                    rows={3}
-                    placeholder="Örn. Malzeme geçici olarak tükendi"
-                  />
-                  <small>{draftReason.length} / 255</small>
-                </label>
-              )}
-            </div>
-            <div className={styles.dialogFooter}>
-              <button
-                type="button"
-                className={styles.cancelButton}
-                onClick={closeEditor}
-                disabled={busy}
-              >
-                Vazgeç
-              </button>
-              <button type="submit" className={styles.saveButton} disabled={busy || !hasChanges}>
-                {busy ? 'Kaydediliyor…' : 'Değişikliği kaydet'}
-              </button>
-            </div>
-          </form>
-        )}
-      </dialog>
-    </main>
+        onDraftReason={setDraftReason}
+        onClose={closeEditor}
+        onSubmit={(event) => void saveAvailability(event)}
+      />
+    </PilotPage>
   );
 }

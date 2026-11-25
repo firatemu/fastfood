@@ -1,0 +1,13 @@
+/* Faz 4 transitional scoped legacy page CSS — remove in Faz 6 */
+@import './corporate-legacy/promotions.css';
+@import './corporate-legacy/categories.css';
+@import './corporate-legacy/modifiers.css';
+@import './corporate-legacy/users.css';
+@import './corporate-legacy/roles.css';
+@import './corporate-legacy/loyalty.css';
+@import './corporate-legacy/support.css';
+@import './corporate-legacy/login.css';
+@import './corporate-legacy/map-chrome.css';
+@import './corporate-legacy/service-areas.css';
+@import './corporate-legacy/customer-detail.css';
+@import './corporate-legacy/product-workspace.css';

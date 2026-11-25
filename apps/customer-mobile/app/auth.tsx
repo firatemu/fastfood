@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -16,13 +16,24 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FormField } from '../components/form-field';
 import { MustardButton } from '../components/ui';
-import { loginWithPassword, registerByPhoneAndPassword } from '../lib/auth';
+import {
+  createCustomerPassword,
+  fetchAuthMethods,
+  loginWithPassword,
+  normalizePhoneInput,
+  registerByPhoneAndPassword,
+  requestCustomerOtp,
+  verifyCustomerOtp,
+} from '../lib/auth';
 import { authErrorMessage } from '../lib/auth-error';
 import { safeReturnDestination } from '../lib/auth-nav';
 import { haptic } from '../lib/haptics';
+import { otpResendAvailableAt, otpSecondsRemaining } from '../lib/otp-cooldown';
+import { trUpper } from '../lib/text';
 import { colors, fonts, minTouch, radius, space } from '../theme';
 
 type Tab = 'login' | 'register';
+type RegisterStep = 'form' | 'otp';
 
 export default function AuthRoute() {
   const insets = useSafeAreaInsets();
@@ -31,6 +42,13 @@ export default function AuthRoute() {
   const next = safeReturnDestination(typeof params.next === 'string' ? params.next : null);
 
   const [tab, setTab] = useState<Tab>('login');
+  const [otpEnabled, setOtpEnabled] = useState(true);
+  const [registerStep, setRegisterStep] = useState<RegisterStep>('form');
+  const [otpCode, setOtpCode] = useState('');
+  const [resendAtMs, setResendAtMs] = useState(0);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const resendLeft = otpSecondsRemaining(nowMs, resendAtMs);
+
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [firstName, setFirstName] = useState('');
@@ -41,6 +59,32 @@ export default function AuthRoute() {
   const [newsletter, setNewsletter] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void fetchAuthMethods()
+      .then((methods) => {
+        if (alive) setOtpEnabled(methods.otp);
+      })
+      .catch(() => {
+        // Default to OTP enabled; server remains authoritative.
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (resendAtMs <= 0) return;
+    const id = setInterval(() => {
+      const current = Date.now();
+      setNowMs(current);
+      if (current >= resendAtMs) {
+        clearInterval(id);
+      }
+    }, 1000);
+    return () => clearInterval(id);
+  }, [resendAtMs]);
 
   const finish = useCallback(() => {
     router.replace(next as Href);
@@ -77,6 +121,15 @@ export default function AuthRoute() {
     setBusy(true);
     setError(null);
     try {
+      if (otpEnabled) {
+        await requestCustomerOtp(registerPhone);
+        setOtpCode('');
+        setRegisterStep('otp');
+        const now = Date.now();
+        setNowMs(now);
+        setResendAtMs(otpResendAvailableAt(now));
+        return;
+      }
       const displayName = [firstName.trim(), lastName.trim()].filter(Boolean).join(' ');
       await registerByPhoneAndPassword({
         phoneRaw: registerPhone,
@@ -92,6 +145,66 @@ export default function AuthRoute() {
       setBusy(false);
     }
   }
+
+  async function onVerifyOtp() {
+    if (busy) return;
+    const cleaned = otpCode.replace(/\D/g, '').slice(0, 6);
+    if (cleaned.length !== 6) {
+      setError('6 haneli SMS doğrulama kodunu girin.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const displayName = [firstName.trim(), lastName.trim()].filter(Boolean).join(' ');
+      await verifyCustomerOtp(registerPhone, cleaned, displayName || undefined);
+      try {
+        await createCustomerPassword(registerPassword);
+      } catch {
+        // Account may already have a password; session is established.
+      }
+      finish();
+    } catch (err) {
+      setError(authErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onResendOtp() {
+    if (busy || resendLeft > 0) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await requestCustomerOtp(registerPhone);
+      const now = Date.now();
+      setNowMs(now);
+      setResendAtMs(otpResendAvailableAt(now));
+    } catch (err) {
+      setError(authErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const ctaLabel =
+    tab === 'login'
+      ? 'Giriş yap'
+      : registerStep === 'otp'
+        ? 'Doğrula ve Üye Ol'
+        : otpEnabled
+          ? 'Doğrulama Kodu Gönder'
+          : 'Üye ol';
+
+  const onCtaPress = () => {
+    if (tab === 'login') {
+      void onLogin();
+    } else if (registerStep === 'otp') {
+      void onVerifyOtp();
+    } else {
+      void onRegister();
+    }
+  };
 
   return (
     <KeyboardAvoidingView
@@ -124,20 +237,26 @@ export default function AuthRoute() {
           <Pressable
             onPress={() => {
               haptic.light();
+              setError(null);
               setTab('login');
             }}
             style={[styles.tab, tab === 'login' && styles.tabOn]}
           >
-            <Text style={[styles.tabLabel, tab === 'login' && styles.tabLabelOn]}>Giriş</Text>
+            <Text style={[styles.tabLabel, tab === 'login' && styles.tabLabelOn]}>
+              {trUpper('Giriş')}
+            </Text>
           </Pressable>
           <Pressable
             onPress={() => {
               haptic.light();
+              setError(null);
               setTab('register');
             }}
             style={[styles.tab, tab === 'register' && styles.tabOn]}
           >
-            <Text style={[styles.tabLabel, tab === 'register' && styles.tabLabelOn]}>Kayıt</Text>
+            <Text style={[styles.tabLabel, tab === 'register' && styles.tabLabelOn]}>
+              {trUpper('Kayıt')}
+            </Text>
           </Pressable>
         </View>
 
@@ -161,10 +280,50 @@ export default function AuthRoute() {
               autoComplete="password"
             />
           </>
+        ) : registerStep === 'otp' ? (
+          <>
+            <Text style={styles.hint}>
+              {normalizePhoneInput(registerPhone)} numarasına gönderilen 6 haneli SMS doğrulama
+              kodunu girin.
+            </Text>
+            <FormField
+              label="Doğrulama Kodu"
+              value={otpCode}
+              onChangeText={(v) => setOtpCode(v.replace(/\D/g, '').slice(0, 6))}
+              keyboardType="number-pad"
+              textContentType="oneTimeCode"
+              autoComplete="sms-otp"
+              maxLength={6}
+            />
+            <View style={styles.otpActions}>
+              <Pressable
+                accessibilityRole="button"
+                disabled={resendLeft > 0 || busy}
+                onPress={() => void onResendOtp()}
+                style={styles.legalLink}
+              >
+                <Text style={[styles.forgot, resendLeft > 0 && styles.disabledText]}>
+                  {resendLeft > 0 ? `Tekrar Gönder (${resendLeft} sn)` : 'Tekrar Kod Gönder'}
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  setError(null);
+                  setRegisterStep('form');
+                }}
+                style={styles.legalLink}
+              >
+                <Text style={styles.hint}>Numarayı Değiştir</Text>
+              </Pressable>
+            </View>
+          </>
         ) : (
           <>
             <Text style={styles.hint}>
-              SMS doğrulaması bu süreçte kapalıdır (ADR-010). Telefon + şifre ile hemen üye ol.
+              {otpEnabled
+                ? 'Bilgilerini gir, telefonuna gönderilecek SMS doğrulama koduyla üyeliğini tamamla.'
+                : 'Telefon + şifre ile hemen üye ol.'}
             </Text>
             <FormField
               label="Ad"
@@ -212,7 +371,7 @@ export default function AuthRoute() {
                 onPress={() => router.push('/legal')}
                 style={styles.legalLink}
               >
-                <Text style={styles.forgot}>KVKK ve yasal metinleri incele</Text>
+                <Text style={styles.forgot}>{trUpper('KVKK ve yasal metinleri incele')}</Text>
               </Pressable>
               <View style={styles.switchRow}>
                 <Text style={styles.switchLabel}>Kampanya e-postası / bülten (isteğe bağlı)</Text>
@@ -235,11 +394,7 @@ export default function AuthRoute() {
           end={{ x: 1, y: 0 }}
           style={styles.ctaWrap}
         >
-          <MustardButton
-            label={tab === 'login' ? 'Giriş yap' : 'Üye ol'}
-            loading={busy}
-            onPress={() => void (tab === 'login' ? onLogin() : onRegister())}
-          />
+          <MustardButton label={ctaLabel} loading={busy} onPress={onCtaPress} />
         </LinearGradient>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -287,10 +442,16 @@ const styles = StyleSheet.create({
     fontFamily: fonts.jakartaBold,
     fontSize: 13,
     color: colors.ash,
-    textTransform: 'uppercase',
   },
   tabLabelOn: { color: colors.mustard },
   hint: { fontFamily: fonts.jakarta, fontSize: 13, color: colors.ash },
+  otpActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  disabledText: { opacity: 0.45 },
   switches: { gap: 10 },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   switchLabel: {
@@ -304,7 +465,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.jakartaBold,
     fontSize: 12,
     color: colors.mustard,
-    textTransform: 'uppercase',
   },
   legalLink: {
     minHeight: minTouch,

@@ -20,6 +20,11 @@ import { OpsIcon } from '../../components/ops/ops-icon';
 import { useOpsSync } from '../../components/ops/ops-sync';
 import { useOpsToast } from '../../components/ops/ops-toast';
 import { hasStaffPermission, useStaffAccess } from '../../components/ops/staff-access-context';
+import {
+  promotionsGridBase as base,
+  rolesGrid as styles,
+  rolesGridScope,
+} from '../../components/pilot/corporate-legacy-styles/roles-grid';
 import { canAssignRole } from '../../lib/access-ops';
 import { createAdminClient } from '../../lib/api';
 import { keepTabInsideDialog } from '../../lib/dialog-focus';
@@ -30,7 +35,6 @@ import {
   adminUsersSchema,
 } from '../../lib/schemas';
 import { useDeferredLoad } from '../../lib/use-deferred-load';
-import base from '../promotions/promotions.module.css';
 
 import {
   ACCESS_PAGE_MATRIX,
@@ -40,7 +44,6 @@ import {
   roleDescription,
   roleName,
 } from './role-copy';
-import styles from './roles.module.css';
 
 type Role = z.infer<typeof adminRolesSchema>['data'][number];
 type Perm = z.infer<typeof adminPermissionsSchema>['data'][number];
@@ -372,7 +375,7 @@ export default function RolesPage() {
     : [];
 
   return (
-    <main className={`${base.page} ${styles.rolesPage}`}>
+    <div className={`${base.page} ${styles.rolesPage}`} data-corporate-legacy={rolesGridScope}>
       <header className={`${base.pageHeader} ${styles.rolesHeader}`}>
         <div>
           <div className={`${base.breadcrumb} ${styles.rolesBreadcrumb}`}>
@@ -400,8 +403,8 @@ export default function RolesPage() {
           </div>
           <div className={styles.modelStats} aria-label="Yetki kataloğu özeti">
             <div>
-              <strong>{roleRows.length || '—'}</strong>
-              <span>Rol</span>
+              <strong>{systemRoles.length || '—'}</strong>
+              <span>Sistem rolü</span>
             </div>
             <div>
               <strong>{ACCESS_PAGE_MATRIX.length}</strong>
@@ -1036,6 +1039,6 @@ export default function RolesPage() {
           </section>
         </div>
       )}
-    </main>
+    </div>
   );
 }

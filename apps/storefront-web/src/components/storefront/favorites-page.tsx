@@ -133,7 +133,7 @@ export function FavoritesPage() {
               <p className="ff-empty-text">
                 Menüdeki nefis burgerler, çıtır atıştırmalıklar ve özel soslar arasında beğendiklerini kalp ikonuna tıklayarak buraya kaydedebilirsin.
               </p>
-              <Link href="/" className="ff-btn ff-btn-primary mt-2">
+              <Link href="/menu" className="ff-btn ff-btn-primary mt-2">
                 <MaterialIcon name="lunch_dining" />
                 Menüyü Keşfet
               </Link>

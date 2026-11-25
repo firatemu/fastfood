@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { adminTitleForPath } from './admin-nav';
 import { isA1Path, isA2Path, isOpsShellPath } from './admin-routes';
 import {
   CATALOG_SCOPE,
@@ -9,6 +10,12 @@ import {
   formatMinorAsMajor,
   slugFromName,
 } from './catalog-ops';
+
+describe('adminTitleForPath', () => {
+  it('derives vitrin label from canonical nav', () => {
+    expect(adminTitleForPath('/catalog/home-slides')).toBe('Vitrin Slaytları');
+  });
+});
 
 describe('ops shell paths', () => {
   it('keeps A1 golden routes distinct from catalog', () => {

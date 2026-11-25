@@ -1,0 +1,1163 @@
+/* Auto-generated from apps/admin-web/src/app/loyalty/loyalty.module.css — do not edit by hand */
+[data-corporate-legacy="loyalty"].page, [data-corporate-legacy="loyalty"] .page {
+  --surface: light-dark(#fcfcfd, #171f33);
+  --raised: light-dark(#f8f9f9, #202730);
+  --line: light-dark(#d3d6d9, #303a46);
+  --amber: var(--ff-primary);
+  width: 100%;
+  /* Full width by design — no max-width cap (A9-21). */
+  min-width: 0;
+  margin: auto;
+  padding: 24px clamp(16px, 2vw, 28px) 34px;
+  color: var(--ff-on-surface);
+  font-family: var(--ops-font-sans, Inter, sans-serif);
+}
+[data-corporate-legacy="loyalty"].pageHeader, [data-corporate-legacy="loyalty"] .pageHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 21px;
+}
+[data-corporate-legacy="loyalty"].breadcrumb, [data-corporate-legacy="loyalty"] .breadcrumb {
+  margin-bottom: 8px;
+  color: light-dark(#58636f, #9eabba);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+}
+[data-corporate-legacy="loyalty"].breadcrumb span, [data-corporate-legacy="loyalty"] .breadcrumb span {
+  margin: 0 8px;
+  color: var(--ff-on-surface-variant);
+}
+[data-corporate-legacy="loyalty"].pageHeader h1, [data-corporate-legacy="loyalty"] .pageHeader h1 {
+  margin: 0;
+  font: 28px;
+  letter-spacing: 0.025em;
+}
+[data-corporate-legacy="loyalty"].pageHeader p, [data-corporate-legacy="loyalty"] .pageHeader p {
+  margin: 8px 0 0;
+  color: light-dark(#58636f, #a7b3c0);
+  font-size: 16px;
+}
+[data-corporate-legacy="loyalty"].readOnly, [data-corporate-legacy="loyalty"] .readOnly {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 11px;
+  border: 1px solid var(--ff-keyline);
+  background: var(--ff-surface-container);
+  color: var(--ff-status-info-text);
+  font-size: 13px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+[data-corporate-legacy="loyalty"].readOnly:before, [data-corporate-legacy="loyalty"] .readOnly:before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ff-surface-container-high);
+}
+[data-corporate-legacy="loyalty"].directory, [data-corporate-legacy="loyalty"] .directory {
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+[data-corporate-legacy="loyalty"].directoryHeader, [data-corporate-legacy="loyalty"] .directoryHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  min-height: 76px;
+  padding: 13px 17px;
+  border-bottom: 1px solid var(--line);
+}
+[data-corporate-legacy="loyalty"].directoryHeader h2, [data-corporate-legacy="loyalty"] .directoryHeader h2 {
+  margin: 0;
+  font-size: 18px;
+}
+[data-corporate-legacy="loyalty"].directoryHeader p, [data-corporate-legacy="loyalty"] .directoryHeader p {
+  margin: 5px 0 0;
+  color: var(--ff-on-surface-variant);
+  font-size: 16px;
+}
+[data-corporate-legacy="loyalty"].refresh, [data-corporate-legacy="loyalty"] .refresh,
+[data-corporate-legacy="loyalty"].toolButton, [data-corporate-legacy="loyalty"] .toolButton,
+[data-corporate-legacy="loyalty"].rowAction, [data-corporate-legacy="loyalty"] .rowAction,
+[data-corporate-legacy="loyalty"].state button, [data-corporate-legacy="loyalty"] .state button {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--ff-keyline);
+  background: var(--ff-surface-container);
+  color: var(--ff-status-info-text);
+  cursor: pointer;
+  font: 700 14px var(--ops-font-sans, Inter, sans-serif);
+  white-space: nowrap;
+}
+[data-corporate-legacy="loyalty"].refresh:hover, [data-corporate-legacy="loyalty"] .refresh:hover,
+[data-corporate-legacy="loyalty"].toolButton:hover, [data-corporate-legacy="loyalty"] .toolButton:hover,
+[data-corporate-legacy="loyalty"].state button:hover, [data-corporate-legacy="loyalty"] .state button:hover {
+  border-color: var(--ff-primary-container);
+  color: var(--ff-on-surface);
+}
+[data-corporate-legacy="loyalty"].toolbar, [data-corporate-legacy="loyalty"] .toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--line);
+}
+[data-corporate-legacy="loyalty"].search, [data-corporate-legacy="loyalty"] .search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: min(370px, 100%);
+  height: 36px;
+  padding: 0 9px;
+  border: 1px solid var(--ff-keyline);
+  background: var(--ff-surface-container-low);
+  color: var(--ff-on-surface-variant);
+}
+[data-corporate-legacy="loyalty"].search:focus-within, [data-corporate-legacy="loyalty"] .search:focus-within {
+  border-color: var(--ops-amber-border);
+  box-shadow: 0 0 0 2px light-dark(rgba(27, 42, 49, 0.035), rgba(254, 179, 0, 0.125));
+}
+[data-corporate-legacy="loyalty"].search > span, [data-corporate-legacy="loyalty"] .search > span {
+  font-size: 18px;
+}
+[data-corporate-legacy="loyalty"].search input, [data-corporate-legacy="loyalty"] .search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: light-dark(#2e6084, #e7eef3);
+  font: 16px var(--ops-font-sans, Inter, sans-serif);
+}
+[data-corporate-legacy="loyalty"].search input::placeholder, [data-corporate-legacy="loyalty"] .search input::placeholder {
+  color: light-dark(#58626f, #8392a4);
+}
+[data-corporate-legacy="loyalty"].search button, [data-corporate-legacy="loyalty"] .search button {
+  border: 0;
+  background: transparent;
+  color: var(--ff-on-surface);
+  cursor: pointer;
+  font-size: 18px;
+}
+[data-corporate-legacy="loyalty"].columnMenu, [data-corporate-legacy="loyalty"] .columnMenu {
+  position: relative;
+}
+[data-corporate-legacy="loyalty"].columnPanel, [data-corporate-legacy="loyalty"] .columnPanel {
+  position: absolute;
+  z-index: 9;
+  top: calc(100% + 5px);
+  right: 0;
+  display: grid;
+  min-width: 170px;
+  padding: 5px;
+  border: 1px solid var(--ff-keyline);
+  background: var(--ff-surface-container);
+  box-shadow: 0 18px 30px light-dark(rgba(27, 42, 49, 0.168), rgba(0, 0, 0, 0.6));
+}
+[data-corporate-legacy="loyalty"].columnPanel label, [data-corporate-legacy="loyalty"] .columnPanel label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px;
+  color: var(--ff-on-surface);
+  font-size: 14px;
+  cursor: pointer;
+}
+[data-corporate-legacy="loyalty"].columnPanel label:hover, [data-corporate-legacy="loyalty"] .columnPanel label:hover {
+  background: var(--ff-surface-container-high);
+}
+[data-corporate-legacy="loyalty"].columnPanel input, [data-corporate-legacy="loyalty"] .columnPanel input {
+  accent-color: var(--amber);
+}
+[data-corporate-legacy="loyalty"].filters, [data-corporate-legacy="loyalty"] .filters {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 45px;
+  padding: 7px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--ff-surface-container-low);
+  color: var(--ff-on-surface-variant);
+  font-size: 13px;
+}
+[data-corporate-legacy="loyalty"].filters > span:first-child, [data-corporate-legacy="loyalty"] .filters > span:first-child {
+  margin-right: 8px;
+}
+[data-corporate-legacy="loyalty"].filter, [data-corporate-legacy="loyalty"] .filter,
+[data-corporate-legacy="loyalty"].filterSelected, [data-corporate-legacy="loyalty"] .filterSelected {
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: light-dark(#24292e, #b5c0cc);
+  cursor: pointer;
+  font: 700 13px var(--ops-font-sans, Inter, sans-serif);
+}
+[data-corporate-legacy="loyalty"].filter:hover, [data-corporate-legacy="loyalty"] .filter:hover {
+  color: var(--ff-on-surface);
+}
+[data-corporate-legacy="loyalty"].filterSelected, [data-corporate-legacy="loyalty"] .filterSelected {
+  border-color: light-dark(#d6ba8a, #715628);
+  background: light-dark(#f4f2ee, #604e2e);
+  color: var(--ff-primary);
+}
+[data-corporate-legacy="loyalty"].count, [data-corporate-legacy="loyalty"] .count {
+  margin-left: auto;
+  color: light-dark(#58636f, #abbac9);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
+}
+[data-corporate-legacy="loyalty"].tableScroll, [data-corporate-legacy="loyalty"] .tableScroll {
+  min-height: 155px;
+  overflow: auto;
+  scrollbar-color: light-dark(#3f4750, #526071) light-dark(#1b1e22, #1a2028);
+  scrollbar-width: thin;
+}
+[data-corporate-legacy="loyalty"].table, [data-corporate-legacy="loyalty"] .table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+[data-corporate-legacy="loyalty"].table th, [data-corporate-legacy="loyalty"] .table th {
+  height: 39px;
+  padding: 0 13px;
+  border-bottom: 1px solid var(--ff-keyline);
+  background: var(--ff-surface-container);
+  color: light-dark(#58636f, #aab9c9);
+  font-size: 14px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+[data-corporate-legacy="loyalty"].table th:first-child, [data-corporate-legacy="loyalty"] .table th:first-child,
+[data-corporate-legacy="loyalty"].table td:first-child, [data-corporate-legacy="loyalty"] .table td:first-child {
+  padding-left: 18px;
+}
+[data-corporate-legacy="loyalty"].table td, [data-corporate-legacy="loyalty"] .table td {
+  height: 64px;
+  padding: 8px 13px;
+  border-bottom: 1px solid var(--ff-keyline);
+  background: light-dark(#fcfcfd, #192129);
+  color: light-dark(#2e5c84, #dbe4ec);
+  font-size: 16px;
+  transition: background 0.12s;
+}
+[data-corporate-legacy="loyalty"].table tbody tr:nth-child(even) td, [data-corporate-legacy="loyalty"] .table tbody tr:nth-child(even) td {
+  background: light-dark(#eef1f4, #151d25);
+}
+[data-corporate-legacy="loyalty"].table tbody tr:hover td, [data-corporate-legacy="loyalty"] .table tbody tr:hover td,
+[data-corporate-legacy="loyalty"].table tbody tr:focus-visible td, [data-corporate-legacy="loyalty"] .table tbody tr:focus-visible td {
+  background: var(--ff-surface-container-high);
+}
+[data-corporate-legacy="loyalty"].table tbody tr, [data-corporate-legacy="loyalty"] .table tbody tr {
+  cursor: pointer;
+}
+[data-corporate-legacy="loyalty"].table tbody tr:last-child td, [data-corporate-legacy="loyalty"] .table tbody tr:last-child td {
+  border-bottom: 0;
+}
+[data-corporate-legacy="loyalty"].table tbody tr:focus-visible, [data-corporate-legacy="loyalty"] .table tbody tr:focus-visible {
+  outline: 2px solid var(--ops-amber-border);
+  outline-offset: -2px;
+}
+[data-corporate-legacy="loyalty"].sortButton, [data-corporate-legacy="loyalty"] .sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+[data-corporate-legacy="loyalty"].sortButton:disabled, [data-corporate-legacy="loyalty"] .sortButton:disabled {
+  cursor: default;
+}
+[data-corporate-legacy="loyalty"].sortButton:not(:disabled):hover, [data-corporate-legacy="loyalty"] .sortButton:not(:disabled):hover {
+  color: var(--ff-primary);
+}
+[data-corporate-legacy="loyalty"].sortButton span, [data-corporate-legacy="loyalty"] .sortButton span {
+  color: var(--ff-on-surface-variant);
+  font-size: 14px;
+}
+[data-corporate-legacy="loyalty"].identity, [data-corporate-legacy="loyalty"] .identity {
+  display: flex;
+  min-width: 190px;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ff-on-surface);
+  text-align: left;
+  cursor: pointer;
+}
+[data-corporate-legacy="loyalty"].identity > span:last-child, [data-corporate-legacy="loyalty"] .identity > span:last-child {
+  display: grid;
+  gap: 4px;
+}
+[data-corporate-legacy="loyalty"].identity strong, [data-corporate-legacy="loyalty"] .identity strong {
+  font-size: 13px;
+}
+[data-corporate-legacy="loyalty"].identity small, [data-corporate-legacy="loyalty"] .identity small {
+  color: light-dark(#58636f, #92a2b3);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
+}
+[data-corporate-legacy="loyalty"].identity:hover strong, [data-corporate-legacy="loyalty"] .identity:hover strong {
+  color: var(--ff-primary);
+}
+[data-corporate-legacy="loyalty"].avatar, [data-corporate-legacy="loyalty"] .avatar {
+  display: grid;
+  width: 35px;
+  height: 35px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--ff-primary-container);
+  background: light-dark(#f4f2ee, #352a1a);
+  color: var(--ff-primary);
+  font: 700 13px var(--ops-font-sans, Inter, sans-serif);
+}
+[data-corporate-legacy="loyalty"].contact, [data-corporate-legacy="loyalty"] .contact {
+  color: var(--ff-status-info-text);
+  white-space: nowrap;
+}
+[data-corporate-legacy="loyalty"].date, [data-corporate-legacy="loyalty"] .date {
+  color: var(--ff-on-surface-variant);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  white-space: nowrap;
+}
+[data-corporate-legacy="loyalty"].badge, [data-corporate-legacy="loyalty"] .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border: 1px solid light-dark(#d3d6d9, #4f5b67);
+  background: light-dark(#f3f4f4, #27313b);
+  color: light-dark(#24292e, #c0cdda);
+  font-size: 14px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+[data-corporate-legacy="loyalty"].badge i, [data-corporate-legacy="loyalty"] .badge i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+[data-corporate-legacy="loyalty"].active, [data-corporate-legacy="loyalty"] .active {
+  border-color: var(--ff-keyline);
+  background: var(--ff-surface-container-high);
+  color: light-dark(#2e844d, #ade0bf);
+}
+[data-corporate-legacy="loyalty"].waiting, [data-corporate-legacy="loyalty"] .waiting {
+  border-color: var(--ff-primary-container);
+  background: var(--ff-surface-container-high);
+  color: light-dark(#977416, #edd083);
+}
+[data-corporate-legacy="loyalty"].mutedBadge, [data-corporate-legacy="loyalty"] .mutedBadge {
+  border-color: var(--ff-keyline);
+  background: var(--ff-surface-container);
+  color: var(--ff-status-critical-text);
+}
+[data-corporate-legacy="loyalty"].rowAction, [data-corporate-legacy="loyalty"] .rowAction {
+  min-height: 28px;
+  border-color: transparent;
+  background: transparent;
+  color: light-dark(#24292e, #b6c7d5);
+}
+[data-corporate-legacy="loyalty"].rowAction:hover, [data-corporate-legacy="loyalty"] .rowAction:hover {
+  border-color: var(--ff-primary-container);
+  background: var(--ff-surface-container-high);
+  color: var(--ff-primary);
+}
+[data-corporate-legacy="loyalty"].state, [data-corporate-legacy="loyalty"] .state {
+  display: grid;
+  min-height: 160px;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 22px;
+  color: var(--ff-on-surface-variant);
+  text-align: center;
+  font-size: 13px;
+}
+[data-corporate-legacy="loyalty"].state strong, [data-corporate-legacy="loyalty"] .state strong {
+  color: var(--ff-on-surface);
+  font-size: 14px;
+}
+[data-corporate-legacy="loyalty"].state small, [data-corporate-legacy="loyalty"] .state small {
+  color: var(--ff-on-surface-variant);
+}
+[data-corporate-legacy="loyalty"].state button, [data-corporate-legacy="loyalty"] .state button {
+  min-height: 31px;
+}
+[data-corporate-legacy="loyalty"].footer, [data-corporate-legacy="loyalty"] .footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 50px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--ff-on-surface-variant);
+  font-size: 13px;
+}
+[data-corporate-legacy="loyalty"].footer > div, [data-corporate-legacy="loyalty"] .footer > div,
+[data-corporate-legacy="loyalty"].footer label, [data-corporate-legacy="loyalty"] .footer label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+[data-corporate-legacy="loyalty"].footer select, [data-corporate-legacy="loyalty"] .footer select,
+[data-corporate-legacy="loyalty"].footer button, [data-corporate-legacy="loyalty"] .footer button {
+  height: 28px;
+  border: 1px solid var(--ff-keyline);
+  background: var(--ff-surface-container);
+  color: var(--ff-on-surface);
+  cursor: pointer;
+}
+[data-corporate-legacy="loyalty"].footer select, [data-corporate-legacy="loyalty"] .footer select {
+  padding: 0 8px;
+}
+[data-corporate-legacy="loyalty"].footer button, [data-corporate-legacy="loyalty"] .footer button {
+  width: 28px;
+  font-size: 18px;
+}
+[data-corporate-legacy="loyalty"].footer button:disabled, [data-corporate-legacy="loyalty"] .footer button:disabled {
+  opacity: 0.37;
+  cursor: not-allowed;
+}
+[data-corporate-legacy="loyalty"].directLookup, [data-corporate-legacy="loyalty"] .directLookup {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding: 13px 16px;
+  border: 1px solid var(--ff-keyline);
+  background: var(--ff-surface-container);
+}
+[data-corporate-legacy="loyalty"].directLookup > div, [data-corporate-legacy="loyalty"] .directLookup > div {
+  display: grid;
+  gap: 3px;
+  margin-right: auto;
+}
+[data-corporate-legacy="loyalty"].directLookup strong, [data-corporate-legacy="loyalty"] .directLookup strong {
+  font-size: 13px;
+}
+[data-corporate-legacy="loyalty"].directLookup span, [data-corporate-legacy="loyalty"] .directLookup span {
+  color: var(--ff-on-surface-variant);
+  font-size: 13px;
+}
+[data-corporate-legacy="loyalty"].directLookup label, [data-corporate-legacy="loyalty"] .directLookup label {
+  flex: 0 1 270px;
+}
+[data-corporate-legacy="loyalty"].directLookup input, [data-corporate-legacy="loyalty"] .directLookup input {
+  width: 100%;
+  height: 35px;
+  padding: 0 9px;
+  border: 1px solid var(--ff-keyline);
+  outline: 0;
+  background: var(--ff-surface-container-low);
+  color: var(--ff-status-info-text);
+  font: 16px var(--ops-font-mono, 'JetBrains Mono', monospace);
+}
+[data-corporate-legacy="loyalty"].directLookup input:focus, [data-corporate-legacy="loyalty"] .directLookup input:focus {
+  border-color: var(--ops-amber-border);
+}
+[data-corporate-legacy="loyalty"].directLookup > button, [data-corporate-legacy="loyalty"] .directLookup > button {
+  height: 35px;
+  padding: 0 12px;
+  border: 1px solid var(--ff-primary-container);
+  background: var(--ff-surface-container-high);
+  color: var(--ff-primary);
+  cursor: pointer;
+  font: 700 14px var(--ops-font-sans, Inter, sans-serif);
+}
+[data-corporate-legacy="loyalty"].directLookup > button:hover, [data-corporate-legacy="loyalty"] .directLookup > button:hover {
+  background: var(--ff-surface-container-high);
+}
+[data-corporate-legacy="loyalty"].directLookup p, [data-corporate-legacy="loyalty"] .directLookup p {
+  width: 100%;
+  margin: 0;
+  color: var(--ff-status-critical-text);
+  font-size: 16px;
+}
+[data-corporate-legacy="loyalty"].srOnly, [data-corporate-legacy="loyalty"] .srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+[data-corporate-legacy="loyalty"].overlay, [data-corporate-legacy="loyalty"] .overlay {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: light-dark(rgba(236, 239, 244, 0.839), rgba(5, 8, 12, 0.839));
+  backdrop-filter: blur(3px);
+}
+[data-corporate-legacy="loyalty"].dialog, [data-corporate-legacy="loyalty"] .dialog {
+  display: flex;
+  width: min(720px, 100%);
+  max-height: min(80vh, 680px);
+  flex-direction: column;
+  outline: 0;
+  border: 1px solid light-dark(#d3d6d9, #536071);
+  background: light-dark(#fcfcfd, #192029);
+  box-shadow: 0 30px 90px light-dark(rgba(27, 42, 49, 0.18), rgba(0, 0, 0, 0.733));
+}
+[data-corporate-legacy="loyalty"].dialogHeader, [data-corporate-legacy="loyalty"] .dialogHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid light-dark(#d3d6d9, #394451);
+  background: var(--ff-surface-container);
+}
+[data-corporate-legacy="loyalty"].clubMark, [data-corporate-legacy="loyalty"] .clubMark {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--ff-primary-container);
+  background: light-dark(#f6f1ec, #6b4b24);
+  color: var(--ff-primary);
+  font: 800 18px var(--ff-font-headline);
+}
+[data-corporate-legacy="loyalty"].dialogHeader > div:nth-child(2), [data-corporate-legacy="loyalty"] .dialogHeader > div:nth-child(2) {
+  min-width: 0;
+}
+[data-corporate-legacy="loyalty"].dialogHeader > div:nth-child(2) > span, [data-corporate-legacy="loyalty"] .dialogHeader > div:nth-child(2) > span {
+  color: var(--ff-status-warn-text);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+[data-corporate-legacy="loyalty"].dialogHeader h2, [data-corporate-legacy="loyalty"] .dialogHeader h2 {
+  overflow: hidden;
+  margin: 4px 0 0;
+  color: var(--ff-on-surface);
+  font: 800 18px var(--ff-font-headline);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-corporate-legacy="loyalty"].dialogHeader p, [data-corporate-legacy="loyalty"] .dialogHeader p {
+  overflow: hidden;
+  margin: 3px 0 0;
+  color: var(--ff-on-surface-variant);
+  font: 16px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  text-overflow: ellipsis;
+}
+[data-corporate-legacy="loyalty"].close, [data-corporate-legacy="loyalty"] .close {
+  align-self: start;
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: var(--ff-on-surface);
+  cursor: pointer;
+  font-size: 18px;
+}
+[data-corporate-legacy="loyalty"].close:hover, [data-corporate-legacy="loyalty"] .close:hover {
+  color: var(--ff-on-surface);
+}
+[data-corporate-legacy="loyalty"].dialogBody, [data-corporate-legacy="loyalty"] .dialogBody {
+  min-height: 0;
+  overflow: auto;
+  padding: 13px 16px 16px;
+  scrollbar-color: light-dark(#3f4750, #526173) light-dark(#1b1e22, #1c242e);
+  scrollbar-width: thin;
+}
+[data-corporate-legacy="loyalty"].clubHero, [data-corporate-legacy="loyalty"] .clubHero {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 1px;
+  border: 1px solid var(--ff-primary-container);
+  background: var(--ff-surface-container-high);
+}
+[data-corporate-legacy="loyalty"].clubHero > div, [data-corporate-legacy="loyalty"] .clubHero > div {
+  display: grid;
+  align-content: start;
+  padding: 9px 14px;
+  background: var(--ff-surface-container);
+}
+[data-corporate-legacy="loyalty"].clubHero .balance, [data-corporate-legacy="loyalty"] .clubHero .balance {
+  background: var(--ff-surface-container-low);
+}
+[data-corporate-legacy="loyalty"].clubHero span, [data-corporate-legacy="loyalty"] .clubHero span {
+  color: var(--ff-status-warn-text);
+  font-size: 13px;
+  font-weight: 800;
+}
+[data-corporate-legacy="loyalty"].clubHero strong, [data-corporate-legacy="loyalty"] .clubHero strong {
+  margin-top: 4px;
+  color: var(--ff-primary);
+  font: 700 18px var(--ops-font-mono, 'JetBrains Mono', monospace);
+}
+[data-corporate-legacy="loyalty"].clubHero small, [data-corporate-legacy="loyalty"] .clubHero small {
+  margin-top: 2px;
+  color: var(--ff-on-surface-variant);
+  font-size: 13px;
+}
+[data-corporate-legacy="loyalty"].tier strong, [data-corporate-legacy="loyalty"] .tier strong {
+  font: 800 18px var(--ff-font-headline);
+  letter-spacing: 0.02em;
+}
+[data-corporate-legacy="loyalty"].progress, [data-corporate-legacy="loyalty"] .progress {
+  height: 5px;
+  margin-top: 6px;
+  background: var(--ff-surface-container-low);
+}
+[data-corporate-legacy="loyalty"].progress i, [data-corporate-legacy="loyalty"] .progress i {
+  display: block;
+  height: 100%;
+  background: var(--ff-primary-container);
+}
+[data-corporate-legacy="loyalty"].explainer, [data-corporate-legacy="loyalty"] .explainer {
+  margin: 8px 0 12px;
+  color: light-dark(#58646f, #a8b7c5);
+  font-size: 13px;
+  line-height: 1.5;
+}
+[data-corporate-legacy="loyalty"].welcome, [data-corporate-legacy="loyalty"] .welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 8px 12px;
+  border: 1px solid var(--ff-keyline);
+  background: var(--ff-surface-container);
+}
+[data-corporate-legacy="loyalty"].welcome > div, [data-corporate-legacy="loyalty"] .welcome > div {
+  display: grid;
+  gap: 2px;
+}
+[data-corporate-legacy="loyalty"].welcome > div > span, [data-corporate-legacy="loyalty"] .welcome > div > span {
+  color: var(--ff-on-surface-variant);
+  font-size: 13px;
+}
+[data-corporate-legacy="loyalty"].welcome strong, [data-corporate-legacy="loyalty"] .welcome strong {
+  font-size: 14px;
+}
+[data-corporate-legacy="loyalty"].welcome small, [data-corporate-legacy="loyalty"] .welcome small {
+  color: var(--ff-on-surface-variant);
+  font-size: 13px;
+}
+[data-corporate-legacy="loyalty"].welcome > span, [data-corporate-legacy="loyalty"] .welcome > span {
+  padding: 6px 9px;
+  border: 1px solid var(--ff-primary-container);
+  background: var(--ff-surface-container-high);
+  color: var(--ff-primary);
+  font: 700 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  white-space: nowrap;
+}
+[data-corporate-legacy="loyalty"].ledger, [data-corporate-legacy="loyalty"] .ledger {
+  margin-top: 13px;
+  border: 1px solid var(--line);
+}
+[data-corporate-legacy="loyalty"].ledger > header, [data-corporate-legacy="loyalty"] .ledger > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 13px;
+  border-bottom: 1px solid var(--line);
+}
+[data-corporate-legacy="loyalty"].ledger h3, [data-corporate-legacy="loyalty"] .ledger h3 {
+  margin: 0;
+  font-size: 18px;
+}
+[data-corporate-legacy="loyalty"].ledger header p, [data-corporate-legacy="loyalty"] .ledger header p {
+  margin: 4px 0 0;
+  color: var(--ff-on-surface-variant);
+  font-size: 16px;
+}
+[data-corporate-legacy="loyalty"].ledger header > span, [data-corporate-legacy="loyalty"] .ledger header > span {
+  color: var(--ff-status-info-text);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
+}
+[data-corporate-legacy="loyalty"].ledgerTools, [data-corporate-legacy="loyalty"] .ledgerTools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--line);
+}
+[data-corporate-legacy="loyalty"].ledgerTools .search, [data-corporate-legacy="loyalty"] .ledgerTools .search {
+  width: min(320px, 100%);
+  height: 32px;
+}
+[data-corporate-legacy="loyalty"].ledgerTools select, [data-corporate-legacy="loyalty"] .ledgerTools select {
+  height: 32px;
+  min-width: 138px;
+  padding: 0 8px;
+  border: 1px solid var(--ff-keyline);
+  background: var(--ff-surface-container);
+  color: var(--ff-on-surface);
+  font-size: 16px;
+}
+[data-corporate-legacy="loyalty"].ledger .tableScroll, [data-corporate-legacy="loyalty"] .ledger .tableScroll {
+  min-height: 0;
+}
+[data-corporate-legacy="loyalty"].ledger .table td, [data-corporate-legacy="loyalty"] .ledger .table td {
+  height: 42px;
+}
+[data-corporate-legacy="loyalty"].ledger .table th, [data-corporate-legacy="loyalty"] .ledger .table th {
+  height: 34px;
+}
+[data-corporate-legacy="loyalty"].ledger .footer, [data-corporate-legacy="loyalty"] .ledger .footer {
+  min-height: 39px;
+  padding: 5px 12px;
+}
+[data-corporate-legacy="loyalty"].ledgerEmpty, [data-corporate-legacy="loyalty"] .ledgerEmpty {
+  padding: 25px;
+  color: light-dark(#58646f, #a6b6c5);
+  text-align: center;
+  font-size: 13px;
+}
+[data-corporate-legacy="loyalty"].activityType, [data-corporate-legacy="loyalty"] .activityType {
+  color: var(--ff-on-surface-variant);
+  font-weight: 700;
+}
+[data-corporate-legacy="loyalty"].delta, [data-corporate-legacy="loyalty"] .delta {
+  font: 700 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  white-space: nowrap;
+}
+[data-corporate-legacy="loyalty"].positive, [data-corporate-legacy="loyalty"] .positive {
+  color: light-dark(#2e844b, #b3e0c2);
+}
+[data-corporate-legacy="loyalty"].negative, [data-corporate-legacy="loyalty"] .negative {
+  color: light-dark(#9a3319, #f1b7a8);
+}
+[data-corporate-legacy="loyalty"].warning, [data-corporate-legacy="loyalty"] .warning {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid light-dark(#d0b890, #755b31);
+  background: light-dark(#f4f1ee, #342a1d);
+  color: light-dark(#996f14, #f0d08c);
+  font-size: 13px;
+}
+[data-corporate-legacy="loyalty"].dialogFooter, [data-corporate-legacy="loyalty"] .dialogFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 16px;
+  border-top: 1px solid light-dark(#d3d6d9, #394451);
+  background: var(--ff-surface-container);
+}
+[data-corporate-legacy="loyalty"].dialogFooter a, [data-corporate-legacy="loyalty"] .dialogFooter a {
+  color: var(--ff-status-info-text);
+  font-size: 13px;
+  text-decoration: none;
+}
+[data-corporate-legacy="loyalty"].dialogFooter a:hover, [data-corporate-legacy="loyalty"] .dialogFooter a:hover {
+  color: var(--ff-primary);
+}
+[data-corporate-legacy="loyalty"].dialogFooter button, [data-corporate-legacy="loyalty"] .dialogFooter button {
+  min-height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--ff-keyline);
+  background: var(--ff-surface-container-high);
+  color: var(--ff-status-info-text);
+  cursor: pointer;
+  font: 700 14px var(--ops-font-sans, Inter, sans-serif);
+}
+[data-corporate-legacy="loyalty"].dialogFooter button:hover, [data-corporate-legacy="loyalty"] .dialogFooter button:hover {
+  border-color: var(--ff-keyline);
+}
+[data-corporate-legacy="loyalty"].page button:focus-visible, [data-corporate-legacy="loyalty"] .page button:focus-visible,
+[data-corporate-legacy="loyalty"].page a:focus-visible, [data-corporate-legacy="loyalty"] .page a:focus-visible,
+[data-corporate-legacy="loyalty"].page input:focus-visible, [data-corporate-legacy="loyalty"] .page input:focus-visible,
+[data-corporate-legacy="loyalty"].page select:focus-visible, [data-corporate-legacy="loyalty"] .page select:focus-visible {
+  outline: 2px solid var(--ff-primary-container);
+  outline-offset: 2px;
+}
+@media (max-width: 850px) {
+  [data-corporate-legacy="loyalty"].table, [data-corporate-legacy="loyalty"] .table {
+    min-width: 720px;
+  }
+  [data-corporate-legacy="loyalty"].ledger .table, [data-corporate-legacy="loyalty"] .ledger .table {
+    min-width: 600px;
+  }
+  [data-corporate-legacy="loyalty"].clubHero, [data-corporate-legacy="loyalty"] .clubHero {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 620px) {
+  [data-corporate-legacy="loyalty"].page, [data-corporate-legacy="loyalty"] .page {
+    padding: 20px 13px 30px;
+  }
+  [data-corporate-legacy="loyalty"].pageHeader, [data-corporate-legacy="loyalty"] .pageHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  [data-corporate-legacy="loyalty"].directoryHeader, [data-corporate-legacy="loyalty"] .directoryHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  [data-corporate-legacy="loyalty"].toolbar, [data-corporate-legacy="loyalty"] .toolbar {
+    padding: 10px;
+  }
+  [data-corporate-legacy="loyalty"].search, [data-corporate-legacy="loyalty"] .search {
+    flex: 1;
+  }
+  [data-corporate-legacy="loyalty"].filters, [data-corporate-legacy="loyalty"] .filters {
+    flex-wrap: wrap;
+  }
+  [data-corporate-legacy="loyalty"].count, [data-corporate-legacy="loyalty"] .count {
+    width: 100%;
+    margin: 4px 0 0;
+  }
+  [data-corporate-legacy="loyalty"].directLookup, [data-corporate-legacy="loyalty"] .directLookup {
+    align-items: stretch;
+  }
+  [data-corporate-legacy="loyalty"].directLookup label, [data-corporate-legacy="loyalty"] .directLookup label {
+    flex: 1 1 100%;
+  }
+  [data-corporate-legacy="loyalty"].directLookup > button, [data-corporate-legacy="loyalty"] .directLookup > button {
+    width: 100%;
+  }
+  [data-corporate-legacy="loyalty"].overlay, [data-corporate-legacy="loyalty"] .overlay {
+    padding: 7px;
+  }
+  [data-corporate-legacy="loyalty"].dialog, [data-corporate-legacy="loyalty"] .dialog {
+    max-height: calc(100dvh - 14px);
+  }
+  [data-corporate-legacy="loyalty"].dialogHeader, [data-corporate-legacy="loyalty"] .dialogHeader,
+  [data-corporate-legacy="loyalty"].dialogBody, [data-corporate-legacy="loyalty"] .dialogBody,
+  [data-corporate-legacy="loyalty"].dialogFooter, [data-corporate-legacy="loyalty"] .dialogFooter {
+    padding: 10px 12px;
+  }
+  [data-corporate-legacy="loyalty"].clubMark, [data-corporate-legacy="loyalty"] .clubMark {
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+  }
+  [data-corporate-legacy="loyalty"].dialogHeader h2, [data-corporate-legacy="loyalty"] .dialogHeader h2 {
+    font-size: 18px;
+  }
+  [data-corporate-legacy="loyalty"].clubHero, [data-corporate-legacy="loyalty"] .clubHero {
+    grid-template-columns: 1fr;
+  }
+  [data-corporate-legacy="loyalty"].welcome, [data-corporate-legacy="loyalty"] .welcome {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  [data-corporate-legacy="loyalty"].ledgerTools, [data-corporate-legacy="loyalty"] .ledgerTools {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  [data-corporate-legacy="loyalty"].ledgerTools .search, [data-corporate-legacy="loyalty"] .ledgerTools .search {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-corporate-legacy="loyalty"].table td, [data-corporate-legacy="loyalty"] .table td {
+    transition: none;
+  }
+}
+
+/* @block:navy-a8-shared */
+/* ==========================================================================
+   FASTFOOD Admin — Navy list-page language (ADR-019, phase A8)
+
+   These screens have no frame in the design set, so this block carries the
+   list-page grammar established by the catalog screens in A7: label-role
+   headers, divide-y rows instead of zebra, mono identifiers, `surface-container
+   -low` panels with `shadow-sm`, and a 2px/4px/8px/12px shape scale.
+
+   Class names differ per module (`gridPanel` vs `panel`, `sortMark` vs
+   `sortIndicator`, ...), so the block is applied with **selector-level
+   pruning**: a selector is emitted only if that stylesheet defines it.
+   ========================================================================== */
+/* --- page shell --- */
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].pageHeader h1, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .pageHeader h1 {
+  font-family: var(--ff-font-headline);
+  font-size: var(--ff-text-headline-xl);
+  font-weight: var(--ff-weight-headline-xl);
+  line-height: var(--ff-leading-headline-xl);
+  letter-spacing: var(--ff-tracking-headline-xl);
+  text-transform: none;
+  color: var(--ff-on-surface);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].pageHeader p, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .pageHeader p {
+  font: 400 16px/18px var(--ff-font-body);
+  color: var(--ff-on-surface-variant);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].breadcrumb, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .breadcrumb {
+  font: 500 13px/14px var(--ff-font-label);
+  letter-spacing: 0.03em;
+  color: var(--ff-on-surface-variant);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].dialogHeader, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .dialogHeader {
+  font-family: var(--ff-font-headline);
+  font-size: var(--ff-text-headline-sm);
+  font-weight: 600;
+  line-height: var(--ff-leading-headline-sm);
+  color: var(--ff-on-surface);
+}
+
+/* --- panel --- */
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].footer, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .footer {
+  padding: var(--ff-space-md);
+  border-bottom: 1px solid var(--ff-keyline);
+}
+
+/* --- search well --- */
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].search, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .search {
+  background: var(--ff-surface-container-lowest);
+  border-color: var(--ff-keyline);
+  border-radius: var(--ff-radius-lg);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].search:focus-within, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .search:focus-within {
+  border-color: var(--ff-primary-container);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].search input, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .search input {
+  font: 400 16px/16px var(--ff-font-body);
+  color: var(--ff-on-surface);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].search input::placeholder, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .search input::placeholder {
+  color: var(--ff-on-surface-variant);
+}
+
+/* --- filter chips / segmented control --- */
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].filter, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .filter {
+  font: 500 13px/18px var(--ff-font-label);
+  letter-spacing: 0.04em;
+  border-radius: var(--ff-radius-lg);
+  padding: 4px var(--ff-space-sm);
+  color: var(--ff-on-surface-variant);
+  border: 1px solid transparent;
+  background: transparent;
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].filterSelected, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .filterSelected {
+  background: var(--ff-primary-container);
+  border-color: var(--ff-primary-container);
+  color: var(--ff-on-primary-container);
+  font-weight: 700;
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].count, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .count {
+  font: 500 13px/18px var(--ff-font-label);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ff-on-surface-variant);
+}
+
+/* --- table: label header, divide-y, no zebra --- */
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].table th, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .table th {
+  background: var(--ff-surface-container-low);
+  border-bottom-color: var(--ff-keyline);
+  color: var(--ff-on-surface-variant);
+  font: 500 14px/14px var(--ff-font-label);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].table th:first-child, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .table th:first-child,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].table td:first-child, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .table td:first-child {
+  background: var(--ff-surface-container-low);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].table td, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .table td {
+  background: var(--ff-surface-container-low);
+  border-bottom-color: var(--ff-surface-container-high);
+  color: var(--ff-on-surface);
+  font: 400 16px/16px var(--ff-font-body);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].table tbody tr:nth-child(even) td, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .table tbody tr:nth-child(even) td,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].table tbody tr:nth-child(2n) td, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .table tbody tr:nth-child(2n) td {
+  background: var(--ff-surface-container-low);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].table tbody tr:hover td, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .table tbody tr:hover td {
+  background: var(--ff-surface-container);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].table tbody tr:last-child td, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].tableScroll, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .tableScroll {
+  background: var(--ff-surface-container-low);
+  border-color: var(--ff-keyline);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].sortButton, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .sortButton {
+  font: 500 14px/14px var(--ff-font-label);
+  letter-spacing: 0.03em;
+  color: inherit;
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].sortButton:hover, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .sortButton:hover {
+  color: var(--ff-primary-container);
+}
+
+/* --- identity columns --- */
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].identity strong, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .identity strong {
+  font-family: var(--ff-font-headline);
+  font-size: var(--ff-text-headline-sm);
+  font-weight: 600;
+  line-height: var(--ff-leading-headline-sm);
+  color: var(--ff-on-surface);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].identity small, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .identity small {
+  font: 500 13px/18px var(--ff-font-label);
+  letter-spacing: 0.04em;
+  color: var(--ff-on-surface-variant);
+}
+
+/* --- mono identifier columns --- */
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].balance, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .balance,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].delta, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .delta {
+  font-family: var(--ff-font-label);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].balance, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .balance {
+  font-size: var(--ff-text-label-lg);
+  font-weight: 600;
+  color: var(--ff-on-surface);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].positive, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .positive,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].active, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .active {
+  color: var(--ff-tertiary);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].negative, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .negative,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].waiting, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .waiting {
+  color: var(--ff-on-surface-variant);
+}
+
+/* --- status + scope badges --- */
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].badge, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .badge {
+  font: 600 14px/19px var(--ff-font-label);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: var(--ff-radius-lg);
+  background: var(--ff-status-ready-wash);
+  color: var(--ff-tertiary);
+  border: 1px solid var(--ff-status-ready-border);
+}
+
+/* --- buttons --- */
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].toolButton, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .toolButton,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].rowAction, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .rowAction {
+  min-height: 32px;
+  padding: 0 var(--ff-space-sm);
+  border-radius: var(--ff-radius-lg);
+  border: 1px solid var(--ff-keyline);
+  background: var(--ff-surface-container-high);
+  color: var(--ff-on-surface-variant);
+  font: 500 14px/16px var(--ff-font-body);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].toolbar, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .toolbar {
+  background: var(--ff-surface-container-high);
+  border-color: var(--ff-keyline);
+  border-radius: var(--ff-radius-lg);
+}
+
+/* --- forms --- */
+
+/* --- notices, states, overlays --- */
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].warning, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .warning,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].explainer, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .explainer {
+  font: 500 13px/14px var(--ff-font-body);
+  padding: var(--ff-space-sm) var(--ff-space-md);
+  border-radius: var(--ff-radius-lg);
+  border: 1px solid var(--ff-keyline);
+  background: var(--ff-surface-container-high);
+  color: var(--ff-on-surface-variant);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].warning, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .warning {
+  background: var(--ff-accent-wash);
+  border-color: var(--ff-status-warn-border);
+  color: var(--ff-primary-container);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].ledgerEmpty, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .ledgerEmpty {
+  background: var(--ff-surface-container-low);
+  border: 0;
+  border-radius: var(--ff-radius-xl);
+  box-shadow: var(--ff-shadow-surface);
+  color: var(--ff-on-surface-variant);
+  font: 400 13px/18px var(--ff-font-body);
+}
+
+/* --- dialogs --- */
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].dialog, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .dialog {
+  background: var(--ff-surface-container-high);
+  border: 1px solid var(--ff-keyline);
+  border-radius: var(--ff-radius-xl);
+  box-shadow: var(--ff-shadow-overlay);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].dialogHeader, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .dialogHeader {
+  padding: var(--ff-space-md);
+  border-bottom: 1px solid var(--ff-keyline);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].dialogBody, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .dialogBody {
+  padding: var(--ff-space-md);
+  font: 400 13px/18px var(--ff-font-body);
+  color: var(--ff-on-surface-variant);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].dialogFooter, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .dialogFooter {
+  padding: var(--ff-space-sm) var(--ff-space-md);
+  border-top: 1px solid var(--ff-keyline);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].overlay, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .overlay {
+  background: var(--ff-shadow-scrim);
+  backdrop-filter: blur(4px);
+}
+
+/* --- column menu --- */
+
+/* --- misc --- */
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].avatar, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .avatar,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"].clubMark, [data-admin-theme='fastfood-navy'] [data-corporate-legacy="loyalty"] .clubMark {
+  background: var(--ff-surface-container-highest);
+  color: var(--ff-primary-container);
+  border-radius: var(--ff-radius-lg);
+  font-family: var(--ff-font-headline);
+  font-weight: 700;
+}
+/* @end:navy-a8-shared */

@@ -32,6 +32,9 @@ function notify(): void {
 
 export function subscribeStaffSession(listener: () => void): () => void {
   listeners.add(listener);
+  if (typeof window !== 'undefined' && hasStaffSession()) {
+    queueMicrotask(() => listener());
+  }
   return () => {
     listeners.delete(listener);
   };
@@ -43,8 +46,11 @@ export function getStaffAccessToken(): string | undefined {
     const stored = window.localStorage.getItem(ACCESS_TOKEN_KEY);
     const exp = Number(window.localStorage.getItem(ACCESS_TOKEN_EXPIRY_KEY) || '0');
     if (stored && (!exp || Date.now() < exp - REFRESH_SKEW_MS)) {
+      const rehydrated = !accessToken;
       accessToken = stored;
       accessTokenExpiresAt = exp || (Date.now() + 15 * 60 * 1000);
+      sessionExpected = Boolean(window.localStorage.getItem(USER_ID_KEY));
+      if (rehydrated) notify();
       return stored;
     }
   }
@@ -64,8 +70,49 @@ export function getStaffUserId(): string | undefined {
   return window.localStorage.getItem(USER_ID_KEY) ?? undefined;
 }
 
+function persistedStaffSessionFromStorage(): boolean {
+  if (typeof window === 'undefined') return false;
+  const stored = window.localStorage.getItem(ACCESS_TOKEN_KEY);
+  const exp = Number(window.localStorage.getItem(ACCESS_TOKEN_EXPIRY_KEY) || '0');
+  if (stored && (!exp || Date.now() < exp - REFRESH_SKEW_MS)) return true;
+  return Boolean(window.localStorage.getItem(USER_ID_KEY));
+}
+
+/** Whether the browser is carrying a persisted staff session. */
+export function hasStaffSession(): boolean {
+  return persistedStaffSessionFromStorage() || Boolean(getStaffAccessToken()) || Boolean(getStaffUserId());
+}
+
 export function isStaffSessionRestoring(): boolean {
+  if (hasStaffSession()) return false;
   return sessionRestoring;
+}
+
+export function readStaffAccessTokenFromStorage(): string | null {
+  if (typeof window === 'undefined') return null;
+  const stored = window.localStorage.getItem(ACCESS_TOKEN_KEY);
+  const exp = Number(window.localStorage.getItem(ACCESS_TOKEN_EXPIRY_KEY) || '0');
+  if (!stored) return null;
+  if (exp && Date.now() >= exp - REFRESH_SKEW_MS) return null;
+  return stored;
+}
+
+/** Rehydrate in-memory session from persisted storage after a hard reload. */
+function hydrateStaffSessionFromStorage(): void {
+  if (typeof window === 'undefined') return;
+  const stored = window.localStorage.getItem(ACCESS_TOKEN_KEY);
+  const userId = window.localStorage.getItem(USER_ID_KEY);
+  const exp = Number(window.localStorage.getItem(ACCESS_TOKEN_EXPIRY_KEY) || '0');
+  if (!stored || !userId) return;
+  if (exp && Date.now() >= exp - REFRESH_SKEW_MS) return;
+  accessToken = stored;
+  accessTokenExpiresAt = exp || Date.now() + 15 * 60 * 1000;
+  sessionExpected = true;
+  notify();
+}
+
+if (typeof window !== 'undefined') {
+  hydrateStaffSessionFromStorage();
 }
 
 export function setStaffSession(input: { accessToken?: string; userId?: string }): void {

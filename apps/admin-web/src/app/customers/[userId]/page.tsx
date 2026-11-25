@@ -17,12 +17,12 @@ import type { z } from 'zod';
 
 import { errorMessage, type LoadState } from '../../../components/async-boundary';
 import { useOpsSync } from '../../../components/ops/ops-sync';
+import { customerDetailLayout as styles, customerDetailLayoutScope } from '../../../components/pilot/corporate-legacy-styles/customer-detail-layout';
 import { createAdminClient } from '../../../lib/api';
 import { accountStatusLabel } from '../../../lib/finance-ops';
 import { adminClubSnapshotSchema, adminCustomerSchema } from '../../../lib/schemas';
 import { useDeferredLoad } from '../../../lib/use-deferred-load';
 
-import styles from './customer-detail.module.css';
 
 type Customer = z.infer<typeof adminCustomerSchema>['data'];
 type Club = z.infer<typeof adminClubSnapshotSchema>['data'];
@@ -216,7 +216,7 @@ export default function CustomerDetailPage() {
   });
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page} data-corporate-legacy={customerDetailLayoutScope}>
       <header className={styles.pageHeader}>
         <div>
           <Link href="/customers" className={styles.backLink}>
@@ -490,6 +490,6 @@ export default function CustomerDetailPage() {
             </>
           );
         })()}
-    </main>
+    </div>
   );
 }

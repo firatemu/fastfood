@@ -3,6 +3,9 @@ import { ApiError, ApiNetworkError, ApiTimeoutError } from '@fastfood/api-client
 const CUSTOMER_REASON_MESSAGES: Record<string, string> = {
   OTP_EXPIRED: 'Kodun süresi doldu. Yeni kod isteyin.',
   OTP_ATTEMPTS_EXHAUSTED: 'Çok fazla deneme. Yeni kod isteyin.',
+  OTP_MISMATCH: 'Doğrulama kodu hatalı. Lütfen kontrol edip tekrar deneyin.',
+  OTP_NOT_FOUND: 'Aktif doğrulama kodu bulunamadı. Yeni kod isteyin.',
+  OTP_DELIVERY_FAILED: 'SMS doğrulama kodu şu anda gönderilemedi. Lütfen tekrar deneyin.',
   EMAIL_TAKEN: 'Bu e-posta zaten kayıtlı.',
   KVKK_REQUIRED: 'Devam etmek için KVKK onayını işaretleyin.',
   PASSWORD_POLICY: 'Şifre en az 10 karakter olmalı.',

@@ -34,7 +34,7 @@ export function StorefrontFooter({
   }
 
   return (
-    <footer className="w-full bg-surface-container-lowest border-t border-surface-container">
+    <footer className="w-full bg-surface-container-lowest border-t border-surface-container pb-24 lg:pb-0 lg:pr-16">
       <div className="max-w-7xl mx-auto px-margin-sm lg:px-margin py-space-xl flex flex-col gap-space-xl">
         {/* Üst Bölüm: Marka, Çalışma Saatleri, Taahhüt, Bülten */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-xl pb-space-lg border-b border-surface-container/60">

@@ -13,6 +13,14 @@ export type ProductFormValues = {
   displayOrder: string;
 };
 
+/** Body of `POST /admin/products`. Price is required here; edit may omit it. */
+export type ProductCreateValues = ProductFormValues & {
+  slug: string;
+  description: string;
+};
+
+export type ProductCreateField = ProductFormField | 'slug' | 'description';
+
 export type ProductFormErrors = Partial<Record<ProductFormField, string>>;
 
 /**
@@ -62,6 +70,44 @@ export function validateProductForm(values: ProductFormValues): ProductFormError
     parseTryMajorToMinor(values.basePriceMajor) === null
   ) {
     errors.basePriceMajor = PRODUCT_FORM_MESSAGES.basePriceMajor;
+  }
+
+  return errors;
+}
+
+/**
+ * Mirrors `createProductSchema`: name and slug 1–128, description ≤2048,
+ * category id required, `basePriceMinor` required, display order an integer ≥ 0.
+ * Currency is not a field: the client always sends TRY.
+ */
+export function validateProductCreate(
+  values: ProductCreateValues,
+): Partial<Record<ProductCreateField, string>> {
+  const errors: Partial<Record<ProductCreateField, string>> = {};
+  const name = values.name.trim();
+  const slug = values.slug.trim();
+
+  if (!name) errors.name = 'Ürün adı zorunlu.';
+  else if (name.length > 128) errors.name = 'Ürün adı en fazla 128 karakter olabilir.';
+
+  if (!slug) errors.slug = 'Slug zorunlu.';
+  else if (slug.length > 128) errors.slug = 'Slug en fazla 128 karakter olabilir.';
+
+  if (values.description.length > 2048) {
+    errors.description = 'Açıklama en fazla 2048 karakter olabilir.';
+  }
+  if (!values.categoryId) errors.categoryId = PRODUCT_FORM_MESSAGES.categoryId;
+  if (!values.basePriceMajor.trim()) {
+    errors.basePriceMajor = 'Baz fiyat zorunlu. Örn. 129,90';
+  } else if (parseTryMajorToMinor(values.basePriceMajor) === null) {
+    errors.basePriceMajor = PRODUCT_FORM_MESSAGES.basePriceMajor;
+  }
+  if (
+    values.displayOrder.trim() === '' ||
+    !Number.isInteger(Number(values.displayOrder)) ||
+    Number(values.displayOrder) < 0
+  ) {
+    errors.displayOrder = PRODUCT_FORM_MESSAGES.displayOrder;
   }
 
   return errors;

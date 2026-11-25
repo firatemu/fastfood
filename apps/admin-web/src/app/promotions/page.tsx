@@ -12,6 +12,7 @@ import {
   type SortingState,
   type VisibilityState,
 } from '@tanstack/react-table';
+import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import type { z } from 'zod';
 
@@ -19,6 +20,7 @@ import { errorMessage, type LoadState } from '../../components/async-boundary';
 import { OpsIcon } from '../../components/ops/ops-icon';
 import { useOpsSync } from '../../components/ops/ops-sync';
 import { useOpsToast } from '../../components/ops/ops-toast';
+import { promotionsGrid as styles, promotionsGridScope } from '../../components/pilot/corporate-legacy-styles/promotions-grid';
 import { createAdminClient } from '../../lib/api';
 import { keepTabInsideDialog } from '../../lib/dialog-focus';
 import { PROMOTION_KINDS, percentToBps, promotionKindLabel } from '../../lib/finance-ops';
@@ -29,7 +31,6 @@ import {
 } from '../../lib/schemas';
 import { useDeferredLoad } from '../../lib/use-deferred-load';
 
-import styles from './promotions.module.css';
 
 type Promo = z.infer<typeof adminPromotionsSchema>['data'][number];
 type Branch = z.infer<typeof adminBranchesSchema>['data'][number];
@@ -252,14 +253,6 @@ export default function PromotionsPage() {
     [promos, query, status, kindFilter, periodFilter],
   );
 
-  function rememberTrigger() {
-    if (document.activeElement instanceof HTMLElement) triggerRef.current = document.activeElement;
-  }
-  function openCreate() {
-    rememberTrigger();
-    setDraft(draftInitial());
-    setDialog({ kind: 'create' });
-  }
   const openDetail = useCallback(async (promo: Promo) => {
     if (document.activeElement instanceof HTMLElement) triggerRef.current = document.activeElement;
     const request = ++detailRequest.current;
@@ -471,7 +464,7 @@ export default function PromotionsPage() {
   const current = dialog?.kind === 'detail' ? (detail ?? dialog.promo) : null;
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page} data-corporate-legacy={promotionsGridScope}>
       <header className={styles.pageHeader}>
         <div>
           <div className={styles.breadcrumb}>
@@ -480,9 +473,9 @@ export default function PromotionsPage() {
           <h1>Promosyonlar</h1>
           <p>İndirimleri, kullanım koşullarını ve şube kapsamını yönetin.</p>
         </div>
-        <button className={styles.primaryButton} type="button" onClick={openCreate}>
+        <Link className={styles.primaryButton} href="/promotions/new">
           <OpsIcon name="add" /> Yeni promosyon
-        </button>
+        </Link>
       </header>
       <section className={styles.gridPanel} aria-label="Promosyon dizini">
         <div className={styles.gridHeader}>
@@ -1148,6 +1141,6 @@ export default function PromotionsPage() {
           </section>
         </div>
       )}
-    </main>
+    </div>
   );
 }

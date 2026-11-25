@@ -19,6 +19,7 @@ import { errorMessage, type LoadState } from '../../../components/async-boundary
 import { OpsIcon } from '../../../components/ops/ops-icon';
 import { useOpsSync } from '../../../components/ops/ops-sync';
 import { useOpsToast } from '../../../components/ops/ops-toast';
+import { categoriesGrid as styles, categoriesGridScope } from '../../../components/pilot/corporate-legacy-styles/categories-grid';
 import { createAdminClient } from '../../../lib/api';
 import { slugFromName } from '../../../lib/catalog-ops';
 import {
@@ -28,7 +29,6 @@ import {
 } from '../../../lib/schemas';
 import { useDeferredLoad } from '../../../lib/use-deferred-load';
 
-import styles from './categories.module.css';
 
 type Category = z.infer<typeof adminCategoriesSchema>['data'][number];
 type Product = z.infer<typeof adminProductsSchema>['data'][number];
@@ -437,7 +437,7 @@ export default function CatalogCategoriesPage() {
   const childCategories = editingCategory ? (childrenByParent.get(editingCategory.id) ?? []) : [];
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-corporate-legacy={categoriesGridScope}>
       <header className={styles.pageHeader}>
         <div>
           <div className={styles.breadcrumb}>

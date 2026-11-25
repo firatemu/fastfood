@@ -1,0 +1,97 @@
+---
+description: "Autonomous execution loop — when Cursor may run the READ→INSPECT→PLAN→IMPLEMENT→VERIFY→REPAIR loop autonomously inside the currently authorized scope."
+alwaysApply: true
+---
+
+# FASTFOOD — Autonomous Execution Loop (Cursor)
+
+Inside the currently authorized execution mode (see
+`10-phase-authorization.mdc`), Cursor is permitted to execute the
+loop below autonomously. Outside that scope the agent must stop
+and escalate.
+
+## 1. The loop
+
+```
+READ → read PROJECT_STATUS.md + the canonical contracts relevant
+ to the current task
+INSPECT → inspect actual repository state (do not infer from prior
+ chat summaries)
+PLAN → state intended files/modules; smallest complete vertical change
+IMPLEMENT → use canonical abstractions; respect monorepo dependency
+ direction; respect document 32 + 37 + 38
+TARGETED → run the smallest set of checks that exercises the change
+VERIFY (lint, typecheck, unit, integration, format)
+DIAGNOSE → if a check fails, read the actual failure; identify root
+ cause; repair within authorized scope only
+REPAIR → no test weakening, no ignores, no laxity
+RETEST → rerun the failed check; rerun broader gates before
+ completion
+BROADER → run format / lint / typecheck / unit / integration /
+VERIFY build / prisma validate / Playwright smoke as applicable
+REPORT → report changes + verification evidence + blockers; never
+ claim human acceptance
+```
+
+## 2. Discipline
+
+- Prefer targeted checks first (`pnpm --filter @fastfood/<pkg> test:unit`,
+  etc.), then broader gates.
+- Address root causes, not symptoms. Forbidden workarounds:
+  - deleting or weakening valid tests,
+  - adding arbitrary ignores / ESLint disables / TypeScript laxity,
+  - changing a business rule silently,
+  - introducing a second design system,
+  - widening scope beyond the authorized phase.
+- Do not narrate every low-level action. Report meaningful findings, file
+  changes, tests run, and unresolved blockers.
+- Do not modify canonical documentation merely to keep the loop moving;
+  if a contract is wrong, surface it (see `00-project-governance.mdc` §4
+  hard-stop conditions).
+
+## 3. Repository verification commands
+
+Prefer the root scripts; they compose the canonical pipeline:
+
+```
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm test:unit --force
+pnpm --filter <pkg> exec vitest run --config vitest.integration.config.ts
+pnpm build
+pnpm db:validate
+pnpm --filter @fastfood/e2e-web exec playwright test --project=chromium
+```
+
+Use `pnpm infra:up` / `pnpm infra:down` for the local Docker Compose stack.
+These are the only infrastructure commands documented in the project.
+
+## 4. Local infrastructure rule
+
+The `infrastructure/docker/docker-compose.yml` file describes
+the project's local infra only. Do not extend it with remote /
+production / cloud services. Do not add staging or production compose
+files. The current policy forbids remote deployments entirely.
+
+## 5. Phase auto-advance (under FULL_PROJECT_AUTONOMOUS_DEVELOPMENT)
+
+After every work item reaches `TECHNICALLY_COMPLETE`:
+
+1. Run the Phase DoD audit.
+2. If the phase is the final planned development phase, record
+   `PROJECT_HUMAN_GATE` and transition to `HUMAN_REVIEW_REQUIRED`.
+3. Otherwise, record `PHASE_BOUNDARY_REACHED` and transition to
+   `READY_FOR_NEXT_PHASE_AUTHORIZATION`.
+4. The orchestrator computes the next phase id from the ordered
+   `phases[]` array in `PROJECT_STATUS.md` and starts the next
+   phase's preparation / execution cycle automatically.
+
+No human prompt is required between steps.
+
+## 6. Checkpoint / resume
+
+After every completed work item and every completed phase, the
+controller writes a checkpoint. A new Cursor session resumes by
+reading `.fastfood-controller/state.json` + `PROJECT_STATUS.md`. No
+conversational memory may be required.

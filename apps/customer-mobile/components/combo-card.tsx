@@ -1,11 +1,12 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import type { ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { haptic } from '../lib/haptics';
 import { formatTryMinor } from '../lib/money';
 import type { StorefrontHome } from '../lib/schemas';
+import { cleanDescription, formatCountdownHms, trUpper } from '../lib/text';
 import { colors, fonts, minTouch, radius, space } from '../theme';
 
 export function ComboCard(props: {
@@ -13,6 +14,15 @@ export function ComboCard(props: {
   busy?: boolean;
   onAdd?: () => void;
 }): ReactElement {
+  const [now, setNow] = useState(() => Date.now());
+  const hasEndsAt = Boolean(props.combo.endsAt && !props.combo.expired);
+
+  useEffect(() => {
+    if (!hasEndsAt) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [hasEndsAt]);
+
   if (props.combo.expired) {
     return (
       <View style={styles.card}>
@@ -20,24 +30,46 @@ export function ComboCard(props: {
       </View>
     );
   }
+
+  const countdown = formatCountdownHms(props.combo.endsAt, now);
+  const desc = cleanDescription(props.combo.description);
+
   return (
     <View style={styles.card}>
-      <View style={styles.pills}>
-        {props.combo.savingsPercent !== null ? (
-          <View style={styles.savings}>
-            <MaterialCommunityIcons name="tag-outline" size={13} color={colors.white} />
-            <Text style={styles.savingsText}>%{props.combo.savingsPercent} İndirim</Text>
+      <View style={styles.headRow}>
+        <View style={styles.pills}>
+          {props.combo.savingsPercent !== null ? (
+            <View style={styles.savings}>
+              <MaterialCommunityIcons name="tag-outline" size={12} color={colors.white} />
+              <Text style={styles.savingsText}>%{props.combo.savingsPercent} TASARRUF</Text>
+            </View>
+          ) : null}
+          <Text style={styles.kicker}>{trUpper('Günün Pitmaster Kombosu')}</Text>
+        </View>
+        {countdown ? (
+          <View style={styles.timerPill}>
+            <MaterialCommunityIcons name="timer-outline" size={12} color={colors.mustard} />
+            <Text style={styles.timerText}>{countdown}</Text>
           </View>
         ) : null}
-        <Text style={styles.kicker}>Günün Pitmaster Kombosu</Text>
       </View>
+
       <View style={styles.row}>
         <View style={styles.copy}>
           <Text style={styles.name}>{props.combo.name}</Text>
-          {props.combo.description ? (
-            <Text style={styles.desc} numberOfLines={3}>
-              {props.combo.description}
+          {desc ? (
+            <Text style={styles.desc} numberOfLines={2}>
+              {desc}
             </Text>
+          ) : null}
+          {props.combo.items.length > 0 ? (
+            <View style={styles.itemsRow}>
+              {props.combo.items.slice(0, 3).map((item) => (
+                <Text key={item.productId} style={styles.itemChip} numberOfLines={1}>
+                  {item.quantity}× {item.name}
+                </Text>
+              ))}
+            </View>
           ) : null}
           <View style={styles.priceRow}>
             <Text style={styles.price}>
@@ -50,17 +82,20 @@ export function ComboCard(props: {
             ) : null}
           </View>
         </View>
-        {props.combo.imageUrl ? (
-          <Image
-            source={{ uri: props.combo.imageUrl }}
-            style={styles.image}
-            contentFit="cover"
-            accessibilityLabel={props.combo.name}
-          />
-        ) : (
-          <View style={[styles.image, styles.imageFallback]} />
-        )}
+        <View style={styles.pedestal}>
+          {props.combo.imageUrl ? (
+            <Image
+              source={{ uri: props.combo.imageUrl }}
+              style={styles.image}
+              contentFit="contain"
+              accessibilityLabel={props.combo.name}
+            />
+          ) : (
+            <View style={[styles.image, styles.imageFallback]} />
+          )}
+        </View>
       </View>
+
       <Pressable
         accessibilityRole="button"
         disabled={props.busy}
@@ -72,7 +107,7 @@ export function ComboCard(props: {
       >
         <MaterialCommunityIcons name="lightning-bolt" size={16} color={colors.onMustard} />
         <Text style={styles.ctaLabel}>
-          {props.busy ? 'Ekleniyor…' : 'Tek Tıkla Komboyu Sepete Ekle'}
+          {trUpper(props.busy ? 'Ekleniyor…' : 'Tek Tıkla Komboyu Sepete Ekle')}
         </Text>
       </Pressable>
     </View>
@@ -84,7 +119,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius.xl,
     padding: space.md,
-    gap: space.sm,
+    gap: 10,
     borderWidth: 1,
     borderColor: colors.hairlineBright,
     overflow: 'hidden',
@@ -94,7 +129,14 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.ash,
   },
-  pills: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' },
+  headRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    flexWrap: 'wrap',
+  },
+  pills: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap', flex: 1 },
   savings: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -107,18 +149,34 @@ const styles = StyleSheet.create({
   savingsText: {
     color: colors.white,
     fontFamily: fonts.jakartaBold,
-    fontSize: 11,
+    fontSize: 10,
     letterSpacing: 0.2,
   },
   kicker: {
     fontFamily: fonts.jakartaBold,
     fontSize: 11,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
+    letterSpacing: 0.7,
     color: colors.mustard,
   },
-  row: { flexDirection: 'row', gap: space.md, alignItems: 'center' },
-  copy: { flex: 1, gap: 4 },
+  timerPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.goldSoft,
+    borderWidth: 1,
+    borderColor: colors.goldBorder,
+    borderRadius: radius.full,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  timerText: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 11,
+    color: colors.mustard,
+    fontVariant: ['tabular-nums'],
+  },
+  row: { flexDirection: 'row', gap: 12, alignItems: 'center' },
+  copy: { flex: 1, gap: 5 },
   name: {
     fontFamily: fonts.jakartaBold,
     fontSize: 16,
@@ -130,7 +188,24 @@ const styles = StyleSheet.create({
     lineHeight: 17,
     color: colors.onSurfaceVariant,
   },
-  priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 4 },
+  itemsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 4,
+  },
+  itemChip: {
+    fontFamily: fonts.jakartaSemibold,
+    fontSize: 10,
+    color: colors.onSurface,
+    backgroundColor: colors.surfaceHigh,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+    borderRadius: radius.sm,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    overflow: 'hidden',
+  },
+  priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 2 },
   price: {
     fontFamily: fonts.anton,
     fontSize: 22,
@@ -144,13 +219,19 @@ const styles = StyleSheet.create({
     textDecorationLine: 'line-through',
     fontVariant: ['tabular-nums'],
   },
-  image: {
-    width: 90,
-    height: 90,
+  pedestal: {
+    width: 96,
+    height: 96,
     borderRadius: radius.lg,
-    backgroundColor: colors.surfaceLow,
+    backgroundColor: colors.pedestal,
+    padding: 6,
+    overflow: 'hidden',
   },
-  imageFallback: { backgroundColor: colors.surfaceHigh },
+  image: {
+    width: '100%',
+    height: '100%',
+  },
+  imageFallback: { backgroundColor: colors.pedestalSoft, borderRadius: radius.md },
   cta: {
     minHeight: minTouch,
     borderRadius: radius.md,
@@ -169,7 +250,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.jakartaBold,
     fontSize: 12,
     letterSpacing: 0.5,
-    textTransform: 'uppercase',
     color: colors.onMustard,
   },
 });

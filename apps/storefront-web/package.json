@@ -5,7 +5,7 @@
   "license": "UNLICENSED",
   "description": "Customer-facing Next.js 16 BURGER HOME Storefront wired to the FASTFOOD API.",
   "scripts": {
-    "build": "next build",
+    "build": "node ../../scripts/copy-maplibre-vendor.mjs && next build",
     "dev": "next dev -p 3110",
     "start": "next start -p 3110",
     "lint": "eslint . --max-warnings=0",

@@ -459,6 +459,11 @@ export function AccountSecurityPage() {
 
 /** `EMAIL_PASSWORD` → `Email password`. The API sends raw enum codes. */
 function providerLabel(value: string): string {
+  const upper = value.trim().toUpperCase();
+  if (upper === 'PHONE_OTP') return 'Telefon (OTP)';
+  if (upper === 'EMAIL_PASSWORD') return 'E-posta ve Şifre';
+  if (upper === 'GOOGLE') return 'Google';
+  if (upper === 'APPLE') return 'Apple';
   const words = value.replace(/[_-]+/g, ' ').trim().toLowerCase();
   if (!words) return value;
   return words.charAt(0).toLocaleUpperCase('tr-TR') + words.slice(1);

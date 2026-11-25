@@ -83,7 +83,7 @@ Examples:
 - `PaymentGateway` → iyzico adapter
 - `SmsProvider` → development fake / production provider
 - `ObjectStorage` → S3-compatible adapter
-- `MapsProvider` → Google Maps adapter
+- `MapsProvider` → MapLibre / OpenFreeMap rendering adapter (tile style + attribution); Google Maps deep links for courier OS navigation only (ADR-026)
 - `PushNotificationProvider` → Expo push adapter
 
 Domain logic must depend on the project interface, not provider-specific response shapes.

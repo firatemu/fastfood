@@ -15,7 +15,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 
-import styles from '../../app/catalog/products/products.module.css';
+import { productWorkspace as styles, productWorkspaceScope } from '../pilot/corporate-legacy-styles/product-workspace';
 
 import { OpsIcon } from './ops-icon';
 
@@ -257,7 +257,7 @@ export function ProductsDataGrid<Row extends ProductsDataGridRow>(
   const lastRecord = Math.min((pagination.pageIndex + 1) * pagination.pageSize, rows.length);
 
   return (
-    <section className={styles.tablePanel} aria-label="Ürün kataloğu kayıtları">
+    <section className={styles.tablePanel} data-corporate-legacy={productWorkspaceScope} aria-label="Ürün kataloğu kayıtları">
       <div className={styles.tableTopline}>
         <div>
           <h2>Katalog kayıtları</h2>

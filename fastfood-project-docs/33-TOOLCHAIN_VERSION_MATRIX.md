@@ -21,8 +21,11 @@ Why TypeScript 5.9: the project values ecosystem stability over adopting a compi
 | Next.js | 16.3.x Active LTS | latest security patch within 16.3 line |
 | React Web | 19.3.x where supported by Next baseline | exact compatible patch |
 | Tailwind CSS | 4.x | exact patch pinned |
+| Tailwind CSS (`storefront-web`, `admin-web`) | **4.1.13** | lock `tailwindcss` and `@tailwindcss/postcss` to the same patch in both apps (ADR-024/025) |
+| `@radix-ui/react-*` (`admin-web`) | **1.3.x** line (per-package patch pinned) | installed only in `admin-web`; consumed via `src/components/ui/` wrappers (ADR-025) |
+| React Hook Form (`admin-web`) | **7.92.0** | exact patch pinned with `@hookform/resolvers` **7.0.7** (ADR-025) |
+| `maplibre-gl` | **6.19.0** | exact patch pinned; npm only—no CDN (ADR-025/026) |
 | TanStack Query | current compatible 5.x line | exact patch pinned |
-| React Hook Form | current compatible major | exact patch pinned |
 | Zod | one shared repository-wide compatible major | exact patch pinned |
 
 ## 3. Mobile

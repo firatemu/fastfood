@@ -65,7 +65,9 @@ Thumbs.db
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
-.cursor/
+.cursor/*
+!.cursor/rules/
+.cursor/rules/ai-framework.mdc
 *.swp
 
 # Prisma local artifacts (migrations tracked; local dev DB excluded)
@@ -125,3 +127,8 @@ design-references/
 # integration JWT in `04.json`) — they are run artifacts, not source, and must
 # never reach a remote. Kept local for debugging only.
 /apps/api/prisma/seed-data/menu-images/debug/
+
+# GitNexus index
+.gitnexus/
+.gitnexusrc
+.claude/

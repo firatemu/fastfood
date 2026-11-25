@@ -7,14 +7,22 @@ import { useCallback, useEffect, useMemo, useState, type ReactElement } from 're
 import type { z } from 'zod';
 
 import { errorMessage } from '../../../components/async-boundary';
+import { OpsIcon } from '../../../components/ops/ops-icon';
 import { useOpsSync } from '../../../components/ops/ops-sync';
 import { useOpsToast } from '../../../components/ops/ops-toast';
 import { hasStaffPermission, useStaffAccess } from '../../../components/ops/staff-access-context';
+import { PilotListPageHeader, PilotPage } from '../../../components/pilot/list-page-chrome';
+import { Button } from '../../../components/ui/button';
+import { Card } from '../../../components/ui/card';
+import { EmptyState } from '../../../components/ui/empty-state';
+import { ErrorState } from '../../../components/ui/error-state';
+import { IconButton } from '../../../components/ui/icon-button';
+import { Input } from '../../../components/ui/input';
+import { StatusBadge } from '../../../components/ui/status-badge';
 import { createAdminClient } from '../../../lib/api';
+import { cn } from '../../../lib/cn';
 import { adminHomeSlidesSchema } from '../../../lib/schemas';
 import { useDeferredLoad } from '../../../lib/use-deferred-load';
-
-import styles from './home-slides.module.css';
 
 type Product = z.infer<typeof adminHomeSlidesSchema>['data']['products'][number];
 type SlideSettings = z.infer<typeof adminHomeSlidesSchema>['data']['settings'];
@@ -152,310 +160,263 @@ export default function HomeSlidesPage(): ReactElement {
   }
 
   return (
-    <main className={`${styles.page} ops-page`}>
-      <header className={styles.heading}>
-        <div className={styles.headingCopy}>
-          <div className={styles.kicker}>
-            <span className="material-symbols-outlined" aria-hidden="true">
-              view_carousel
-            </span>
-            Katalog <span>/</span> Ana sayfa vitrin alanı
-          </div>
-          <h1>Vitrin Slaytları</h1>
-          <p>Ana sayfada öne çıkacak ürünleri seçin ve gösterim sırasını belirleyin.</p>
-        </div>
-        <div className={styles.headingActions}>
-          <span className={styles.countBadge}>
-            <i aria-hidden="true" />
-            {draftIds.length} slayt seçili
-          </span>
-          <button
-            className={styles.saveButton}
+    <PilotPage>
+      <PilotListPageHeader
+        title="Vitrin slaytları"
+        description="Ana sayfada öne çıkacak ürünleri seçin ve gösterim sırasını belirleyin."
+        meta={
+          <StatusBadge tone={dirty ? 'warning' : 'success'}>
+            {dirty ? 'Kaydedilmemiş değişiklik' : `${draftIds.length} slayt seçili`}
+          </StatusBadge>
+        }
+        actions={
+          <Button
             type="button"
             onClick={() => void save()}
             disabled={!canManage || !dirty || saving || status !== 'ready'}
           >
-            <span className="material-symbols-outlined" aria-hidden="true">
-              {saving ? 'hourglass_top' : 'save'}
-            </span>
-            {saving ? 'Kaydediliyor…' : 'Değişiklikleri Kaydet'}
-          </button>
-        </div>
-      </header>
+            <OpsIcon name={saving ? 'hourglass_top' : 'save'} />
+            {saving ? 'Kaydediliyor…' : 'Değişiklikleri kaydet'}
+          </Button>
+        }
+      />
 
       {status === 'loading' ? (
-        <section className={styles.state} role="status">
-          <span className="material-symbols-outlined" aria-hidden="true">
-            progress_activity
-          </span>
-          <strong>Vitrin ürünleri yükleniyor</strong>
-          <p>Ürün kataloğu ve mevcut slayt sırası alınıyor.</p>
-        </section>
+        <EmptyState title="Vitrin ürünleri yükleniyor" description="Ürün kataloğu ve slayt sırası alınıyor." />
       ) : status === 'error' ? (
-        <section className={styles.state} role="alert">
-          <span className="material-symbols-outlined" aria-hidden="true">
-            cloud_off
-          </span>
-          <strong>Vitrin ayarları alınamadı</strong>
-          <p>{loadError ?? 'Bağlantıyı kontrol edip yeniden deneyin.'}</p>
-          <button className={styles.secondaryButton} type="button" onClick={() => void load()}>
-            Yeniden dene
-          </button>
-        </section>
+        <ErrorState
+          title="Vitrin ayarları alınamadı"
+          message={loadError ?? 'Bağlantıyı kontrol edip yeniden deneyin.'}
+          onRetry={() => void load()}
+        />
       ) : (
         <>
-          <div className={styles.summary}>
-            <div className={styles.summaryIcon}>
-              <span className="material-symbols-outlined" aria-hidden="true">
-                tips_and_updates
-              </span>
-            </div>
-            <p>
+          <Card className="flex flex-wrap items-start gap-4 p-4">
+            <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <OpsIcon name="tips_and_updates" />
+            </span>
+            <p className="min-w-0 flex-1 text-sm text-foreground-muted">
               {canManage
                 ? 'Seçili slayt yoksa ana sayfada mevcut vitrin ürünü gösterilmeye devam eder. Ürünlerin katalog sırası bu ekrandaki sıralamadan bağımsızdır.'
                 : 'Vitrin ayarlarını değiştirmek için ürün güncelleme yetkisi gerekir. Mevcut sıra salt okunur gösteriliyor.'}
             </p>
-            <span className={dirty ? styles.draftStatus : styles.savedStatus}>
-              {dirty ? 'Kaydedilmemiş değişiklik' : 'Yayınlanan sıralama'}
-            </span>
-          </div>
+          </Card>
 
-          <div className={styles.layout}>
-            <section className={styles.panel} aria-labelledby="selected-slides-title">
-              <div className={styles.panelHeader}>
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+            <Card className="space-y-4 p-4">
+              <div className="flex items-start justify-between gap-2 border-b border-border pb-3">
                 <div>
-                  <span className={styles.panelEyebrow}>SIRALAMA</span>
-                  <h2 id="selected-slides-title">Yayındaki ürünler</h2>
+                  <p className="text-xs font-medium uppercase tracking-wide text-foreground-subtle">
+                    Sıralama
+                  </p>
+                  <h2 className="text-lg font-semibold text-foreground">Yayındaki ürünler</h2>
                 </div>
-                <span className={styles.panelCount}>
-                  {selectedProducts.length.toString().padStart(2, '0')}
+                <span className="font-mono text-sm text-foreground-muted">
+                  {String(selectedProducts.length).padStart(2, '0')}
                 </span>
               </div>
 
               {selectedProducts.length > 0 ? (
-                <ol className={styles.selectedList}>
+                <ol className="space-y-2">
                   {selectedProducts.map((product, index) => (
-                    <li className={styles.selectedRow} key={product.id}>
-                      <span className={styles.orderNumber}>
+                    <li
+                      key={product.id}
+                      className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface-sunken p-3"
+                    >
+                      <span className="font-mono text-sm font-semibold text-primary">
                         {String(index + 1).padStart(2, '0')}
                       </span>
                       <ProductThumbnail product={product} />
-                      <div className={styles.productCopy}>
-                        <strong>{product.name}</strong>
-                        <span>{product.categoryName}</span>
+                      <div className="min-w-0 flex-1">
+                        <strong className="block truncate text-sm">{product.name}</strong>
+                        <span className="text-xs text-foreground-muted">{product.categoryName}</span>
                       </div>
-                      <span className={styles.productPrice}>
+                      <span className="font-mono text-sm tabular-nums">
                         {formatTryMinor(product.basePriceMinor, product.currency)}
                       </span>
-                      <div className={styles.rowActions}>
-                        <button
-                          aria-label={`${product.name} slaydını yukarı taşı`}
-                          className={styles.iconButton}
+                      <div className="flex items-center gap-1">
+                        <IconButton
+                          label={`${product.name} slaydını yukarı taşı`}
+                          className="h-8 w-8"
                           disabled={!canManage || index === 0}
                           onClick={() => moveSlide(index, -1)}
-                          title="Yukarı taşı"
-                          type="button"
                         >
-                          <span className="material-symbols-outlined" aria-hidden="true">
-                            arrow_upward
-                          </span>
-                        </button>
-                        <button
-                          aria-label={`${product.name} slaydını aşağı taşı`}
-                          className={styles.iconButton}
+                          <OpsIcon name="arrow_upward" />
+                        </IconButton>
+                        <IconButton
+                          label={`${product.name} slaydını aşağı taşı`}
+                          className="h-8 w-8"
                           disabled={!canManage || index === selectedProducts.length - 1}
                           onClick={() => moveSlide(index, 1)}
-                          title="Aşağı taşı"
-                          type="button"
                         >
-                          <span className="material-symbols-outlined" aria-hidden="true">
-                            arrow_downward
-                          </span>
-                        </button>
-                        <button
-                          aria-label={`${product.name} ürününü vitrinden kaldır`}
-                          className={`${styles.iconButton} ${styles.removeButton}`}
+                          <OpsIcon name="arrow_downward" />
+                        </IconButton>
+                        <IconButton
+                          label={`${product.name} ürününü vitrinden kaldır`}
+                          className="h-8 w-8 text-danger hover:bg-danger/10"
                           disabled={!canManage}
                           onClick={() => {
                             setDraftIds((current) => current.filter((id) => id !== product.id));
                           }}
-                          title="Vitrinden kaldır"
-                          type="button"
                         >
-                          <span className="material-symbols-outlined" aria-hidden="true">
-                            close
-                          </span>
-                        </button>
+                          <OpsIcon name="close" />
+                        </IconButton>
                       </div>
                     </li>
                   ))}
                 </ol>
               ) : (
-                <div className={styles.emptySelected}>
-                  <span className="material-symbols-outlined" aria-hidden="true">
-                    view_carousel
-                  </span>
-                  <strong>Henüz özel slayt seçilmedi</strong>
-                  <p>Sağdaki ürün listesinden ana sayfada göstermek istediklerinizi ekleyin.</p>
-                </div>
+                <EmptyState
+                  title="Henüz özel slayt seçilmedi"
+                  description="Sağdaki ürün listesinden ana sayfada göstermek istediklerinizi ekleyin."
+                />
               )}
-            </section>
+            </Card>
 
-            <div className={styles.sideColumn}>
-              <section className={styles.panel} aria-labelledby="available-products-title">
-                <div className={styles.panelHeader}>
+            <div className="space-y-4">
+              <Card className="space-y-3 p-4">
+                <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className={styles.panelEyebrow}>ÜRÜN KATALOĞU</span>
-                    <h2 id="available-products-title">Slayta ürün ekle</h2>
+                    <p className="text-xs font-medium uppercase tracking-wide text-foreground-subtle">
+                      Ürün kataloğu
+                    </p>
+                    <h2 className="text-lg font-semibold text-foreground">Slayta ürün ekle</h2>
                   </div>
-                  <span className={styles.panelCount}>
-                    {availableProducts.length.toString().padStart(2, '0')}
+                  <span className="font-mono text-sm text-foreground-muted">
+                    {String(availableProducts.length).padStart(2, '0')}
                   </span>
                 </div>
-                <label className={styles.search}>
-                  <span className="material-symbols-outlined" aria-hidden="true">
-                    search
-                  </span>
-                  <span className={styles.srOnly}>Ürünlerde ara</span>
-                  <input
+                <div className="relative">
+                  <span className="sr-only">Ürünlerde ara</span>
+                  <Input
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
                     placeholder="Ürün veya kategori ara"
-                    type="search"
+                    aria-label="Ürünlerde ara"
+                    className="pl-9"
                   />
-                  {query ? (
-                    <button aria-label="Aramayı temizle" type="button" onClick={() => setQuery('')}>
-                      <span className="material-symbols-outlined" aria-hidden="true">
-                        close
-                      </span>
-                    </button>
-                  ) : null}
-                </label>
-                <ul className={styles.availableList}>
+                  <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-foreground-subtle">
+                    <OpsIcon name="search" />
+                  </span>
+                </div>
+                <ul className="max-h-[min(40vh,420px)] space-y-2 overflow-auto">
                   {availableProducts.map((product) => (
-                    <li className={styles.availableRow} key={product.id}>
+                    <li
+                      key={product.id}
+                      className="flex flex-wrap items-center gap-3 rounded-lg border border-border p-3"
+                    >
                       <ProductThumbnail product={product} />
-                      <div className={styles.productCopy}>
-                        <strong>{product.name}</strong>
-                        <span>{product.categoryName}</span>
+                      <div className="min-w-0 flex-1">
+                        <strong className="block truncate text-sm">{product.name}</strong>
+                        <span className="text-xs text-foreground-muted">{product.categoryName}</span>
                       </div>
                       {product.isActive ? (
-                        <button
-                          aria-label={`${product.name} ürününü slayta ekle`}
-                          className={styles.addButton}
-                          disabled={!canManage}
-                          onClick={() => {
-                            setDraftIds((current) => [...current, product.id]);
-                          }}
+                        <Button
                           type="button"
+                          size="sm"
+                          variant="secondary"
+                          disabled={!canManage}
+                          onClick={() => setDraftIds((current) => [...current, product.id])}
                         >
-                          <span className="material-symbols-outlined" aria-hidden="true">
-                            add
-                          </span>
-                          Ekle
-                        </button>
+                          <OpsIcon name="add" /> Ekle
+                        </Button>
                       ) : (
-                        <span className={styles.inactiveBadge}>Ürün kapalı</span>
+                        <StatusBadge tone="neutral">Ürün kapalı</StatusBadge>
                       )}
                     </li>
                   ))}
                   {availableProducts.length === 0 ? (
-                    <li className={styles.noResults}>
+                    <li className="py-6 text-center text-sm text-foreground-muted">
                       {products.length === 0
                         ? 'Katalogda ürün bulunmuyor.'
                         : 'Aramanızla eşleşen ürün yok.'}
                     </li>
                   ) : null}
                 </ul>
-              </section>
+              </Card>
 
-              <section className={styles.previewPanel} aria-labelledby="preview-title">
-                <div className={styles.previewHeader}>
-                  <span className="material-symbols-outlined" aria-hidden="true">
-                    visibility
-                  </span>
-                  <h2 id="preview-title">Vitrin önizlemesi</h2>
-                  <span>İLK SLAYT</span>
+              <Card className="space-y-3 p-4">
+                <div className="flex items-center gap-2 text-sm font-medium text-foreground-muted">
+                  <OpsIcon name="visibility" />
+                  <h2 className="text-foreground">Vitrin önizlemesi</h2>
+                  <span className="ml-auto text-xs uppercase tracking-wide">İlk slayt</span>
                 </div>
                 {previewProduct ? (
-                  <div className={styles.previewCard}>
+                  <div className="relative aspect-[16/9] overflow-hidden rounded-lg border border-border bg-surface-sunken">
                     {previewImage ? (
-                      <Image
-                        alt=""
-                        className={styles.previewImage}
-                        fill
-                        sizes="(max-width: 980px) 100vw, 40vw"
-                        src={previewImage}
-                        unoptimized
-                      />
+                      <Image alt="" fill sizes="(max-width: 980px) 100vw, 40vw" src={previewImage} unoptimized />
                     ) : null}
-                    <div className={styles.previewShade} />
-                    <div className={styles.previewCopy}>
-                      <span>{selectedProducts.length ? 'SLAYT 01' : 'MEVCUT VİTRİN ÜRÜNÜ'}</span>
-                      <strong>{previewProduct.name}</strong>
-                      <p>
-                        {previewProduct.heroDescription ??
-                          'Ürün açıklaması ana sayfada gösterilir.'}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+                    <div className="absolute right-0 bottom-0 left-0 p-4 text-white">
+                      <span className="text-xs font-medium uppercase tracking-wide opacity-80">
+                        {selectedProducts.length ? 'Slayt 01' : 'Mevcut vitrin ürünü'}
+                      </span>
+                      <strong className="mt-1 block text-lg">{previewProduct.name}</strong>
+                      <p className="mt-1 text-sm opacity-90">
+                        {previewProduct.heroDescription ?? 'Ürün açıklaması ana sayfada gösterilir.'}
                       </p>
                     </div>
                     {selectedProducts.length > 1 ? (
                       <div
-                        className={styles.previewDots}
+                        className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5"
                         aria-label={`${selectedProducts.length} slayt`}
                       >
                         {selectedProducts.map((product, index) => (
-                          <i
+                          <span
                             key={product.id}
-                            className={index === 0 ? styles.activeDot : undefined}
+                            className={cn(
+                              'size-2 rounded-full bg-white/40',
+                              index === 0 && 'bg-white',
+                            )}
                           />
                         ))}
                       </div>
                     ) : null}
                   </div>
                 ) : (
-                  <p className={styles.previewEmpty}>Önizleme için aktif bir ürün ekleyin.</p>
+                  <p className="text-sm text-foreground-muted">Önizleme için aktif bir ürün ekleyin.</p>
                 )}
-              </section>
+              </Card>
 
-              <section className={styles.panel} aria-labelledby="playback-title">
-                <div className={styles.panelHeader}>
+              <Card className="space-y-4 p-4">
+                <div className="flex items-center justify-between gap-2">
                   <div>
-                    <span className={styles.panelEyebrow}>SLAYT DAVRANIŞI</span>
-                    <h2 id="playback-title">Geçiş ayarları</h2>
+                    <p className="text-xs font-medium uppercase tracking-wide text-foreground-subtle">
+                      Slayt davranışı
+                    </p>
+                    <h2 className="text-lg font-semibold text-foreground">Geçiş ayarları</h2>
                   </div>
-                  <span className="material-symbols-outlined" aria-hidden="true">
-                    timer
-                  </span>
+                  <OpsIcon name="timer" />
                 </div>
-                <label className={styles.durationSetting}>
-                  <span className={styles.durationLabel}>
+                <label className="block space-y-2 text-sm">
+                  <span className="flex justify-between text-foreground-muted">
                     <span>Slayt geçiş süresi</span>
-                    <strong>{draftSettings.transitionDurationSeconds} saniye</strong>
+                    <strong className="text-foreground">{draftSettings.transitionDurationSeconds} saniye</strong>
                   </span>
                   <input
                     aria-label="Slayt geçiş süresi, saniye"
                     disabled={!canManage}
                     max={30}
                     min={2}
-                    aria-valuetext={`${draftSettings.transitionDurationSeconds} saniye`}
+                    type="range"
+                    value={draftSettings.transitionDurationSeconds}
                     onChange={(event) =>
                       setDraftSettings((current) => ({
                         ...current,
                         transitionDurationSeconds: Number(event.currentTarget.value),
                       }))
                     }
-                    type="range"
-                    value={draftSettings.transitionDurationSeconds}
+                    className="w-full"
                   />
-                  <span className={styles.durationRange} aria-hidden="true">
+                  <span className="flex justify-between text-xs text-foreground-subtle" aria-hidden="true">
                     <span>2 sn</span>
                     <span>30 sn</span>
                   </span>
                 </label>
-                <label className={styles.loopSetting}>
-                  <span className={styles.loopCopy}>
-                    <strong>Başa dönerek devam et</strong>
-                    <span>Son slayttan sonra ilk slayta geç.</span>
+                <label className="flex items-start justify-between gap-3 rounded-lg border border-border p-3">
+                  <span>
+                    <strong className="block text-sm">Başa dönerek devam et</strong>
+                    <span className="text-xs text-foreground-muted">Son slayttan sonra ilk slayta geç.</span>
                   </span>
                   <input
                     aria-label={draftSettings.loop ? 'Slayt döngüsünü kapat' : 'Slayt döngüsünü aç'}
@@ -468,28 +429,29 @@ export default function HomeSlidesPage(): ReactElement {
                       }))
                     }
                     type="checkbox"
+                    className="mt-1"
                   />
                 </label>
                 {!draftSettings.loop ? (
-                  <p className={styles.playbackHint}>Döngü kapalıyken son slaytta durulur.</p>
+                  <p className="text-xs text-foreground-muted">Döngü kapalıyken son slaytta durulur.</p>
                 ) : null}
-              </section>
+              </Card>
             </div>
           </div>
         </>
       )}
-    </main>
+    </PilotPage>
   );
 }
 
 function ProductThumbnail({ product }: { product: Product }): ReactElement {
   const image = productImage(product);
   return (
-    <span className={styles.thumbnail}>
-      {image ? <Image alt="" fill sizes="48px" src={image} unoptimized /> : null}
+    <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-surface-sunken">
+      {image ? <Image alt="" fill sizes="48px" src={image} unoptimized className="object-cover" /> : null}
       {!image ? (
-        <span className="material-symbols-outlined" aria-hidden="true">
-          lunch_dining
+        <span className="text-foreground-subtle">
+          <OpsIcon name="lunch_dining" />
         </span>
       ) : null}
     </span>

@@ -1,6 +1,5 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Link } from 'expo-router';
 import type { ReactElement } from 'react';
 import { useState } from 'react';
@@ -16,6 +15,7 @@ import {
 } from '../lib/modifiers';
 import { formatTryMinor, multiplyMinor } from '../lib/money';
 import type { ProductDetail } from '../lib/schemas';
+import { cleanDescription, trUpper } from '../lib/text';
 import { colors, fonts, hitSlop, radius, space } from '../theme';
 
 import { ModifierGroupCard, RemovalChips, VariantGroupCard } from './modifier-group';
@@ -33,9 +33,7 @@ export function ProductConfigure(props: {
   favorited?: boolean;
   favoriteBusy?: boolean;
   onToggleFavorite?: () => void;
-  /** Adds a recommended product straight to the cart (web `onAddUpsell`). */
   onAddRecommendation?: (productId: string) => void;
-  /** Opens a recommended product; omit to hide the browse affordances. */
   onInspectProduct?: (productId: string) => void;
   recommendationBusyId?: string | null;
   onAdd: (input: {
@@ -82,46 +80,52 @@ export function ProductConfigure(props: {
           maximumFractionDigits: 1,
         })
       : null;
-  const showNutrition =
+  const showSpecs =
     props.product.kcal != null ||
     props.product.proteinGrams != null ||
-    props.product.weightGrams != null;
+    props.product.weightGrams != null ||
+    props.product.volumeMl != null ||
+    (props.product.spiceLevel != null && props.product.spiceLevel > 0);
   const groupOffset = variants.length > 0 ? 2 : 1;
+  const desc = cleanDescription(props.product.description);
 
   return (
     <View style={styles.screen}>
       <ScrollView
         contentContainerStyle={[
           styles.scroll,
-          { paddingBottom: stickyCtaReserve + 24 + (props.bottomLift ?? 0) },
+          { paddingBottom: stickyCtaReserve + 28 + (props.bottomLift ?? 0) },
         ]}
       >
-        <View style={styles.hero}>
-          {hero ? (
-            <Image
-              source={{ uri: hero.url }}
-              style={styles.heroImage}
-              contentFit="cover"
-              accessibilityLabel={hero.altText ?? hero.alt ?? props.product.name}
-            />
-          ) : (
-            <View style={[styles.heroImage, styles.heroFallback]} />
-          )}
-          <LinearGradient colors={['transparent', colors.canvas]} style={StyleSheet.absoluteFill} />
-          {props.product.badge ? (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{props.product.badge}</Text>
-            </View>
-          ) : null}
-          {rating ? (
-            <View style={styles.rating}>
-              <Text style={styles.ratingText}>{rating}</Text>
-              {props.product.ratingCount ? (
-                <Text style={styles.ratingCount}>({props.product.ratingCount})</Text>
-              ) : null}
-            </View>
-          ) : null}
+        <View style={styles.heroWrap}>
+          <View style={styles.heroPedestal}>
+            {hero ? (
+              <Image
+                source={{ uri: hero.url }}
+                style={styles.heroImage}
+                contentFit="contain"
+                accessibilityLabel={hero.altText ?? hero.alt ?? props.product.name}
+              />
+            ) : (
+              <View style={[styles.heroImage, styles.heroFallback]} />
+            )}
+            {props.product.badge ? (
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>{trUpper(props.product.badge)}</Text>
+              </View>
+            ) : null}
+            {rating ? (
+              <View style={styles.rating}>
+                <MaterialCommunityIcons name="star" size={13} color={colors.mustard} />
+                <Text style={styles.ratingText}>{rating}</Text>
+                {props.product.ratingCount ? (
+                  <Text style={styles.ratingCount}>({props.product.ratingCount})</Text>
+                ) : null}
+              </View>
+            ) : null}
+          </View>
         </View>
+
         {media.length > 1 ? (
           <View style={styles.dots}>
             {media.map((item, index) => (
@@ -139,8 +143,8 @@ export function ProductConfigure(props: {
         <View style={styles.gutter}>
           <View style={styles.titleRow}>
             <View style={styles.titleCol}>
-              <Text style={styles.eyebrow}>{props.product.eyebrow ?? props.eyebrow}</Text>
-              <Text style={styles.name}>{props.product.name}</Text>
+              <Text style={styles.eyebrow}>{trUpper(props.product.eyebrow ?? props.eyebrow)}</Text>
+              <Text style={styles.name}>{trUpper(props.product.name)}</Text>
             </View>
             <View style={styles.priceCol}>
               {props.onToggleFavorite ? (
@@ -167,20 +171,25 @@ export function ProductConfigure(props: {
               <Text style={styles.kdv}>KDV Dahil</Text>
             </View>
           </View>
-          {props.product.description ? (
-            <Text style={styles.desc}>{props.product.description}</Text>
-          ) : null}
 
-          {showNutrition ? (
+          {desc ? <Text style={styles.desc}>{desc}</Text> : null}
+
+          {showSpecs ? (
             <View style={styles.nutrition}>
+              {props.product.weightGrams != null ? (
+                <NutCell label="Gramaj" value={`${props.product.weightGrams} g`} />
+              ) : null}
+              {props.product.volumeMl != null ? (
+                <NutCell label="Hacim" value={`${props.product.volumeMl} ml`} />
+              ) : null}
               {props.product.kcal != null ? (
                 <NutCell label="Enerji" value={`${props.product.kcal} kcal`} />
               ) : null}
               {props.product.proteinGrams != null ? (
-                <NutCell label="Protein" value={`${props.product.proteinGrams}g`} />
+                <NutCell label="Protein" value={`${props.product.proteinGrams} g`} />
               ) : null}
-              {props.product.weightGrams != null ? (
-                <NutCell label="Gramaj" value={`${props.product.weightGrams}g`} />
+              {props.product.spiceLevel != null && props.product.spiceLevel > 0 ? (
+                <NutCell label="Acı" value={`Seviye ${props.product.spiceLevel}`} />
               ) : null}
             </View>
           ) : null}
@@ -192,7 +201,7 @@ export function ProductConfigure(props: {
           ) : null}
           <Link href="/legal/allergens" asChild>
             <Pressable accessibilityRole="button" hitSlop={hitSlop} style={styles.allergenLink}>
-              <Text style={styles.allergenLinkLabel}>Alerjen rehberi</Text>
+              <Text style={styles.allergenLinkLabel}>{trUpper('Alerjen rehberi')}</Text>
             </Pressable>
           </Link>
 
@@ -236,7 +245,7 @@ export function ProductConfigure(props: {
 
           {chips.length > 0 ? (
             <View style={styles.summary}>
-              <Text style={styles.summaryLabel}>Seçimin</Text>
+              <Text style={styles.summaryLabel}>{trUpper('Seçimin')}</Text>
               <View style={styles.chipRow}>
                 {chips.map((chip) => (
                   <Text key={chip.label} style={[styles.chip, chip.priced && styles.chipPriced]}>
@@ -248,7 +257,7 @@ export function ProductConfigure(props: {
           ) : null}
 
           <View style={styles.qtyRow}>
-            <Text style={styles.summaryLabel}>Adet</Text>
+            <Text style={styles.summaryLabel}>{trUpper('Adet')}</Text>
             <QtyStepper value={quantity} onChange={setQuantity} />
           </View>
 
@@ -301,57 +310,63 @@ function NutCell(props: { label: string; value: string }): ReactElement {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
-  scroll: { gap: space.md },
-  hero: { height: 280, position: 'relative', backgroundColor: colors.surfaceLowest },
+  scroll: { gap: space.md, paddingTop: space.sm },
+  heroWrap: { paddingHorizontal: space.gutter },
+  heroPedestal: {
+    height: 256,
+    borderRadius: radius.xxl,
+    backgroundColor: colors.pedestal,
+    padding: 16,
+    position: 'relative',
+    overflow: 'hidden',
+  },
   heroImage: { width: '100%', height: '100%' },
-  heroFallback: { backgroundColor: colors.surfaceHigh },
+  heroFallback: { backgroundColor: colors.pedestalSoft, borderRadius: radius.lg },
   badge: {
     position: 'absolute',
-    left: space.gutter,
-    bottom: space.md,
+    left: 12,
+    top: 12,
     backgroundColor: colors.flameDeep,
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 5,
     borderRadius: radius.full,
   },
   badgeText: {
     fontFamily: fonts.jakartaBold,
-    fontSize: 11,
+    fontSize: 10,
     color: colors.white,
-    textTransform: 'uppercase',
   },
   rating: {
     position: 'absolute',
-    right: space.gutter,
-    bottom: space.md,
+    right: 12,
+    bottom: 12,
     flexDirection: 'row',
+    alignItems: 'center',
     gap: 4,
-    backgroundColor: 'rgba(41,42,45,0.9)',
+    backgroundColor: colors.glassDark,
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 5,
     borderRadius: radius.full,
   },
   ratingText: { fontFamily: fonts.jakartaBold, fontSize: 12, color: colors.onSurface },
   ratingCount: { fontFamily: fonts.jakarta, fontSize: 12, color: colors.ash },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.surfaceHigh },
-  dotOn: { backgroundColor: colors.mustard },
+  dotOn: { width: 20, backgroundColor: colors.mustard },
   gutter: { paddingHorizontal: space.gutter, gap: space.md },
   titleRow: { flexDirection: 'row', justifyContent: 'space-between', gap: space.sm },
   titleCol: { flex: 1, minWidth: 0 },
   eyebrow: {
     fontFamily: fonts.jakartaBold,
     fontSize: 11,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
+    letterSpacing: 1.1,
     color: colors.mustard,
   },
   name: {
     fontFamily: fonts.anton,
-    fontSize: 32,
-    lineHeight: 36,
+    fontSize: 30,
+    lineHeight: 34,
     color: colors.onSurface,
-    textTransform: 'uppercase',
     marginTop: 4,
   },
   priceCol: { alignItems: 'flex-end' },
@@ -363,24 +378,31 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   kdv: { fontFamily: fonts.jakarta, fontSize: 11, color: colors.ash },
-  desc: { fontFamily: fonts.jakarta, fontSize: 15, lineHeight: 24, color: colors.onSurfaceVariant },
-  nutrition: { flexDirection: 'row', gap: 8 },
+  desc: { fontFamily: fonts.jakarta, fontSize: 14, lineHeight: 22, color: colors.onSurfaceVariant },
+  nutrition: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   nut: {
-    flex: 1,
-    backgroundColor: colors.surfaceLow,
+    minWidth: '28%',
+    flexGrow: 1,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.hairline,
     borderRadius: radius.md,
     padding: space.sm,
     alignItems: 'center',
   },
-  nutValue: { fontFamily: fonts.jakartaBold, fontSize: 13, color: colors.onSurface },
+  nutValue: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 13,
+    color: colors.onSurface,
+    fontVariant: ['tabular-nums'],
+  },
   nutLabel: { fontFamily: fonts.jakarta, fontSize: 11, color: colors.ash, marginTop: 2 },
   allergens: { fontFamily: fonts.jakarta, fontSize: 13, color: colors.onSurfaceVariant },
-  allergenLink: { minHeight: 44, justifyContent: 'center' },
+  allergenLink: { minHeight: 36, justifyContent: 'center', alignSelf: 'flex-start' },
   allergenLinkLabel: {
     fontFamily: fonts.jakartaBold,
     fontSize: 12,
     color: colors.mustard,
-    textTransform: 'uppercase',
   },
   unavailable: { fontFamily: fonts.jakartaBold, fontSize: 13, color: colors.error },
   summary: { gap: 8 },
@@ -388,7 +410,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.jakartaBold,
     fontSize: 12,
     letterSpacing: 0.7,
-    textTransform: 'uppercase',
     color: colors.onSurface,
   },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },

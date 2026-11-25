@@ -1,0 +1,88 @@
+# FASTFOOD — Project Governance (Cursor)
+
+Cursor is running inside a repository that is governed by a structured
+document set. This rule is intentionally short and references the canonical
+documents instead of reproducing them.
+
+## 1. Sources of truth (do not duplicate)
+
+- **Entry contract:** `AGENTS.md` (repo root). Cursor is the active AI coding environment; there is no parallel Claude-specific entry contract at the repo root.
+- **Project / architecture / business contracts:** `./fastfood-project-docs/`.
+- **Current phase authorization:** `PROJECT_STATUS.md` (repo root).
+- **Toolchain matrix:** `fastfood-project-docs/33-TOOLCHAIN_VERSION_MATRIX.md`.
+- **ADRs:** `docs/adrs/`.
+
+All architectural, business, money, ID-strategy, design-token, security,
+and authorization decisions are authoritative in those documents. This rule
+does **not** restate them.
+
+## 2. Current mode — non-negotiable
+
+The repository is in **`FULL_PROJECT_AUTONOMOUS_DEVELOPMENT`** mode per
+the human-owner decision recorded in `PROJECT_STATUS.md`
+(`Project autonomous execution = AUTHORIZED`, 2026-09-18). Under this
+mode:
+
+- The controller is armed (`controllerArmed = true`).
+- Every remaining canonical roadmap development phase is authorized at
+  the project level. No per-phase human prompts are required for
+  technical advancement.
+- Human testing is deferred until the FINAL project human gate (after
+  every planned development phase is technically complete).
+
+**Deployment remains PROHIBITED.** No deployment (staging, production,
+Coolify, VPS, cloud, public domains, TLS, remote migrations, production
+secrets, app-store / Play Store / TestFlight release, CD activation)
+is permitted under any execution mode. CI is verification-only. CD
+is inactive and prohibited.
+
+`PROJECT_STATUS.md` is the only file that records the current
+execution mode. If `PROJECT_STATUS.md` does not say the current mode
+is `FULL_PROJECT_AUTONOMOUS_DEVELOPMENT`, do not auto-advance through
+canonical phases.
+
+## 3. Phase authorization precedence
+
+`PROJECT_STATUS.md` wins over technical readiness statements
+(`READY_FOR_PHASE_N`, `TECHNICALLY_READY`, `TESTS_PASS`,
+`PHASE_N_COMPLETE`, `TECHNICALLY_READY_FOR_HUMAN_ACCEPTANCE`).
+None of those phrases authorizes the next phase on its own.
+
+Under `FULL_PROJECT_AUTONOMOUS_DEVELOPMENT` the per-phase
+authorization is provided by the `Project autonomous execution =
+AUTHORIZED` row + the ordered `phases[]` array; the orchestrator
+auto-advances.
+
+## 4. Hard-stop conditions
+
+Stop the autonomous loop and escalate to the human owner when ANY of:
+
+- a missing material business decision is required,
+- authoritative contracts contradict each other,
+- a locked architectural change would be required AND not already
+  covered by an existing canonical contract or ADR,
+- a dependency / major-version change requires approval / ADR AND
+  materially diverges from any canonical source,
+- a destructive or high-risk data operation is not already authorized,
+- any production / staging / release operation is implied,
+- the FINAL project human gate is reached (every planned
+  development phase technically complete),
+- the failure cannot be safely resolved from existing contracts,
+- repeated repair attempts indicate architectural uncertainty rather
+  than an ordinary coding defect.
+
+Under `FULL_PROJECT_AUTONOMOUS_DEVELOPMENT` the intermediate phase
+ boundary is NOT a hard stop — only the conditions above and the
+ FINAL project human gate are hard stops.
+
+## 5. Document precedence
+
+1. explicit current user instruction,
+2. active development execution policy (`fastfood-project-docs/49-…`),
+3. implementation lock-in (`fastfood-project-docs/32-…`),
+4. domain / product specifications (`fastfood-project-docs/06-20-…`),
+5. existing code, provided it does not violate a higher-level contract.
+
+If this rule conflicts with `AGENTS.md`, it wins because `AGENTS.md`
+is the explicit tool-independent agent entry contract. This rule defers
+to it.

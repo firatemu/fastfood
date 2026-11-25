@@ -1,8 +1,8 @@
 .page {
-  --canvas: light-dark(#f4f5f5, #0d0f12);
+  --canvas: light-dark(#f4f5f5, #0b1326);
   --rail: light-dark(#fcfcfd, #13171c);
-  --surface: light-dark(#fcfcfd, #161b22);
-  --surface-raised: light-dark(#f8f9f9, #1f242d);
+  --surface: light-dark(#fcfcfd, #171f33);
+  --surface-raised: light-dark(#f8f9f9, #1e2740);
   --surface-drawer: light-dark(#f3f3f4, #262c36);
   --line: light-dark(#d3d5d9, #2d333f);
   --line-strong: light-dark(#d3d5d9, #3e4656);
@@ -32,7 +32,7 @@
   margin: 8px 0 4px;
   color: var(--ff-on-surface);
   font-family: var(--ff-font-headline);
-  font-size: clamp(27px, 3vw, 36px);
+  font-size: 28px;
   font-weight: 400;
   letter-spacing: 0.025em;
   line-height: 1.08;
@@ -41,7 +41,7 @@
 .pageHeader p {
   margin: 0;
   color: light-dark(#58616f, #aab3c1);
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.5;
 }
 
@@ -50,7 +50,7 @@
   align-items: center;
   gap: 7px;
   color: light-dark(#58626f, #818c9b);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .breadcrumb :global(.material-symbols-outlined) {
@@ -67,7 +67,7 @@
   gap: 8px;
   padding-bottom: 2px;
   color: light-dark(#58616f, #9da7b5);
-  font-size: 11px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -92,7 +92,7 @@
   background: light-dark(#fcfcfd, #1a1f26);
   color: var(--ff-on-surface);
   font: inherit;
-  font-size: 11px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -116,7 +116,7 @@
   background: var(--ff-surface-container-high);
   color: var(--ff-status-warn-text);
   font: inherit;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 750;
   cursor: pointer;
 }
@@ -208,7 +208,7 @@
 
 .overviewIntro span:last-child {
   color: var(--ff-on-surface-variant);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .metric {
@@ -222,13 +222,13 @@
 
 .metric > span {
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .metric strong {
   color: var(--ff-on-surface);
   font-family: var(--ops-font-mono, 'JetBrains Mono', monospace);
-  font-size: 23px;
+  font-size: 18px;
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
 }
@@ -239,7 +239,7 @@
 
 .metric small {
   color: var(--ff-on-surface-variant);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .overviewFoot {
@@ -247,7 +247,7 @@
   padding: 12px 16px;
   border-left: 1px solid var(--line);
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -282,7 +282,7 @@
 .panelHeader h2 {
   margin: 0;
   color: var(--ff-on-surface);
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 650;
   letter-spacing: 0.005em;
 }
@@ -290,7 +290,7 @@
 .panelHeader p {
   margin: 4px 0 0;
   color: var(--ff-on-surface-variant);
-  font-size: 11px;
+  font-size: 16px;
 }
 
 .resultCount {
@@ -298,7 +298,7 @@
   border: 1px solid var(--ff-keyline);
   background: var(--ff-surface-container);
   color: light-dark(#58626f, #b4bdc9);
-  font: 10px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
   white-space: nowrap;
 }
 
@@ -341,7 +341,7 @@
   background: transparent;
   color: light-dark(#24282e, #e2e5ea);
   font: inherit;
-  font-size: 11px;
+  font-size: 16px;
 }
 
 .search input::placeholder {
@@ -357,7 +357,7 @@
   padding: 2px 5px;
   border: 1px solid var(--ff-keyline);
   color: var(--ff-on-surface-variant);
-  font: 9px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
 }
 
 .search button {
@@ -390,7 +390,7 @@
 }
 
 .statusFilter > span {
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .statusFilter select {
@@ -402,7 +402,7 @@
   background: transparent;
   color: var(--ff-on-surface);
   font: inherit;
-  font-size: 10px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -438,7 +438,7 @@
   border-bottom: 1px solid var(--ff-keyline);
   background: var(--ff-surface-container);
   color: light-dark(#58626f, #99a4b3);
-  font-size: 9px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.055em;
   text-transform: uppercase;
@@ -454,7 +454,7 @@
   padding: 6px 10px;
   border-bottom: 1px solid var(--ff-keyline);
   color: light-dark(#24282e, #dfe3e9);
-  font-size: 11px;
+  font-size: 16px;
   vertical-align: middle;
 }
 
@@ -492,7 +492,7 @@
 
 .sortMark {
   color: var(--ff-on-surface-variant);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .personButton {
@@ -522,7 +522,7 @@
   border: 1px solid var(--ff-primary-container);
   background: light-dark(#f4f2ee, #30291b);
   color: light-dark(#9f750e, #f3d07a);
-  font: 700 10px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 700 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
   letter-spacing: -0.03em;
 }
 
@@ -535,20 +535,20 @@
   max-width: 190px;
   overflow: hidden;
   color: var(--ff-on-surface);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   text-overflow: ellipsis;
 }
 
 .personCopy small {
   color: var(--ff-on-surface-variant);
-  font: 9px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
   letter-spacing: 0.01em;
 }
 
 .identifier {
   color: var(--ff-on-surface);
-  font: 10px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
 }
 
 .status {
@@ -560,7 +560,7 @@
   border: 1px solid light-dark(#d3d6d9, #47515e);
   background: var(--ff-surface-container-low-alpha);
   color: light-dark(#58626f, #aeb8c5);
-  font-size: 9px;
+  font-size: 14px;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -618,24 +618,24 @@
   border: 1px solid var(--ff-keyline);
   background: var(--ff-surface-container);
   color: var(--ff-status-info-text);
-  font: 9px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .roleMore {
   color: var(--ff-on-surface-variant);
-  font: 9px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
 }
 
 .muted {
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .shortId {
   color: light-dark(#58636f, #8491a0);
-  font: 9px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
 }
 
 .rowAction,
@@ -669,7 +669,7 @@
   min-height: 48px;
   padding: 7px 13px 7px 15px;
   color: var(--ff-on-surface-variant);
-  font: 10px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
 }
 
 .permissionEditor {
@@ -680,13 +680,13 @@
 
 .permissionEditor h3 {
   margin: 0;
-  font-size: 13px;
+  font-size: 18px;
 }
 
 .permissionEditor > p {
   margin: 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 16px;
   line-height: 1.5;
 }
 
@@ -702,7 +702,7 @@
 .permissionGroup legend {
   padding: 0 5px;
   color: var(--text);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -718,7 +718,7 @@
   align-items: flex-start;
   gap: 7px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.4;
   cursor: pointer;
 }
@@ -751,7 +751,7 @@
   align-items: center;
   gap: 7px;
   margin-right: 5px;
-  font: 10px var(--ops-font-sans, Inter, sans-serif);
+  font: 14px var(--ops-font-sans, Inter, sans-serif);
 }
 
 .paging select {
@@ -760,7 +760,7 @@
   border: 1px solid var(--ff-keyline);
   background: var(--ff-surface-container-low);
   color: var(--ff-on-surface);
-  font: 10px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 16px var(--ops-font-mono, 'JetBrains Mono', monospace);
 }
 
 .paging button {
@@ -783,7 +783,7 @@
   border-top: 1px solid var(--line);
   background: var(--ff-surface-container-low);
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
@@ -822,7 +822,7 @@
 .emptySearch strong,
 .detailPlaceholder strong {
   color: var(--ff-on-surface);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .emptySearch p,
@@ -830,7 +830,7 @@
   max-width: 245px;
   margin: 0;
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 16px;
   line-height: 1.5;
 }
 
@@ -840,7 +840,7 @@
   background: transparent;
   color: var(--ff-primary);
   font: inherit;
-  font-size: 10px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -856,7 +856,7 @@
 
 .detailEyebrow {
   color: light-dark(#58616f, #a9b2bf);
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
 }
@@ -884,7 +884,7 @@
   overflow: hidden;
   margin: 0 0 4px;
   color: var(--ff-on-surface);
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -895,7 +895,7 @@
   overflow: hidden;
   margin: 0;
   color: var(--ff-on-surface-variant);
-  font: 10px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 16px var(--ops-font-mono, 'JetBrains Mono', monospace);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -911,7 +911,7 @@
   padding: 4px 7px;
   border: 1px solid var(--ff-keyline);
   color: var(--ff-on-surface-variant);
-  font: 9px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
 }
 
 .detailSection {
@@ -929,21 +929,21 @@
   display: block;
   margin-bottom: 6px;
   color: var(--ff-on-surface-variant);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
 }
 
 .passwordResetPanel > div > p {
   margin: 0;
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 16px;
   line-height: 1.5;
 }
 
 .detailSection h3 {
   margin: 0;
   color: var(--ff-on-surface);
-  font-size: 11px;
+  font-size: 18px;
   font-weight: 650;
 }
 
@@ -962,7 +962,7 @@
 
 .detailList dt {
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .detailList dd {
@@ -970,11 +970,11 @@
   overflow-wrap: anywhere;
   margin: 0;
   color: var(--ff-on-surface);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .detailList .shortId {
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .sectionTitle {
@@ -985,7 +985,7 @@
 
 .sectionTitle > span {
   color: var(--ff-on-surface-variant);
-  font: 10px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
 }
 
 .detailRoles {
@@ -1008,14 +1008,14 @@
 .noRoles {
   margin: 0;
   color: light-dark(#58626f, #8591a0);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .fieldLabel {
   display: block;
   margin-bottom: 6px;
   color: light-dark(#58626f, #a5afbc);
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .assignControls {
@@ -1033,7 +1033,7 @@
   background: var(--ff-surface-container-low);
   color: var(--ff-on-surface);
   font: inherit;
-  font-size: 10px;
+  font-size: 16px;
 }
 
 .assignControls select:focus-visible {
@@ -1052,7 +1052,7 @@
   background: var(--ops-amber-fill);
   color: light-dark(#80672d, #17140d);
   font: inherit;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -1100,13 +1100,13 @@
   display: block;
   margin: 0 0 3px;
   color: var(--ff-status-info-text);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .scopeNotice p {
   margin: 0;
   color: var(--ff-on-surface-variant);
-  font-size: 9px;
+  font-size: 16px;
   line-height: 1.45;
 }
 
@@ -1136,7 +1136,7 @@
   background: var(--ff-surface-container-low);
   color: var(--ff-on-surface);
   font: inherit;
-  font-size: 10px;
+  font-size: 16px;
 }
 .inlineEdit input:focus-visible,
 .generatedUrl:focus-visible {
@@ -1157,7 +1157,7 @@
   display: block;
   margin-top: 6px;
   color: var(--ff-on-surface-variant);
-  font-size: 9px;
+  font-size: 13px;
 }
 .branchSelect {
   display: block;
@@ -1169,7 +1169,7 @@
   background: var(--ff-surface-container-low);
   color: light-dark(#24282e, #dfe4ea);
   font: inherit;
-  font-size: 10px;
+  font-size: 13px;
 }
 .branchSelect option {
   padding: 4px;
@@ -1222,14 +1222,14 @@
 .modalHeader > div > span {
   color: var(--ff-status-warn-text);
   font-family: var(--ops-font-mono, monospace);
-  font-size: 9px;
+  font-size: 13px;
   letter-spacing: 0.12em;
 }
 .modalHeader h2 {
   margin: 5px 0 0;
   color: var(--ff-on-surface);
   font-family: var(--ff-font-headline);
-  font-size: 25px;
+  font-size: 18px;
   font-weight: 400;
   letter-spacing: 0.02em;
 }
@@ -1246,7 +1246,7 @@
 .modalIntro {
   margin: 12px 0 18px;
   color: var(--ff-on-surface-variant);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.55;
 }
 .formField {
@@ -1254,7 +1254,7 @@
   gap: 6px;
   margin: 13px 0;
   color: var(--ff-on-surface);
-  font-size: 10px;
+  font-size: 13px;
 }
 .formField input,
 .formField select {
@@ -1266,7 +1266,7 @@
   background: var(--ff-surface-container-low);
   color: light-dark(#24282e, #e3e7ed);
   font: inherit;
-  font-size: 11px;
+  font-size: 16px;
 }
 .formField select[multiple] {
   min-height: 88px;
@@ -1278,7 +1278,7 @@
 }
 .formField small {
   color: var(--ff-on-surface-variant);
-  font-size: 9px;
+  font-size: 13px;
 }
 .modalActions {
   display: flex;
@@ -1291,7 +1291,7 @@
   flex: auto;
   color: var(--ff-primary);
   font-family: var(--ops-font-mono, monospace);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 @media (max-width: 1320px) {
@@ -1342,11 +1342,11 @@
     border-left: 1px solid var(--line);
   }
   .metric strong {
-    font-size: 19px;
+    font-size: 18px;
   }
   .metric small {
     max-width: 100%;
-    font-size: 8px;
+    font-size: 13px;
   }
   .panelHeader {
     align-items: flex-start;
@@ -1365,7 +1365,7 @@
     min-width: 760px;
   }
   .contractNote {
-    font-size: 9px;
+    font-size: 13px;
   }
   .tableFooter {
     align-items: flex-start;
@@ -1384,10 +1384,10 @@
 }
 
 .page {
-  --canvas: var(--ops-canvas, light-dark(#f4f5f5, #0d0f12));
+  --canvas: var(--ops-canvas, light-dark(#f4f5f5, #0b1326));
   --rail: var(--ops-canvas-sub, light-dark(#fcfcfd, #13171c));
-  --surface: var(--ops-surface-1, light-dark(#fcfcfd, #161b22));
-  --surface-raised: var(--ops-surface-2, light-dark(#f8f9f9, #1f242d));
+  --surface: var(--ops-surface-1, light-dark(#fcfcfd, #171f33));
+  --surface-raised: var(--ops-surface-2, light-dark(#f8f9f9, #1e2740));
   --surface-drawer: var(--ops-surface-3, light-dark(#f3f3f4, #262c36));
   --line: var(--ops-keyline, light-dark(#d3d5d9, #2d333f));
   --line-strong: var(--ops-keyline-strong, light-dark(#d3d5d9, #3e4656));
@@ -1407,7 +1407,7 @@
 }
 
 .pageHeader h1 {
-  font-size: clamp(30px, 3.2vw, 40px);
+  font-size: 28px;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -1426,7 +1426,7 @@
   border: 1px solid light-dark(rgba(146, 160, 170, 0.3), rgba(56, 189, 248, 0.3));
   background: var(--ff-status-info-wash);
   color: light-dark(#1075a2, #b8e4f8);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -1467,7 +1467,7 @@
 
 .metric strong {
   font-family: var(--ops-font-sans, Inter, sans-serif);
-  font-size: 25px;
+  font-size: 18px;
   font-weight: 680;
   letter-spacing: -0.03em;
 }
@@ -1485,7 +1485,7 @@
   border-top: 1px solid var(--ff-keyline);
   background: var(--ff-surface-container-low-alpha);
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .overviewFoot :global(.material-symbols-outlined) {
@@ -1589,7 +1589,7 @@
 .detailHeading h2 {
   margin: 5px 0 3px;
   color: var(--text);
-  font-size: 21px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.025em;
 }
@@ -1597,7 +1597,7 @@
 .detailHeading p {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .closeDetail {
@@ -1647,7 +1647,7 @@
   overflow: hidden;
   margin: 0 0 5px;
   color: var(--text);
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1656,7 +1656,7 @@
 .profileHead p {
   max-width: min(55vw, 560px);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .avatarLarge {
@@ -1664,7 +1664,7 @@
   height: 52px;
   flex: 0 0 52px;
   border-radius: 13px;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .detailStatus {
@@ -1675,7 +1675,7 @@
 .actorTag {
   border-radius: 999px;
   font-family: var(--ops-font-sans, Inter, sans-serif);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .detailGrid {
@@ -1700,7 +1700,7 @@
 }
 
 .detailSection h3 {
-  font-size: 14px;
+  font-size: 18px;
 }
 
 .sectionTitle {
@@ -1709,7 +1709,7 @@
 }
 
 .sectionTitle > span {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .detailList {
@@ -1723,16 +1723,16 @@
 
 .detailList dt,
 .detailList dd {
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .detailList .shortId {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .fieldLabel {
   margin: 15px 0 6px;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .inlineEdit input,
@@ -1740,7 +1740,7 @@
 .branchSelect {
   min-height: 40px;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .inlineEdit button,
@@ -1751,7 +1751,7 @@
 .detailFooterActions button {
   min-height: 38px;
   border-radius: 8px;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .detailRoles {
@@ -1762,7 +1762,7 @@
 .roleTag {
   min-height: 32px;
   border-radius: 8px;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .roleTag button {
@@ -1777,7 +1777,7 @@
 
 .contractNote {
   border-radius: 8px;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -1788,7 +1788,7 @@
 }
 
 .permissionGroup legend {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .permissionGrid {
@@ -1800,7 +1800,7 @@
   min-height: 40px;
   padding: 8px 9px;
   border-radius: 7px;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .permissionOption input {
@@ -1829,7 +1829,7 @@
 
 .scopeNotice p,
 .scopeNotice small {
-  font-size: 11px;
+  font-size: 16px;
   line-height: 1.5;
 }
 
@@ -1921,7 +1921,7 @@
 
   .detailHeading p {
     max-width: 275px;
-    font-size: 11px;
+    font-size: 16px;
   }
 
   .detailDialogScroll {
@@ -2000,18 +2000,18 @@
 
 :global([data-admin-theme='fastfood-navy']) .pageHeader p,
 :global([data-admin-theme='fastfood-navy']) .headerMeta {
-  font: 400 13px/18px var(--ff-font-body);
+  font: 400 16px/18px var(--ff-font-body);
   color: var(--ff-on-surface-variant);
 }
 
 :global([data-admin-theme='fastfood-navy']) .breadcrumb {
-  font: 500 11px/14px var(--ff-font-label);
+  font: 500 13px/14px var(--ff-font-label);
   letter-spacing: 0.03em;
   color: var(--ff-on-surface-variant);
 }
 
 :global([data-admin-theme='fastfood-navy']) .detailEyebrow {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ff-on-surface-variant);
@@ -2053,7 +2053,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .search input {
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 16px/16px var(--ff-font-body);
   color: var(--ff-on-surface);
 }
 
@@ -2065,7 +2065,7 @@
 
 :global([data-admin-theme='fastfood-navy']) .resultCount,
 :global([data-admin-theme='fastfood-navy']) .scopeNotice {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ff-on-surface-variant);
@@ -2077,7 +2077,7 @@
   background: var(--ff-surface-container-low);
   border-bottom-color: var(--ff-keyline);
   color: var(--ff-on-surface-variant);
-  font: 500 11px/14px var(--ff-font-label);
+  font: 500 14px/14px var(--ff-font-label);
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
@@ -2091,7 +2091,7 @@
   background: var(--ff-surface-container-low);
   border-bottom-color: var(--ff-surface-container-high);
   color: var(--ff-on-surface);
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 16px/16px var(--ff-font-body);
 }
 
 :global([data-admin-theme='fastfood-navy']) .table tbody tr:nth-child(even) td,
@@ -2118,7 +2118,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .sortButton {
-  font: 500 11px/14px var(--ff-font-label);
+  font: 500 14px/14px var(--ff-font-label);
   letter-spacing: 0.03em;
   color: inherit;
 }
@@ -2147,7 +2147,7 @@
 
 :global([data-admin-theme='fastfood-navy']) .status,
 :global([data-admin-theme='fastfood-navy']) .scopeBadge {
-  font: 600 10px/12px var(--ff-font-label);
+  font: 600 14px/19px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   gap: 6px;
@@ -2187,15 +2187,14 @@
 /* --- buttons --- */
 
 :global([data-admin-theme='fastfood-navy']) .primaryButton,
-:global([data-admin-theme='fastfood-navy']) .assignButton,
-:global([data-admin-theme='fastfood-navy']) .personButton {
+:global([data-admin-theme='fastfood-navy']) .assignButton {
   min-height: 36px;
   padding: 0 var(--ff-space-md);
   border-radius: var(--ff-radius-lg);
   border: 1px solid var(--ff-primary-container);
   background: var(--ff-primary-container);
   color: var(--ff-on-primary-container);
-  font: 600 13px/18px var(--ff-font-body);
+  font: 600 14px/18px var(--ff-font-body);
 }
 
 :global([data-admin-theme='fastfood-navy']) .primaryButton:hover:not(:disabled),
@@ -2213,7 +2212,7 @@
   border: 1px solid var(--ff-keyline);
   background: var(--ff-surface-container-high);
   color: var(--ff-on-surface-variant);
-  font: 500 12px/16px var(--ff-font-body);
+  font: 500 14px/16px var(--ff-font-body);
 }
 
 :global([data-admin-theme='fastfood-navy']) .dangerAction {
@@ -2232,7 +2231,7 @@
 
 :global([data-admin-theme='fastfood-navy']) .fieldLabel,
 :global([data-admin-theme='fastfood-navy']) .fieldLabel > span {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 14px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ff-on-surface-variant);
@@ -2249,7 +2248,7 @@
   border-color: var(--ff-keyline);
   border-radius: var(--ff-radius-lg);
   color: var(--ff-on-surface);
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 16px/16px var(--ff-font-body);
 }
 
 :global([data-admin-theme='fastfood-navy']) .branchSelect:focus-visible,
@@ -2261,7 +2260,7 @@
 /* --- notices, states, overlays --- */
 
 :global([data-admin-theme='fastfood-navy']) .inlineError {
-  font: 500 11px/14px var(--ff-font-body);
+  font: 500 13px/14px var(--ff-font-body);
   padding: var(--ff-space-sm) var(--ff-space-md);
   border-radius: var(--ff-radius-lg);
   border: 1px solid var(--ff-keyline);
@@ -2336,7 +2335,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .liveMark {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ff-tertiary);

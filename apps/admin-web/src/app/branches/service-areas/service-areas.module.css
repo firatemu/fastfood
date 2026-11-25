@@ -4,7 +4,7 @@
 
 .page {
   --surface-base: var(--ff-surface, #0d1117);
-  --surface-card: var(--ff-surface-container, #161b22);
+  --surface-card: var(--ff-surface-container, #171f33);
   --surface-raised: var(--ff-surface-container-high, #21262d);
   --surface-sunken: var(--ff-surface-container-low, #0b0e14);
   --line-subtle: rgba(255, 255, 255, 0.08);
@@ -52,7 +52,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -68,7 +68,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: clamp(20px, 2.2vw, 26px);
+  font-size: 28px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: #fff;
@@ -142,7 +142,7 @@
 
 .codeBadge {
   font-family: var(--font-mono, monospace);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 6px;
@@ -152,7 +152,7 @@
 }
 
 .anchorName {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: #fff;
 }
@@ -162,7 +162,7 @@
   align-items: center;
   gap: 5px;
   font-family: var(--font-mono, monospace);
-  font-size: 12px;
+  font-size: 13px;
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--surface-sunken);
@@ -176,7 +176,7 @@
   gap: 6px;
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -253,7 +253,7 @@
   border-radius: 7px;
   background: transparent;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
@@ -288,7 +288,7 @@
   padding: 8px 12px;
   border-radius: 9px;
   border: 1px solid transparent;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.1s ease, opacity 0.15s ease, background 0.15s ease;
@@ -344,7 +344,7 @@
 
 .btnSmall {
   padding: 5px 9px;
-  font-size: 11px;
+  font-size: 13px;
   border-radius: 7px;
 }
 
@@ -377,7 +377,7 @@
   padding: 10px 14px;
   background: var(--surface-sunken);
   border-top: 1px solid var(--line-subtle);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
@@ -392,7 +392,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .dotCenter {
@@ -487,7 +487,7 @@
 }
 
 .metricLabel {
-  font-size: 10px;
+  font-size: 14px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-faint);
@@ -495,7 +495,7 @@
 }
 
 .metricVal {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
   color: #fff;
   font-family: var(--font-mono, monospace);
@@ -507,7 +507,7 @@
   gap: 8px;
   padding: 10px 12px;
   border-radius: 10px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
@@ -542,7 +542,7 @@
 }
 
 .label {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--text-muted);
 }
@@ -554,7 +554,7 @@
   border-radius: 8px;
   padding: 8px 10px;
   color: #fff;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .input:focus {
@@ -602,7 +602,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
 }
 
@@ -620,12 +620,12 @@
 
 .pinLatLng {
   font-family: var(--font-mono, monospace);
-  font-size: 11.5px;
+  font-size: 13px;
   color: #fff;
 }
 
 .pinDist {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-faint);
 }
 
@@ -700,7 +700,7 @@
 }
 
 .savedItemMeta {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
@@ -712,13 +712,13 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .emptyHint {
   padding: 16px 12px;
   text-align: center;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted);
   background: var(--surface-sunken);
   border: 1px dashed var(--line-subtle);

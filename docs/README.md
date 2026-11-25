@@ -10,8 +10,7 @@ This directory contains the operational, architectural, and quality assurance do
 
 | Document                                                                 | Purpose                                                                                                                          |
 | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| **[CONSOLIDATED_PROJECT_HISTORY.md](./CONSOLIDATED_PROJECT_HISTORY.md)** | Full development roadmap history (Phases 0–10), UI transformations (Admin, Storefront, Mobile), and technical deliverables.      |
-| **[ARCHITECTURE_DECISIONS.md](./ARCHITECTURE_DECISIONS.md)**             | Authoritative consolidated Architecture Decision Records (ADR-001 through ADR-023).                                              |
+| **[ARCHITECTURE_DECISIONS.md](./ARCHITECTURE_DECISIONS.md)**             | Authoritative consolidated Architecture Decision Records (ADR-001 through ADR-026).                                              |
 | **[QA_TEST_GUIDE.md](./QA_TEST_GUIDE.md)**                               | End-to-end human testing guide, local stack bring-up, seed credentials, test cards, and scenario checklists.                     |
 | **[customer-platform/](./customer-platform/)**                           | Cross-platform policy and canonical **[Customer Capability Matrix](./customer-platform/CUSTOMER_CAPABILITY_MATRIX.md)**.         |
 | **[release/](./release/)**                                               | Production release readiness and **[Google Play Console Guide](./release/PLAY_CONSOLE_CUSTOMER.md)** for Android closed testing. |

@@ -1,5 +1,5 @@
 .page {
-  --surface: var(--ops-surface-1, light-dark(#fcfcfd, #161b22));
+  --surface: var(--ops-surface-1, light-dark(#fcfcfd, #171f33));
   --surface-raised: var(--ops-surface-2, light-dark(#ffffff, #1c222b));
   --line: var(--ops-keyline, light-dark(#d3d5d9, #2d333f));
   --line-strong: var(--ops-keyline-strong, light-dark(#c2c6cc, #3e4656));
@@ -50,7 +50,7 @@
   align-items: center;
   gap: 7px;
   color: var(--ff-status-warn-text);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -64,7 +64,7 @@
   margin: 6px 0 0;
   color: light-dark(#2c2922, #f1f0ed);
   font-family: var(--ff-font-headline);
-  font-size: clamp(30px, 3.2vw, 46px);
+  font-size: 28px;
   font-weight: 400;
   letter-spacing: 0.025em;
   line-height: 1.04;
@@ -74,7 +74,7 @@
   max-width: 620px;
   margin: 8px 0 0;
   color: light-dark(#58636f, #a5b1be);
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.55;
 }
 
@@ -90,7 +90,7 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.02em;
   background: var(--surface);
@@ -142,7 +142,7 @@
 }
 
 .metricCell dt {
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -152,14 +152,14 @@
 .metricCell dd {
   margin: 6px 0 2px;
   font-family: var(--ff-font-headline);
-  font-size: 34px;
+  font-size: 28px;
   font-weight: 400;
   line-height: 1;
   color: var(--ff-on-surface);
 }
 
 .metricCell span {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -211,14 +211,14 @@
 
 .rosterHead h2 {
   margin: 5px 0 0;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
 
 .rosterHead p {
   margin: 3px 0 0;
-  font-size: 11.5px;
+  font-size: 16px;
   color: var(--muted);
 }
 
@@ -232,7 +232,7 @@
   background: var(--surface-raised);
   color: var(--text);
   font: inherit;
-  font-size: 11.5px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -292,7 +292,7 @@
   background: none;
   color: var(--text);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 16px;
   padding: 0;
 }
 
@@ -338,7 +338,7 @@
   background: none;
   color: var(--muted);
   font: inherit;
-  font-size: 11.5px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -411,14 +411,14 @@
 .avatar {
   width: 38px;
   height: 38px;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .avatarLarge {
   width: 52px;
   height: 52px;
   border-radius: 13px;
-  font-size: 17px;
+  font-size: 18px;
 }
 
 .identity {
@@ -429,7 +429,7 @@
 }
 
 .identity strong {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -437,7 +437,7 @@
 }
 
 .identity small {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -457,7 +457,7 @@
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   background: var(--surface-raised);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--muted);
   white-space: nowrap;
@@ -479,14 +479,14 @@
 }
 
 .loadValue {
-  font-size: 10.5px;
+  font-size: 13px;
   color: var(--muted);
   white-space: nowrap;
 }
 
 .loadValue b {
   color: var(--text);
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .loadTrack {
@@ -512,7 +512,7 @@
   gap: 6px;
   padding: 4px 9px;
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -544,12 +544,12 @@
 }
 
 .listEmpty strong {
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--text);
 }
 
 .listEmpty span {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 /* ── Detail ─────────────────────────────────────────────── */
@@ -575,7 +575,7 @@
 
 .detailIdentity h2 {
   margin: 5px 0 3px;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
@@ -586,7 +586,7 @@
   align-items: center;
   gap: 5px;
   margin: 0;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--ff-status-warn-text);
 }
@@ -617,7 +617,7 @@
 
 .blockHead h3 {
   margin: 5px 0 0;
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 700;
 }
 
@@ -642,7 +642,7 @@
   border-radius: 8px;
   background: color-mix(in srgb, var(--amber) 10%, transparent);
   color: var(--ff-status-warn-text);
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -662,7 +662,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .fact dt {
@@ -700,7 +700,7 @@
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface-raised);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -711,7 +711,7 @@
 
 .branchList li em {
   margin-left: auto;
-  font-size: 10px;
+  font-size: 13px;
   font-style: normal;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -728,7 +728,7 @@
 .branchEditorLabel {
   display: block;
   margin-bottom: 8px;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -739,7 +739,7 @@
   gap: 6px;
   flex-wrap: wrap;
   margin: 10px 0 12px;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -762,7 +762,7 @@
 }
 
 .fieldLabel {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--muted);
@@ -776,7 +776,7 @@
   background: var(--surface-raised);
   color: var(--text);
   font: inherit;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .input:focus {
@@ -795,12 +795,12 @@
 }
 
 .fieldHint {
-  font-size: 10.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
 .fieldHintOk {
-  font-size: 10.5px;
+  font-size: 13px;
   color: var(--ff-status-ready-text);
 }
 
@@ -824,7 +824,7 @@
   border: 1px solid var(--line-strong);
   border-radius: 8px;
   background: var(--surface-raised);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -851,7 +851,7 @@
 
 .branchChoiceEmpty {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -861,7 +861,7 @@
   align-items: center;
   gap: 7px;
   margin: 0;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .formError {
@@ -895,7 +895,7 @@
 
 .formGroupTitle {
   padding: 0;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -904,7 +904,7 @@
 
 .formGroupHint {
   margin: -4px 0 0;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 1.5;
 }
@@ -938,7 +938,7 @@
   background: none;
   color: var(--text);
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -994,14 +994,14 @@
 .modalHeader h2 {
   margin: 6px 0 0;
   font-family: var(--ff-font-headline);
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 400;
   letter-spacing: 0.02em;
 }
 
 .modalHeader p {
   margin: 5px 0 0;
-  font-size: 12px;
+  font-size: 16px;
   color: var(--muted);
   line-height: 1.5;
 }
@@ -1104,12 +1104,12 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .pageHeader p {
-  font: 400 13px/18px var(--ff-font-body);
+  font: 400 16px/18px var(--ff-font-body);
   color: var(--ff-on-surface-variant);
 }
 
 :global([data-admin-theme='fastfood-navy']) .eyebrow {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ff-on-surface-variant);
@@ -1130,7 +1130,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .search input {
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 16px/16px var(--ff-font-body);
   color: var(--ff-on-surface);
 }
 
@@ -1161,7 +1161,7 @@
 
 :global([data-admin-theme='fastfood-navy']) .identity small,
 :global([data-admin-theme='fastfood-navy']) .assignmentMeta {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   color: var(--ff-on-surface-variant);
 }
@@ -1184,7 +1184,7 @@
 
 :global([data-admin-theme='fastfood-navy']) .branchChip,
 :global([data-admin-theme='fastfood-navy']) .statusReady {
-  font: 600 10px/12px var(--ff-font-label);
+  font: 600 14px/19px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   gap: 6px;
@@ -1218,7 +1218,7 @@
   border: 1px solid var(--ff-keyline);
   background: var(--ff-surface-container-high);
   color: var(--ff-on-surface-variant);
-  font: 500 12px/16px var(--ff-font-body);
+  font: 500 14px/16px var(--ff-font-body);
 }
 
 :global([data-admin-theme='fastfood-navy']) .toolbar {
@@ -1233,7 +1233,7 @@
 :global([data-admin-theme='fastfood-navy']) .fieldLabel > span,
 :global([data-admin-theme='fastfood-navy']) .formGroupTitle,
 :global([data-admin-theme='fastfood-navy']) .branchEditorLabel {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 14px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ff-on-surface-variant);
@@ -1252,7 +1252,7 @@
   border-color: var(--ff-keyline);
   border-radius: var(--ff-radius-lg);
   color: var(--ff-on-surface);
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 16px/16px var(--ff-font-body);
 }
 
 :global([data-admin-theme='fastfood-navy']) .input:focus-visible,
@@ -1265,7 +1265,7 @@
 
 :global([data-admin-theme='fastfood-navy']) .notice,
 :global([data-admin-theme='fastfood-navy']) .formError {
-  font: 500 11px/14px var(--ff-font-body);
+  font: 500 13px/14px var(--ff-font-body);
   padding: var(--ff-space-sm) var(--ff-space-md);
   border-radius: var(--ff-radius-lg);
   border: 1px solid var(--ff-keyline);

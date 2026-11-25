@@ -38,7 +38,11 @@ SMS is behind `SmsProvider`. Development uses a fake provider. Production provid
 
 ## 6. Maps
 
-Google Maps Platform is the canonical maps/geocoding provider. Provider calls are wrapped so keys and provider-specific responses do not spread throughout the codebase.
+**In-app map rendering** uses **MapLibre GL JS** with **OpenFreeMap** (or a configured compatible vector tile style URL). Tile style URLs and attribution requirements are project configuration; map library assets ship via npm (pinned `maplibre-gl`), not third-party CDNs. See **ADR-026**.
+
+**Courier navigation** on the device uses **Google Maps deep links** (or equivalent OS maps handoff) to stored coordinates; this is not the in-app rendering stack.
+
+Provider-specific rendering and tile endpoints stay behind adapters so style URLs and map message contracts do not spread through feature code. Geocoding is not locked to a single vendor in this document; domain coordinates come from persisted data and PostGIS where applicable.
 
 ## 7. Storage
 

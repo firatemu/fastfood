@@ -313,7 +313,7 @@ export function DealsPage(): React.ReactElement {
               Yeni kampanyalar yolda — menüden göz atabilirsin.
             </p>
             <Link
-              href="/"
+              href="/menu"
               className="inline-flex items-center gap-2 mt-space-md h-10 px-space-md rounded-lg bg-secondary-container text-on-secondary-container font-label-sm text-label-sm uppercase font-bold"
             >
               <MaterialIcon name="restaurant_menu" className="text-base" />

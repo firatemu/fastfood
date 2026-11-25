@@ -21,6 +21,7 @@ import { OpsIcon } from '../../components/ops/ops-icon';
 import { useOpsSync } from '../../components/ops/ops-sync';
 import { useOpsToast } from '../../components/ops/ops-toast';
 import { hasStaffPermission, useStaffAccess } from '../../components/ops/staff-access-context';
+import { usersGrid as styles, usersGridScope } from '../../components/pilot/corporate-legacy-styles/users-grid';
 import { canAssignRole } from '../../lib/access-ops';
 import { createAdminClient, getStaffUserId } from '../../lib/api';
 import { accountStatusLabel, accountStatusTone } from '../../lib/finance-ops';
@@ -36,7 +37,6 @@ import {
 } from '../../lib/schemas';
 import { useDeferredLoad } from '../../lib/use-deferred-load';
 
-import styles from './users.module.css';
 
 type User = z.infer<typeof adminUsersSchema>['data'][number];
 type Role = z.infer<typeof adminRolesSchema>['data'][number];
@@ -791,7 +791,7 @@ export default function UsersPage() {
   }
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-corporate-legacy={usersGridScope}>
       <header className={styles.pageHeader}>
         <div>
           <div className={styles.breadcrumb}>

@@ -33,15 +33,17 @@ export function ProductCard({
       className="group relative flex flex-col rounded-2xl bg-[#12151f]/85 backdrop-blur-xl border border-white/[0.08] overflow-hidden hover:border-amber-400/40 hover:shadow-[0_20px_45px_rgba(0,0,0,0.85),0_0_30px_rgba(254,179,0,0.12)] transition-all duration-300 shadow-xl"
       data-ff-product={product.id}
     >
-      <div className="relative w-full h-56 bg-neutral-950/70 overflow-hidden flex items-center justify-center p-3">
+      <div className="relative w-full aspect-[4/3] bg-gradient-to-b from-[#1a1f2e] to-[#0f121b] overflow-hidden flex items-center justify-center p-3">
         {product.imageUrl ? (
           <img
             src={product.imageUrl}
             alt={product.imageAlt ?? product.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 rounded-xl"
+            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 rounded-xl"
           />
         ) : (
-          <div className="w-full h-full rounded-xl bg-white/[0.04]" />
+          <div className="w-full h-full rounded-xl bg-white/[0.03] border border-white/[0.06] flex flex-col items-center justify-center gap-1.5 text-neutral-500">
+            <MaterialIcon name="lunch_dining" className="text-3xl text-amber-400/60" />
+          </div>
         )}
         {product.badge ? (
           <div className="absolute top-3 left-3 flex gap-1">
@@ -71,7 +73,7 @@ export function ProductCard({
             <h3 className="font-headline-sm text-headline-sm text-white uppercase group-hover:text-amber-400 transition-colors font-bold tracking-tight">
               {product.name}
             </h3>
-            <span className="font-anton text-2xl text-amber-400 shrink-0 drop-shadow-sm">
+            <span className="font-anton text-2xl text-amber-400 shrink-0 whitespace-nowrap tabular-nums drop-shadow-sm">
               {formatTryMinor(product.basePriceMinor, product.currency)}
             </span>
           </div>

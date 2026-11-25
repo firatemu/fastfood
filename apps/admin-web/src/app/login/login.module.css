@@ -72,12 +72,12 @@
   }
 
   .heroHeadline {
-    font-size: 1.85rem;
+    font-size: 18px;
     margin-bottom: 0.5rem;
   }
 
   .heroText {
-    font-size: 13.5px;
+    font-size: 14px;
   }
 
   .heroMetrics {
@@ -114,7 +114,7 @@
   border: 1px solid rgba(254, 179, 0, 0.28);
   color: #feb300;
   font-family: var(--font-jakarta, sans-serif);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -144,7 +144,7 @@
 .heroEyebrow {
   display: inline-block;
   font-family: var(--font-jakarta, sans-serif);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -154,7 +154,7 @@
 
 .heroHeadline {
   font-family: var(--font-anton), Anton, sans-serif;
-  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  font-size: 28px;
   font-weight: 400;
   line-height: 1.08;
   letter-spacing: 0.02em;
@@ -170,7 +170,7 @@
 }
 
 .heroText {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.6;
   color: #cbd5e1;
   max-width: 500px;
@@ -223,7 +223,7 @@
 }
 
 .metricTitle {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
   color: #ffffff;
   white-space: nowrap;
@@ -232,7 +232,7 @@
 }
 
 .metricSub {
-  font-size: 11px;
+  font-size: 13px;
   color: #94a3b8;
   white-space: nowrap;
   overflow: hidden;
@@ -247,7 +247,7 @@
   margin-top: 2rem;
   padding-top: 1.5rem;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 12px;
+  font-size: 13px;
   color: #94a3b8;
 }
 
@@ -275,7 +275,7 @@
   align-items: center;
   gap: 0.4rem;
   color: #64748b;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .trustBadge :global(.material-symbols-outlined) {
@@ -339,7 +339,7 @@
 
 .eyebrow {
   font-family: var(--font-jakarta, sans-serif);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -347,7 +347,7 @@
 }
 
 .title {
-  font-size: 23px;
+  font-size: 18px;
   font-weight: 700;
   color: #ffffff;
   margin: 0 0 6px;
@@ -356,7 +356,7 @@
 }
 
 .subtitle {
-  font-size: 13.5px;
+  font-size: 13px;
   color: #94a3b8;
   margin: 0;
   line-height: 1.5;
@@ -379,7 +379,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 600;
   color: #64748b;
   letter-spacing: 0.02em;
@@ -399,7 +399,7 @@
   width: 1.25rem;
   height: 1.25rem;
   border-radius: 50%;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   background: rgba(255, 255, 255, 0.08);
   color: #94a3b8;
@@ -436,7 +436,7 @@
 }
 
 .label {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -470,7 +470,7 @@
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #ffffff;
-  font-size: 14px;
+  font-size: 16px;
   transition: all 180ms ease;
   outline: none;
   font-family: inherit;
@@ -527,7 +527,7 @@
 
 .inputTotp {
   text-align: center;
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: 0.35em;
   font-family: var(--font-jetbrains, monospace);
@@ -535,7 +535,7 @@
 }
 
 .hint {
-  font-size: 11.5px;
+  font-size: 13px;
   color: #64748b;
   margin-top: 2px;
 }
@@ -544,7 +544,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13px;
   color: #f87171;
   margin-top: 4px;
 }
@@ -588,7 +588,7 @@
   border: none;
   background: linear-gradient(135deg, #feb300 0%, #ff5722 100%);
   color: #0d0f15;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
   transition: all 180ms ease;
@@ -622,7 +622,7 @@
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #94a3b8;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: all 140ms ease;
@@ -647,7 +647,7 @@
   padding-top: 18px;
   border-top: 1px solid rgba(255, 255, 255, 0.07);
   color: #64748b;
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.45;
 }
 

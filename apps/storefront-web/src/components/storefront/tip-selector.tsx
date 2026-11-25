@@ -37,7 +37,7 @@ export function TipSelector({
               onClick={() => onChange(minor)}
               data-ff-tip={minor}
             >
-              {minor === '0' ? 'Yok' : `+${formatTryMinor(minor, currency).replace(' ₺', '')} TL`}
+              {minor === '0' ? 'Yok' : `+${formatTryMinor(minor, currency)}`}
             </button>
           );
         })}

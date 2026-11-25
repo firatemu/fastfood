@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { z } from 'zod';
 
-import { type LoadState } from '../../components/async-boundary';
+import { errorMessage, type LoadState } from '../../components/async-boundary';
 import { useBranchContext } from '../../components/ops/branch-context';
 import {
   ColumnVisibilityMenu,
@@ -13,11 +13,22 @@ import {
   useColumnVisibility,
 } from '../../components/ops/column-visibility-menu';
 import { OpsBoundary } from '../../components/ops/ops-boundary';
+import { OpsIcon } from '../../components/ops/ops-icon';
 import { useOpsSync } from '../../components/ops/ops-sync';
-import { ActionButton, KeylineCard, OperationalMetric } from '../../components/ops/ops-ui';
+import { useOpsToast } from '../../components/ops/ops-toast';
 import { OrderItemsDialog } from '../../components/ops/order-items-dialog';
 import { OrderReceipt } from '../../components/ops/order-receipt';
 import { OrdersDataGrid } from '../../components/ops/orders-data-grid';
+import {
+  PilotListPageHeader,
+  PilotPage,
+  SegmentedFilter,
+} from '../../components/pilot/list-page-chrome';
+import { Button } from '../../components/ui/button';
+import { Card } from '../../components/ui/card';
+import { Dialog, DialogContent } from '../../components/ui/dialog';
+import { Input } from '../../components/ui/input';
+import { KpiCard } from '../../components/ui/kpi-card';
 import { createAdminClient } from '../../lib/api';
 import {
   STATUS_GROUPS,
@@ -72,9 +83,17 @@ function dateRangeFor(preset: DatePresetId): { from?: string; to?: string } {
   return { from: start.toISOString(), to: now.toISOString() };
 }
 
+function ordersToastError(toast: ReturnType<typeof useOpsToast>, error: unknown): void {
+  toast.error('İşlem tamamlanamadı. Bağlantıyı kontrol edip tekrar deneyin.');
+  if (process.env.NODE_ENV === 'development') {
+    console.error(errorMessage(error));
+  }
+}
+
 export default function OrdersPage() {
   const params = useSearchParams();
   const { branchId, selected } = useBranchContext();
+  const toast = useOpsToast();
   const { markStale, markSynced, registerRefresh } = useOpsSync();
   const [ordersState, setOrdersState] = useState<LoadState<Order[]>>({ status: 'loading' });
   const [summaryState, setSummaryState] = useState<LoadState<unknown>>({ status: 'loading' });
@@ -223,18 +242,15 @@ export default function OrdersPage() {
         });
         await load(cursor);
       } catch (err) {
-        const reason =
-          err && typeof err === 'object' && 'envelope' in err
-            ? (err as { envelope: { error: { message: string } } }).envelope.error.message
-            : err instanceof Error
-              ? err.message
-              : 'İşlem tamamlanamadı.';
-        setTransitionError(reason);
+        ordersToastError(toast, err);
+        setTransitionError(
+          'Durum güncellenemedi. Sipariş başka bir kullanıcı tarafından değiştirilmiş olabilir.',
+        );
       } finally {
         setTransitioningId(null);
       }
     },
-    [cursor, load],
+    [cursor, load, toast],
   );
 
   const goPage = useCallback(
@@ -306,179 +322,156 @@ export default function OrdersPage() {
     URL.revokeObjectURL(url);
   }, [orders, branchId]);
 
-  return (
-    <div className="ops-page">
-      <header className="ops-orders-header">
-        <div className="ops-orders-header__row">
-          <div className="ops-orders-header__title">
-            <h1 className="ops-page__hero-title">Siparişler</h1>
-            <span className="ops-scope-tag">Şube · {selected?.name ?? '—'}</span>
-          </div>
-          <div className="ops-orders-header__actions">
-            <ActionButton onClick={() => void load()}>Yenile</ActionButton>
-            <ActionButton onClick={exportCsv} disabled={orders.length === 0}>
-              CSV indir
-            </ActionButton>
-          </div>
-        </div>
-        <div className="ops-orders-header__meta">
-          <code>admin/orders</code> · <code>admin/orders/summary</code> · ERP üst düzey görünüm.
-        </div>
-      </header>
+  const groupCounts = useMemo(() => {
+    if (!summaryKpis) return undefined;
+    return GROUP_OPTIONS.map((option) => ({
+      id: option.id,
+      count:
+        option.id === 'all'
+          ? Object.values(summaryKpis.counts).reduce((acc, value) => acc + Number(value ?? 0), 0)
+          : countForGroup(summaryKpis.counts, option.statuses),
+    }));
+  }, [summaryKpis]);
 
-      <dl className="ops-metrics ops-metrics--premium" aria-label="Operasyonel KPI">
-        <OperationalMetric
-          label={`Bu sekme${activeGroupCount != null ? '' : ''}`}
+  return (
+    <PilotPage>
+      <PilotListPageHeader
+        title="Siparişler"
+        description="Operasyon akışını, durum geçişlerini ve şube özetlerini izleyin."
+        meta={
+          <span className="text-sm text-foreground-muted">
+            Şube · <strong className="text-foreground">{selected?.name ?? '—'}</strong>
+          </span>
+        }
+        actions={
+          <>
+            <Button type="button" variant="secondary" onClick={() => void load(cursor)}>
+              <OpsIcon name="refresh" /> Yenile
+            </Button>
+            <Button type="button" variant="secondary" onClick={exportCsv} disabled={orders.length === 0}>
+              CSV indir
+            </Button>
+          </>
+        }
+      />
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6" aria-label="Operasyonel KPI">
+        <KpiCard
+          label="Bu sekme"
           value={activeGroupCount != null ? String(activeGroupCount) : '—'}
-          hint={GROUP_OPTIONS.find((option) => option.id === group)?.label ?? 'Tümü'}
+          detail={GROUP_OPTIONS.find((option) => option.id === group)?.label ?? 'Tümü'}
         />
-        <OperationalMetric
+        <KpiCard
           label="Hazırlanan"
           value={summaryKpis ? String(summaryKpis.prepCount) : '—'}
-          hint="Mutfakta / paketlendi"
+          detail="Mutfakta / paketlendi"
         />
-        <OperationalMetric
-          label="Bugün ciro"
-          value={summaryKpis?.grossTodayLabel ?? '—'}
-          hint="Ödendi + Teslim edildi"
-        />
-        <OperationalMetric
-          label="Bugün iade"
-          value={summaryKpis?.refundsTodayLabel ?? '—'}
-          hint="iade serisi durumlar"
-        />
-        <OperationalMetric
-          label="Ortalama sepet"
-          value={summaryKpis?.avgTicketLabel ?? '—'}
-          hint="Bugün teslim edildi"
-        />
-        <OperationalMetric
-          label="İptal oranı"
-          value={summaryKpis?.cancellationRateLabel ?? '—'}
-          hint="İptal + Reddedildi"
-        />
-      </dl>
-
-      <section className="ops-toolbar ops-orders-toolbar" aria-label="Filtreler">
-        <label className="ops-field ops-field--wide">
-          Arama
-          <input
-            className="ops-input"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Sipariş / müşteri"
-            aria-label="Sipariş ara"
-          />
-        </label>
-        <label className="ops-field">
-          Kanal
-          <select
-            className="ops-select"
-            value={mode}
-            onChange={(event) => setMode(event.target.value)}
-            aria-label="Kanal"
-          >
-            <option value="">Tümü</option>
-            <option value="DELIVERY">Teslimat</option>
-            <option value="PICKUP">Gel-al</option>
-          </select>
-        </label>
-        <label className="ops-field">
-          Tarih
-          <select
-            className="ops-select"
-            value={preset}
-            onChange={(event) => setPreset(event.target.value as DatePresetId)}
-            aria-label="Tarih aralığı"
-          >
-            {DATE_PRESETS.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="ops-field">
-          Min tutar
-          <input
-            className="ops-input"
-            inputMode="numeric"
-            value={minMinor}
-            onChange={(event) => setMinMinor(event.target.value)}
-            placeholder="kuruş"
-            aria-label="Minimum tutar (kuruş)"
-          />
-        </label>
-        <label className="ops-field">
-          Maks tutar
-          <input
-            className="ops-input"
-            inputMode="numeric"
-            value={maxMinor}
-            onChange={(event) => setMaxMinor(event.target.value)}
-            placeholder="kuruş"
-            aria-label="Maksimum tutar (kuruş)"
-          />
-        </label>
-      </section>
-
-      <div className="ops-status-tabs" role="tablist" aria-label="Durum sekmeleri">
-        {GROUP_OPTIONS.map((option) => {
-          const active = option.id === group;
-          return (
-            <button
-              key={option.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              className={`ops-status-tab${active ? ' ops-status-tab--active' : ''}`}
-              onClick={() => {
-                setGroup(option.id);
-                setCursorStack([]);
-                setCursor(null);
-              }}
-            >
-              {option.label}
-              {summaryKpis ? (
-                <span className="ops-status-tab__count">
-                  {option.id === 'all'
-                    ? Object.values(summaryKpis.counts).reduce(
-                        (acc, value) => acc + Number(value ?? 0),
-                        0,
-                      )
-                    : countForGroup(summaryKpis.counts, option.statuses)}
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
+        <KpiCard label="Bugün ciro" value={summaryKpis?.grossTodayLabel ?? '—'} detail="Ödendi + teslim" />
+        <KpiCard label="Bugün iade" value={summaryKpis?.refundsTodayLabel ?? '—'} detail="İade serisi" />
+        <KpiCard label="Ortalama sepet" value={summaryKpis?.avgTicketLabel ?? '—'} detail="Bugün teslim" />
+        <KpiCard label="İptal oranı" value={summaryKpis?.cancellationRateLabel ?? '—'} detail="İptal + red" />
       </div>
 
+      <Card className="space-y-4 p-4" aria-label="Filtreler">
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-5">
+          <label className="space-y-1 text-sm text-foreground-muted lg:col-span-2">
+            Arama
+            <Input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Sipariş / müşteri"
+              aria-label="Sipariş ara"
+            />
+          </label>
+          <label className="space-y-1 text-sm text-foreground-muted">
+            Kanal
+            <select
+              className="h-10 w-full rounded-md border border-border bg-surface px-3 text-sm"
+              value={mode}
+              onChange={(event) => setMode(event.target.value)}
+              aria-label="Kanal"
+            >
+              <option value="">Tümü</option>
+              <option value="DELIVERY">Teslimat</option>
+              <option value="PICKUP">Gel-al</option>
+            </select>
+          </label>
+          <label className="space-y-1 text-sm text-foreground-muted">
+            Tarih
+            <select
+              className="h-10 w-full rounded-md border border-border bg-surface px-3 text-sm"
+              value={preset}
+              onChange={(event) => setPreset(event.target.value as DatePresetId)}
+              aria-label="Tarih aralığı"
+            >
+              {DATE_PRESETS.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="space-y-1 text-sm text-foreground-muted">
+            Min tutar (kuruş)
+            <Input
+              inputMode="numeric"
+              value={minMinor}
+              onChange={(event) => setMinMinor(event.target.value)}
+              placeholder="0"
+              aria-label="Minimum tutar (kuruş)"
+            />
+          </label>
+          <label className="space-y-1 text-sm text-foreground-muted">
+            Maks tutar (kuruş)
+            <Input
+              inputMode="numeric"
+              value={maxMinor}
+              onChange={(event) => setMaxMinor(event.target.value)}
+              placeholder="0"
+              aria-label="Maksimum tutar (kuruş)"
+            />
+          </label>
+        </div>
+        <SegmentedFilter
+          value={group}
+          ariaLabel="Durum sekmeleri"
+          onChange={(value) => {
+            setGroup(value);
+            setCursorStack([]);
+            setCursor(null);
+          }}
+          options={GROUP_OPTIONS.map((option) => {
+            const count = groupCounts?.find((row) => row.id === option.id)?.count;
+            return {
+              value: option.id,
+              label: option.label,
+              hint: count != null ? String(count) : undefined,
+            };
+          })}
+        />
+      </Card>
+
       {transitionError ? (
-        <p className="ops-alert ops-alert--err" role="alert">
+        <p className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger" role="alert">
           {transitionError}
         </p>
       ) : null}
 
-      <div className="orders-toolbar">
-        <div className="orders-toolbar__summary">
-          <span className="orders-toolbar__count">
-            <strong>{orders.length}</strong> sipariş gösteriliyor
-          </span>
-        </div>
-        <div className="orders-toolbar__actions">
-          <ActionButton onClick={() => void load(cursor)}>Yenile</ActionButton>
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-foreground-muted">
+        <span>
+          <strong className="text-foreground">{orders.length}</strong> sipariş gösteriliyor
+        </span>
+        <div className="flex flex-wrap items-center gap-2">
           <button
             ref={columnsTriggerRef}
             type="button"
-            className="orders-toolbar__columns-trigger"
+            className="inline-flex h-8 items-center gap-2 rounded-md border border-border bg-surface-raised px-3 text-sm text-foreground hover:bg-surface"
             aria-haspopup="dialog"
             aria-expanded={columnsMenu.open}
             onClick={columnsMenu.toggle}
             data-ff-columns-trigger="true"
           >
-            <span className="material-symbols-outlined">view_column</span>
-            Kolonlar
+            <OpsIcon name="view_column" /> Kolonlar
           </button>
         </div>
       </div>
@@ -513,17 +506,17 @@ export default function OrdersPage() {
               }
               ariaLabel="Sipariş tablosu"
             />
-            <div className="ops-premium-table__pager">
-              <span className="ops-premium-table__total">Toplam {total ?? rows.length}</span>
-              <div className="ops-premium-table__pager-buttons">
-                <ActionButton onClick={() => goPage('prev')} disabled={cursorStack.length === 0}>
+            <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 text-sm text-foreground-muted">
+              <span>Toplam {total ?? rows.length}</span>
+              <div className="flex gap-2">
+                <Button type="button" variant="secondary" size="sm" onClick={() => goPage('prev')} disabled={cursorStack.length === 0}>
                   Önceki
-                </ActionButton>
-                <ActionButton onClick={() => goPage('next')} disabled={!cursor}>
+                </Button>
+                <Button type="button" variant="secondary" size="sm" onClick={() => goPage('next')} disabled={!cursor}>
                   Sonraki
-                </ActionButton>
+                </Button>
               </div>
-            </div>
+            </footer>
           </>
         )}
       </OpsBoundary>
@@ -541,51 +534,46 @@ export default function OrdersPage() {
 
       <OrderItemsDialog order={detailOrder} onClose={() => setDetailOrder(null)} />
 
-      {receiptOrder ? (
-        <div
-          className="ops-receipt-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Sipariş fişi"
-          onClick={closeReceipt}
-        >
-          <div className="ops-receipt-modal__panel" onClick={(event) => event.stopPropagation()}>
-            <header className="ops-receipt-modal__header">
-              <div>
-                <strong>Sipariş fişini yazdır</strong>
-                <p className="muted">
-                  Sipariş no: {receiptOrder.displayNumber ?? receiptOrder.id.slice(0, 8)} ·{' '}
-                  {receiptToken
-                    ? 'Fiş kodu alındı'
-                    : printing
-                      ? 'Fiş kodu alınıyor…'
-                      : 'Fiş kodu alınamadı'}
-                </p>
-              </div>
-              <div className="ops-receipt-modal__actions">
-                <ActionButton onClick={closeReceipt}>Kapat</ActionButton>
-                <ActionButton variant="primary" onClick={printReceipt}>
+      <Dialog open={Boolean(receiptOrder)} onOpenChange={(open) => !open && closeReceipt()}>
+        {receiptOrder ? (
+          <DialogContent
+            title="Sipariş fişini yazdır"
+            description={`Sipariş no: ${receiptOrder.displayNumber ?? receiptOrder.id.slice(0, 8)}`}
+            size="wide"
+            footer={
+              <div className="flex justify-end gap-2">
+                <Button type="button" variant="secondary" onClick={closeReceipt}>
+                  Kapat
+                </Button>
+                <Button type="button" onClick={printReceipt}>
                   Yazdır
-                </ActionButton>
+                </Button>
               </div>
-            </header>
+            }
+          >
+            <p className="mb-4 text-sm text-foreground-muted">
+              {receiptToken
+                ? 'Fiş kodu alındı.'
+                : printing
+                  ? 'Fiş kodu alınıyor…'
+                  : 'Fiş kodu alınamadı; yazdırma yine de denenebilir.'}
+            </p>
             <OrderReceipt
               order={receiptOrder}
               pickupToken={receiptToken?.token}
               pickupPrefix={receiptToken?.prefix}
               pickupExpiresAt={receiptToken?.expiresAt}
             />
-          </div>
-        </div>
-      ) : null}
+          </DialogContent>
+        ) : null}
+      </Dialog>
 
-      <KeylineCard title="Veri kaynakları">
-        <p className="ops-page__lede">
-          Şube kapsamı {selected?.name ?? '—'}. Operasyon özetleri <code>admin/orders/summary</code>
-          , liste <code>admin/orders</code> uçlarından çekilir; mutfak canlı kartı{' '}
-          <code>admin/kitchen</code> ile KDS panelinde tutulur.
+      <Card className="p-4 text-sm text-foreground-muted">
+        <p>
+          Aktif şube kapsamı: <strong className="text-foreground">{selected?.name ?? '—'}</strong>.
+          Sipariş listesi, özet metrikler ve mutfak kuyruğu seçili şubeye göre senkronize edilir.
         </p>
-      </KeylineCard>
-    </div>
+      </Card>
+    </PilotPage>
   );
 }

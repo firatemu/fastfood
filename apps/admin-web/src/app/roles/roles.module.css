@@ -7,7 +7,7 @@
   border: 1px solid var(--ff-keyline);
   background: light-dark(#f8f9f9, #1d2730);
   color: light-dark(#2e6185, #b9d4e7);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -17,7 +17,7 @@
 .scopeNote {
   margin-left: auto;
   color: light-dark(#58636f, #8393a4);
-  font-size: 10px;
+  font-size: 13px;
 }
 .area {
   display: inline-block;
@@ -25,17 +25,17 @@
   border: 1px solid var(--ff-keyline);
   background: light-dark(#f8f9f9, #202936);
   color: var(--ff-status-info-text);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
 }
 .description {
   color: light-dark(#24292e, #b6c4d1);
-  font-size: 11px;
+  font-size: 13px;
 }
 .count {
   color: light-dark(#986f15, #f0d394);
-  font: 700 12px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 700 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
 }
 .hero {
   display: flex;
@@ -56,13 +56,13 @@
   overflow-wrap: anywhere;
   color: var(--ff-primary);
   font-family: var(--ff-font-headline);
-  font-size: 27px;
+  font-size: 28px;
   font-weight: 400;
   letter-spacing: 0.02em;
 }
 .hero small {
   color: var(--ff-status-info-text);
-  font-size: 11px;
+  font-size: 13px;
 }
 .hero :global(.material-symbols-outlined) {
   color: var(--ff-status-warn-text);
@@ -94,16 +94,16 @@
 }
 .permissionList strong,
 .staffList strong {
-  font-size: 12px;
+  font-size: 13px;
 }
 .permissionList small,
 .staffList small {
   color: var(--ff-on-surface-variant);
-  font: 10px var(--ops-font-mono, 'JetBrains Mono', monospace);
+  font: 13px var(--ops-font-mono, 'JetBrains Mono', monospace);
 }
 .permissionList em {
   color: var(--ff-status-warn-text);
-  font-size: 10px;
+  font-size: 13px;
   font-style: normal;
   white-space: nowrap;
 }
@@ -150,8 +150,8 @@
 }
 
 .accessModel {
-  --access-surface: var(--ops-surface-1, light-dark(#fcfcfd, #161b22));
-  --access-raised: var(--ops-surface-2, light-dark(#f8f9f9, #1f242d));
+  --access-surface: var(--ops-surface-1, light-dark(#fcfcfd, #171f33));
+  --access-raised: var(--ops-surface-2, light-dark(#f8f9f9, #1e2740));
   --access-base: var(--ops-canvas-sub, light-dark(#fcfcfd, #13171c));
   --access-line: var(--ops-keyline, light-dark(#d3d5d9, #2d333f));
   --access-line-strong: var(--ops-keyline-strong, light-dark(#d3d5d9, #3e4656));
@@ -184,7 +184,7 @@
 .rolesHeader h1 {
   color: var(--roles-text);
   font-family: var(--ops-font-sans, Inter, ui-sans-serif, sans-serif);
-  font-size: clamp(29px, 3vw, 38px);
+  font-size: 28px;
   font-weight: 650;
   letter-spacing: -0.045em;
   line-height: 1.12;
@@ -193,7 +193,7 @@
 
 .rolesHeader p {
   color: var(--roles-muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .rolesBreadcrumb {
@@ -233,7 +233,7 @@
 
 .modelKicker {
   color: var(--ops-amber-text);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 750;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -243,7 +243,7 @@
   margin: 5px 0 5px;
   color: var(--access-text);
   font-family: var(--ops-font-sans, Inter, sans-serif);
-  font-size: clamp(19px, 2vw, 25px);
+  font-size: 18px;
   font-weight: 650;
   letter-spacing: -0.035em;
   line-height: 1.18;
@@ -254,7 +254,7 @@
   max-width: 68ch;
   margin: 0;
   color: var(--access-muted);
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.5;
 }
 
@@ -279,7 +279,7 @@
 
 .modelStats strong {
   color: var(--access-text);
-  font-size: 21px;
+  font-size: 18px;
   font-weight: 680;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -287,7 +287,7 @@
 
 .modelStats span {
   color: var(--access-muted);
-  font-size: 9px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -361,7 +361,7 @@
   background: var(--access-raised);
   color: var(--access-ready);
   font: inherit;
-  font-size: 9px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -405,7 +405,7 @@
 
 .roleCardText strong {
   overflow: hidden;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 680;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -414,7 +414,7 @@
 .roleCardText small,
 .roleCardCount small {
   color: var(--access-muted);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .roleCardCount {
@@ -427,7 +427,7 @@
 
 .roleCardCount small {
   color: var(--access-muted);
-  font-size: 8px;
+  font-size: 13px;
   font-weight: 500;
 }
 
@@ -435,7 +435,7 @@
   grid-column: 2 / -1;
   min-height: 28px;
   color: var(--access-muted);
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
@@ -457,7 +457,7 @@
 .matrixHeader h3 {
   margin: 4px 0 3px;
   color: var(--access-text);
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 650;
   letter-spacing: -0.02em;
 }
@@ -467,7 +467,7 @@
   min-width: 190px;
   gap: 5px;
   color: var(--access-muted);
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .matrixSelect select {
@@ -478,7 +478,7 @@
   background: var(--access-raised);
   color: var(--access-text);
   font: inherit;
-  font-size: 11px;
+  font-size: 16px;
 }
 
 .matrixScroll {
@@ -491,7 +491,7 @@
 .matrixTable {
   width: 100%;
   border-collapse: collapse;
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .matrixTable thead {
@@ -511,7 +511,7 @@
 
 .matrixTable thead th {
   color: var(--access-muted);
-  font-size: 9px;
+  font-size: 14px;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -524,7 +524,7 @@
 
 .matrixTable tbody th {
   color: var(--access-text);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 550;
 }
 
@@ -539,7 +539,7 @@
   place-items: center;
   border: 1px solid transparent;
   border-radius: 2px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 750;
   line-height: 1;
 }
@@ -567,7 +567,7 @@
   padding: 10px 14px;
   border-top: 1px solid var(--access-line);
   color: var(--access-muted);
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.45;
 }
 
@@ -675,7 +675,7 @@
 /* --- page shell --- */
 
 :global([data-admin-theme='fastfood-navy']) .rolesBreadcrumb {
-  font: 500 11px/14px var(--ff-font-label);
+  font: 500 13px/14px var(--ff-font-label);
   letter-spacing: 0.03em;
   color: var(--ff-on-surface-variant);
 }
@@ -687,7 +687,7 @@
 /* --- filter chips / segmented control --- */
 
 :global([data-admin-theme='fastfood-navy']) .count {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ff-on-surface-variant);
@@ -749,7 +749,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .modelKicker {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ff-primary-container);
@@ -814,7 +814,7 @@
 
 :global([data-admin-theme='fastfood-navy']) .roleCardText,
 :global([data-admin-theme='fastfood-navy']) .roleCardDescription {
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 13px/16px var(--ff-font-body);
   color: var(--ff-on-surface-variant);
 }
 
@@ -831,11 +831,10 @@
   box-shadow: var(--ff-shadow-surface);
 }
 
-:global([data-admin-theme='fastfood-navy']) .matrixHeader,
-:global([data-admin-theme='fastfood-navy']) .matrixHeader th {
+:global([data-admin-theme='fastfood-navy']) .matrixTable thead th {
   background: var(--ff-surface-container-low);
   color: var(--ff-on-surface-variant);
-  font: 500 11px/14px var(--ff-font-label);
+  font: 500 14px/14px var(--ff-font-label);
   letter-spacing: 0.03em;
   text-transform: uppercase;
   border-bottom-color: var(--ff-keyline);
@@ -844,7 +843,7 @@
 :global([data-admin-theme='fastfood-navy']) .matrixTable td {
   background: var(--ff-surface-container-low);
   border-bottom-color: var(--ff-surface-container-high);
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 16px/16px var(--ff-font-body);
   color: var(--ff-on-surface);
 }
 

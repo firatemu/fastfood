@@ -31,7 +31,19 @@ import { authErrorMessage } from '../../lib/auth-error';
 import { getStorefrontUrl } from '../../lib/env';
 import { cacheIdentities } from '../../lib/private-cache';
 import type { LinkedIdentities } from '../../lib/schemas';
+import { trUpper } from '../../lib/text';
 import { colors, fonts, minTouch, radius, space } from '../../theme';
+
+function providerLabel(value: string): string {
+  const upper = value.trim().toUpperCase();
+  if (upper === 'PHONE_OTP') return 'Telefon (OTP)';
+  if (upper === 'EMAIL_PASSWORD') return 'E-posta ve Şifre';
+  if (upper === 'GOOGLE') return 'Google';
+  if (upper === 'APPLE') return 'Apple';
+  const words = value.replace(/[_-]+/g, ' ').trim().toLocaleLowerCase('tr-TR');
+  if (!words) return value;
+  return words.charAt(0).toLocaleUpperCase('tr-TR') + words.slice(1);
+}
 
 type Level = 'strong' | 'fair' | 'weak';
 
@@ -245,7 +257,7 @@ function SecurityBody() {
       >
         <View style={styles.posture}>
           <View style={styles.postureCopy}>
-            <Text style={styles.kicker}>Güvenlik durumu</Text>
+            <Text style={styles.kicker}>{trUpper('Güvenlik durumu')}</Text>
             <Text style={styles.postureHeadline}>{state.headline}</Text>
             <Text style={styles.meta}>{state.summary}</Text>
           </View>
@@ -374,7 +386,7 @@ function SecurityBody() {
                 key={`${identity.provider}-${identity.emailNormalized ?? 'none'}`}
                 style={styles.identityRow}
               >
-                <Text style={styles.body}>{identity.provider.replace(/_/g, ' ')}</Text>
+                <Text style={styles.body}>{providerLabel(identity.provider)}</Text>
                 <Text style={styles.meta} numberOfLines={1}>
                   {identity.emailNormalized ?? 'E-posta bağlı değil'}
                 </Text>
@@ -462,7 +474,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.jakartaBold,
     fontSize: 10,
     letterSpacing: 0.8,
-    textTransform: 'uppercase',
     color: colors.ash,
   },
   body: { fontFamily: fonts.jakarta, fontSize: 14, color: colors.onSurface },

@@ -37,10 +37,7 @@ export function CartLineCard({
   ).toString();
   const total = lineSubtotalMinor(line.unitPriceMinorSnapshot, line.modifiers, line.quantity);
   const unavailable = line.isAvailable === false;
-  const displayImageUrl =
-    line.imageUrl?.includes('home-classic-burger') || line.productName?.toLowerCase().includes('classic')
-      ? '/storefront/assets/brand/hero-smash-golden.jpg'
-      : line.imageUrl;
+  const displayImageUrl = line.imageUrl;
 
   if (compact) {
     return (
@@ -66,10 +63,44 @@ export function CartLineCard({
               </span>
             </div>
           </div>
-          <span className="font-anton text-base text-amber-400 shrink-0">
+          <span className="font-anton text-base text-amber-400 shrink-0 whitespace-nowrap tabular-nums">
             {formatTryMinor(total, line.currencySnapshot)}
           </span>
         </div>
+        {onQuantity && onRemove ? (
+          <div className="flex items-center justify-between pt-1">
+            <div className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-black/30 px-1 py-0.5">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => onQuantity(line.quantity - 1)}
+                aria-label="Adet azalt"
+                className="grid h-6 w-6 place-items-center rounded text-neutral-300 hover:bg-white/10 hover:text-white disabled:opacity-40"
+              >
+                −
+              </button>
+              <span className="min-w-5 text-center font-anton text-xs text-white">{line.quantity}</span>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => onQuantity(line.quantity + 1)}
+                aria-label="Adet artır"
+                className="grid h-6 w-6 place-items-center rounded text-neutral-300 hover:bg-white/10 hover:text-white disabled:opacity-40"
+              >
+                +
+              </button>
+            </div>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onRemove}
+              aria-label="Ürünü sepetten çıkar"
+              className="text-xs text-neutral-400 hover:text-red-400 disabled:opacity-40"
+            >
+              Kaldır
+            </button>
+          </div>
+        ) : null}
       </div>
     );
   }

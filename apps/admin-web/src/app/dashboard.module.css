@@ -33,7 +33,7 @@
 .eyebrow,
 .panelEyebrow {
   margin: 0 0 8px;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.16em;
   line-height: 1.2;
@@ -43,7 +43,7 @@
   margin: 0;
   color: light-dark(#24272e, #f7f8fa);
   font-family: var(--ff-font-headline);
-  font-size: clamp(32px, 4vw, 52px);
+  font-size: 28px;
   font-weight: 400;
   letter-spacing: 0.02em;
   line-height: 0.98;
@@ -64,7 +64,7 @@
   gap: 9px;
   margin-top: 18px;
   font-family: var(--ops-font-mono);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .scopeDot,
@@ -146,7 +146,7 @@
 }
 .kpiLabel {
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -178,7 +178,7 @@
 .kpiCard strong {
   color: light-dark(#24272e, #f7f8fa);
   font-family: var(--ops-font-mono);
-  font-size: clamp(22px, 2.2vw, 31px);
+  font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.05em;
   line-height: 1;
@@ -186,7 +186,7 @@
 }
 .kpiHint {
   color: light-dark(#58616f, #718096);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.3;
 }
 
@@ -201,7 +201,7 @@
 .branchReportDescription {
   margin: 7px 0 0;
   color: var(--ff-on-surface-variant);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .dateField,
@@ -210,7 +210,7 @@
   flex-direction: column;
   gap: 6px;
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -226,7 +226,7 @@
   background: var(--ff-surface-container-low);
   color-scheme: inherit;
   font-family: var(--ops-font-mono);
-  font-size: 12px;
+  font-size: 16px;
   letter-spacing: normal;
   text-transform: none;
 }
@@ -258,7 +258,7 @@
 
 .branchSummaryLabel {
   color: var(--ff-on-surface-variant);
-  font-size: 9px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -267,7 +267,7 @@
 .branchSummary strong {
   color: var(--ff-on-surface);
   font-family: var(--ops-font-mono);
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1;
 }
 
@@ -279,7 +279,7 @@
   justify-self: end;
   max-width: 300px;
   color: var(--ff-on-surface-variant);
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.5;
   text-align: right;
 }
@@ -306,7 +306,7 @@
 }
 
 .branchSearch > span {
-  font-size: 17px;
+  font-size: 18px;
 }
 
 .branchSearch input {
@@ -317,7 +317,7 @@
   color: var(--ff-on-surface);
   background: transparent;
   font: inherit;
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .branchSearch input::placeholder {
@@ -344,14 +344,14 @@
   width: 100%;
   min-width: 610px;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .branchTable th {
   height: 38px;
   padding: 0 20px;
   background: light-dark(#f8f9f9, #1b2028);
-  font-size: 9px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.09em;
   text-align: left;
@@ -385,7 +385,7 @@
 }
 .branchTable th button span {
   color: var(--ff-on-surface-variant);
-  font-size: 13px;
+  font-size: 14px;
 }
 .branchTable td {
   height: 61px;
@@ -424,7 +424,7 @@
   color: var(--ff-primary);
   background: light-dark(rgba(244, 187, 52, 0.08), rgba(254, 179, 0, 0.08));
   font-family: var(--ff-font-headline);
-  font-size: 15px;
+  font-size: 16px;
 }
 .branchIdentity > span:last-child {
   display: flex;
@@ -435,14 +435,14 @@
 .branchIdentity strong {
   overflow: hidden;
   color: light-dark(#24272e, #f7f8fa);
-  font-size: 12px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .branchIdentity small {
   color: light-dark(#58616f, #718096);
   font-family: var(--ops-font-mono);
-  font-size: 9px;
+  font-size: 13px;
 }
 .branchCount {
   display: inline-grid;
@@ -493,7 +493,7 @@
   border-top: 1px solid var(--ff-keyline);
   color: var(--ff-on-surface-variant);
   font-family: var(--ops-font-mono);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .branchPagination > div {
@@ -550,12 +550,12 @@
 }
 .panelEyebrow {
   margin-bottom: 6px;
-  font-size: 9px;
+  font-size: 13px;
 }
 .panelMeta {
   color: var(--ff-on-surface-variant);
   font-family: var(--ops-font-mono);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .flowList {
@@ -633,7 +633,7 @@
   padding: 12px 20px 15px;
   border-top: 1px solid light-dark(#d3d5d9, #2d333f);
   color: var(--ff-on-surface-variant);
-  font-size: 11px;
+  font-size: 13px;
 }
 .textAction {
   display: inline-flex;
@@ -643,7 +643,7 @@
   padding: 0;
   background: transparent;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
 }
 .textAction:hover {
@@ -700,7 +700,7 @@
 }
 .alertRow div span {
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 13px;
 }
 .iconAction {
   display: grid;
@@ -743,7 +743,7 @@
 .shortcut:hover {
   border-color: var(--ff-keyline-strong);
   color: light-dark(#24272e, #f7f8fa);
-  background: light-dark(#f8f9f9, #1f242d);
+  background: light-dark(#f8f9f9, #1e2740);
 }
 .shortcut > :first-child {
   color: var(--ff-primary);
@@ -781,7 +781,7 @@
 .orderCell small {
   color: light-dark(#58616f, #718096);
   font-family: var(--ops-font-mono);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .footerNote {
@@ -790,7 +790,7 @@
   gap: 8px;
   padding: 0 3px;
   color: light-dark(#58616f, #718096);
-  font-size: 11px;
+  font-size: 13px;
 }
 .footerNote :global(.material-symbols-outlined) {
   color: var(--ff-on-surface-variant);
@@ -857,7 +857,7 @@
     padding: 13px 15px;
   }
   .branchSummary strong {
-    font-size: 15px;
+    font-size: 16px;
   }
   .branchToolbar {
     align-items: stretch;
@@ -943,7 +943,7 @@
 
 :global([data-admin-theme='fastfood-navy']) .eyebrow,
 :global([data-admin-theme='fastfood-navy']) .panelEyebrow {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ff-on-surface-variant);
@@ -964,7 +964,7 @@
 /* Live badge: design `bg-tertiary-container/30 text-tertiary uppercase` */
 :global([data-admin-theme='fastfood-navy']) .heroMeta :global(.ops-chip),
 :global([data-admin-theme='fastfood-navy']) .heroActions :global(.ops-chip) {
-  font: 600 10px/12px var(--ff-font-label);
+  font: 600 14px/19px var(--ff-font-label);
   letter-spacing: 0.04em;
   border-radius: var(--ff-radius-lg);
   background: var(--ff-status-ready-wash);
@@ -1030,7 +1030,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .kpiLabel {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 14px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ff-on-surface-variant);
@@ -1045,7 +1045,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .kpiHint {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   color: var(--ff-primary-container);
 }
@@ -1188,14 +1188,14 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .alertRow strong {
-  font: 600 11px/14px var(--ff-font-label);
+  font: 600 13px/14px var(--ff-font-label);
   letter-spacing: 0.03em;
   color: var(--ff-on-surface);
 }
 
 :global([data-admin-theme='fastfood-navy']) .alertRow div span,
 :global([data-admin-theme='fastfood-navy']) .alertRow span {
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 13px/16px var(--ff-font-body);
   color: var(--ff-on-surface-variant);
 }
 
@@ -1221,7 +1221,7 @@
   background: var(--ff-surface-container);
   border-radius: var(--ff-radius-lg);
   color: var(--ff-on-surface-variant);
-  font: 500 12px/16px var(--ff-font-body);
+  font: 500 13px/16px var(--ff-font-body);
 }
 
 :global([data-admin-theme='fastfood-navy']) .shortcut:hover {
@@ -1247,7 +1247,7 @@
 :global([data-admin-theme='fastfood-navy']) .tableFrame :global(.ops-table) thead th {
   background: var(--ff-surface-container-low);
   color: var(--ff-on-surface-variant);
-  font: 500 11px/14px var(--ff-font-label);
+  font: 500 14px/14px var(--ff-font-label);
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
@@ -1255,7 +1255,7 @@
 :global([data-admin-theme='fastfood-navy']) .tableFrame :global(.ops-table) tbody tr td {
   background: var(--ff-surface-container-lowest);
   color: var(--ff-on-surface);
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 16px/16px var(--ff-font-body);
   border-bottom-color: var(--ff-surface-container-high);
 }
 
@@ -1270,7 +1270,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .orderCell small {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   color: var(--ff-on-surface-variant);
 }
@@ -1287,7 +1287,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .branchSummaryLabel {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 14px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ff-on-surface-variant);
@@ -1313,7 +1313,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .branchSearch input {
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 16px/16px var(--ff-font-body);
 }
 
 :global([data-admin-theme='fastfood-navy']) .branchSearch input::placeholder {
@@ -1336,7 +1336,7 @@
 :global([data-admin-theme='fastfood-navy']) .branchTable th {
   background: var(--ff-surface-container-low);
   color: var(--ff-on-surface-variant);
-  font: 500 11px/14px var(--ff-font-label);
+  font: 500 14px/14px var(--ff-font-label);
   letter-spacing: 0.03em;
   text-transform: uppercase;
   border-bottom-color: var(--ff-keyline);
@@ -1345,7 +1345,7 @@
 :global([data-admin-theme='fastfood-navy']) .branchTable td {
   background: var(--ff-surface-container-lowest);
   color: var(--ff-on-surface);
-  font: 400 12px/16px var(--ff-font-body);
+  font: 400 16px/16px var(--ff-font-body);
   border-bottom-color: var(--ff-surface-container-high);
 }
 
@@ -1365,7 +1365,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .branchIdentity small {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   color: var(--ff-on-surface-variant);
 }
@@ -1417,7 +1417,7 @@
 
 /* --- text actions + footer note --- */
 :global([data-admin-theme='fastfood-navy']) .textAction {
-  font: 500 11px/14px var(--ff-font-label);
+  font: 500 13px/14px var(--ff-font-label);
   letter-spacing: 0.03em;
   color: var(--ff-primary-container);
 }
@@ -1438,7 +1438,7 @@
 }
 
 :global([data-admin-theme='fastfood-navy']) .footerNote {
-  font: 500 10px/12px var(--ff-font-label);
+  font: 500 13px/18px var(--ff-font-label);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ff-ink-faint);

@@ -4,7 +4,7 @@
  * Staff sign-in — rebuilt in A9 (ADR-019), composed again in the Navy system.
  *
  * The backend was read before this page was designed; the contract it implies
- * is recorded in `login.module.css`. Three consequences are visible here:
+ * is recorded in scoped `login-layout` chrome. Three consequences are visible here:
  *
  * 1. `StaffAuthService.login` collapses unknown user, wrong actor, non-active
  *    account, missing hash and inactive courier into the single reason
@@ -94,11 +94,11 @@ import { useEffect, useRef, useState } from 'react';
 
 import { errorMessage } from '../../components/async-boundary';
 import { useOpsToast } from '../../components/ops/ops-toast';
+import { loginLayout as styles, loginLayoutScope } from '../../components/pilot/corporate-legacy-styles/login-layout';
 import { ADMIN_NAV_SECTIONS } from '../../lib/admin-nav';
 import { createAdminClient, setStaffSession } from '../../lib/api';
 import { staffLoginSchema, staffMfaSchema } from '../../lib/schemas';
 
-import styles from './login.module.css';
 
 type Step = 'credentials' | 'mfa';
 type FieldName = 'identifier' | 'password' | 'totp';
@@ -201,13 +201,14 @@ export default function LoginPage() {
     router.push('/');
   }
 
-  async function signIn() {
+  async function signIn(credentials?: { identifier: string; password: string }) {
     setFieldErrors({});
     setFormError('');
-    const trimmedIdentifier = identifier.trim();
+    const trimmedIdentifier = (credentials?.identifier ?? identifier).trim();
+    const activePassword = credentials?.password ?? password;
     const localErrors: FieldErrors = {};
     if (!trimmedIdentifier) localErrors.identifier = FIELD_MESSAGES.identifier;
-    if (!password) localErrors.password = FIELD_MESSAGES.password;
+    if (!activePassword) localErrors.password = FIELD_MESSAGES.password;
     if (Object.keys(localErrors).length > 0) {
       setFieldErrors(localErrors);
       setFormError('Lütfen kullanıcı adı/e-posta ve şifre alanlarını doldurun.');
@@ -219,7 +220,7 @@ export default function LoginPage() {
       const res = await createAdminClient().request({
         method: 'POST',
         path: 'auth/staff/login',
-        body: { identifier: trimmedIdentifier, password },
+        body: { identifier: trimmedIdentifier, password: activePassword },
         schema: staffLoginSchema,
       });
 
@@ -303,7 +304,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className={styles.page}>
+    <main className={styles.page} data-corporate-legacy={loginLayoutScope}>
       {/* --------------------------------------------------------------------
           Left Column: Cinematic Ops Hero Canvas
           -------------------------------------------------------------------- */}
@@ -456,10 +457,16 @@ export default function LoginPage() {
           {step === 'credentials' ? (
             <form
               className={styles.form}
+              method="post"
+              action="/login"
               noValidate
               onSubmit={(event) => {
                 event.preventDefault();
-                void signIn();
+                const formData = new FormData(event.currentTarget);
+                void signIn({
+                  identifier: String(formData.get('identifier') ?? ''),
+                  password: String(formData.get('password') ?? ''),
+                });
               }}
             >
               <div className={styles.field}>
@@ -585,6 +592,8 @@ export default function LoginPage() {
           ) : (
             <form
               className={styles.form}
+              method="post"
+              action="/login"
               noValidate
               onSubmit={(event) => {
                 event.preventDefault();

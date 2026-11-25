@@ -1,17 +1,7 @@
 'use client';
 
 import { formatTryMinor } from '@fastfood/contracts';
-import {
-  flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useReactTable,
-  type ColumnDef,
-  type PaginationState,
-  type SortingState,
-} from '@tanstack/react-table';
+import type { ColumnDef } from '@tanstack/react-table';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { z } from 'zod';
@@ -21,7 +11,15 @@ import { useBranchContext } from '../components/ops/branch-context';
 import { OpsBoundary } from '../components/ops/ops-boundary';
 import { useOpsSync } from '../components/ops/ops-sync';
 import { OperationalTable } from '../components/ops/ops-table';
-import { ActionButton, OpsError, OpsLoading, StatusBadge } from '../components/ops/ops-ui';
+import { OpsError, OpsLoading } from '../components/ops/ops-ui';
+import { PilotPage } from '../components/pilot/list-page-chrome';
+import { HorizontalBarChart } from '../components/ui/analytics-chart';
+import { Button } from '../components/ui/button';
+import { DataGrid } from '../components/ui/data-grid';
+import { Input } from '../components/ui/input';
+import { KpiCard } from '../components/ui/kpi-card';
+import { PageHeader } from '../components/ui/page-header';
+import { StatusBadge as UiStatusBadge } from '../components/ui/status-badge';
 import { createAdminClient } from '../lib/api';
 import { dashboardMetrics } from '../lib/dashboard-metrics';
 import { formatOpsDateTime, shortId } from '../lib/ops-time';
@@ -37,9 +35,8 @@ import {
   reportBranchesSchema,
   type orderSchema,
 } from '../lib/schemas';
+import { opsToneToUi } from '../lib/status-tone-bridge';
 import { useDeferredLoad } from '../lib/use-deferred-load';
-
-import styles from './dashboard.module.css';
 
 type Order = z.infer<typeof orderSchema>;
 type OrderSummary = z.infer<typeof orderSummaryResponseSchema>['data'];
@@ -103,13 +100,7 @@ export default function AdminHomePage() {
   });
   const [summary, setSummary] = useState<OrderSummary | null>(null);
   const [kitchenCount, setKitchenCount] = useState(0);
-  const [reportDate, setReportDate] = useState(todayInIstanbul);
-  const [branchQuery, setBranchQuery] = useState('');
-  const [branchSorting, setBranchSorting] = useState<SortingState>([{ id: 'gross', desc: true }]);
-  const [branchPagination, setBranchPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 10,
-  });
+  const [reportDate, setReportDate] = useState(todayInIstanbul());
   const { markStale, markSynced, registerRefresh } = useOpsSync();
 
   const load = useCallback(async () => {
@@ -236,20 +227,27 @@ export default function AdminHomePage() {
     [branchRows],
   );
   const grandTotalMinor = branchReportTotals.amount.toString();
-  const branchColumns = useMemo<ColumnDef<BranchTotal>[]>(
+  const branchColumns = useMemo<ColumnDef<BranchTotal, unknown>[]>(
     () => [
       {
         id: 'branch',
         accessorFn: (row) => `${row.name} ${row.code ?? ''}`,
         header: 'Şube',
         cell: ({ row }) => (
-          <div className={styles.branchIdentity}>
-            <span className={styles.branchMark} aria-hidden="true">
+          <div className="flex items-center gap-2">
+            <span
+              className="flex size-8 items-center justify-center rounded-xl bg-primary/15 text-sm font-semibold text-primary"
+              aria-hidden="true"
+            >
               {row.original.name.slice(0, 1).toLocaleUpperCase('tr-TR')}
             </span>
-            <span>
-              <strong>{row.original.name}</strong>
-              <small>{row.original.code || 'Şube kodu yok'}</small>
+            <span className="flex min-w-0 flex-col">
+              <strong className="truncate font-semibold text-foreground">
+                {row.original.name}
+              </strong>
+              <small className="font-mono text-xs text-foreground-muted">
+                {row.original.code || 'Şube kodu yok'}
+              </small>
             </span>
           </div>
         ),
@@ -258,7 +256,9 @@ export default function AdminHomePage() {
         id: 'orders',
         accessorKey: 'orderCount',
         header: 'Sipariş adedi',
-        cell: ({ getValue }) => <span className={styles.branchCount}>{getValue<number>()}</span>,
+        cell: ({ getValue }) => (
+          <span className="tabular-nums">{getValue<number>()}</span>
+        ),
       },
       {
         id: 'gross',
@@ -274,13 +274,18 @@ export default function AdminHomePage() {
           const total = BigInt(grandTotalMinor);
           const share = total > 0n ? Number((amount * 1000n) / total) / 10 : 0;
           return (
-            <div className={styles.branchAmountCell}>
-              <strong>{formatTryMinor(row.original.grossMinor, 'TRY')}</strong>
+            <div className="flex flex-col items-end gap-1.5">
+              <strong className="tabular-nums text-success">
+                {formatTryMinor(row.original.grossMinor, 'TRY')}
+              </strong>
               <span
-                className={styles.branchAmountTrack}
+                className="block h-1.5 w-36 max-w-full overflow-hidden rounded-full bg-surface-sunken"
                 aria-label={`Toplamın yüzde ${share.toFixed(1)}’i`}
               >
-                <i style={{ width: `${share}%` }} />
+                <span
+                  className="block h-full rounded-full bg-primary"
+                  style={{ width: `${share}%` }}
+                />
               </span>
             </div>
           );
@@ -289,188 +294,108 @@ export default function AdminHomePage() {
     ],
     [grandTotalMinor],
   );
-  // TanStack returns a stateful table instance that React Compiler intentionally skips memoizing.
-  // eslint-disable-next-line react-hooks/incompatible-library
-  const branchTable = useReactTable({
-    data: branchRows,
-    columns: branchColumns,
-    state: { globalFilter: branchQuery, sorting: branchSorting, pagination: branchPagination },
-    onGlobalFilterChange: setBranchQuery,
-    onSortingChange: setBranchSorting,
-    onPaginationChange: setBranchPagination,
-    globalFilterFn: (row, _columnId, value) => {
-      const query = String(value ?? '')
-        .trim()
-        .toLocaleLowerCase('tr-TR');
-      return (
-        !query ||
-        `${row.original.name} ${row.original.code ?? ''}`.toLocaleLowerCase('tr-TR').includes(query)
-      );
-    },
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-  });
+
+  const panelClass = 'rounded-2xl border border-border bg-surface-raised p-4 shadow-sm';
+  const headingClass = 'text-lg font-semibold text-foreground';
+  const pulseTextClass = 'flex min-w-0 flex-1 flex-col';
 
   return (
-    <div className={`ops-page ${styles.page}`}>
-      <section className={styles.hero} aria-labelledby="dashboard-title">
-        <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>OPERASYON / KONTROL MERKEZİ</p>
-          <h1 id="dashboard-title">Bugünün operasyonu</h1>
-          <p className={styles.heroDescription}>
-            {branchLabel} için sipariş akışı, mutfak yükü ve ticari özeti tek bakışta yönetin.
-          </p>
-          <div className={styles.heroMeta}>
-            <span className={styles.scopeDot} aria-hidden="true" />
-            <span>{branchLabel}</span>
-            <span className={styles.metaDivider} aria-hidden="true" />
-            <span>{dateLabel}</span>
-          </div>
-        </div>
-        <div className={styles.heroActions}>
-          <ActionButton variant="ghost" onClick={() => router.push('/orders')}>
-            Siparişleri aç
-          </ActionButton>
-          <ActionButton variant="primary" onClick={() => router.push('/kitchen')}>
-            Mutfak kuyruğu
-          </ActionButton>
-        </div>
-      </section>
-
-      <section className={styles.kpiGrid} aria-label="Günün temel göstergeleri">
-        <article className={`${styles.kpiCard} ${styles.kpiCardAccent}`}>
-          <div className={styles.kpiTopline}>
-            <span className={styles.kpiLabel}>Aktif sipariş</span>
-            <span className={`${styles.kpiIcon} ${styles.kpiIconAmber}`} aria-hidden="true">
-              bolt
-            </span>
-          </div>
-          <strong>{ordersState.status === 'loading' ? '—' : activeCount}</strong>
-          <span className={styles.kpiHint}>Terminale ulaşmamış işler</span>
-        </article>
-        <article className={styles.kpiCard}>
-          <div className={styles.kpiTopline}>
-            <span className={styles.kpiLabel}>Hazırlık kuyruğu</span>
-            <span className={`${styles.kpiIcon} ${styles.kpiIconFlame}`} aria-hidden="true">
-              restaurant
-            </span>
-          </div>
-          <strong>{ordersState.status === 'loading' ? '—' : prepCount}</strong>
-          <span className={styles.kpiHint}>Şube ataması ve mutfak</span>
-        </article>
-        <article className={styles.kpiCard}>
-          <div className={styles.kpiTopline}>
-            <span className={styles.kpiLabel}>Teslim edilen</span>
-            <span className={`${styles.kpiIcon} ${styles.kpiIconGreen}`} aria-hidden="true">
-              task_alt
-            </span>
-          </div>
-          <strong>{summary ? deliveredToday : '—'}</strong>
-          <span className={styles.kpiHint}>Bugün tamamlanan sipariş</span>
-        </article>
-        <article className={`${styles.kpiCard} ${styles.kpiCardRevenue}`}>
-          <div className={styles.kpiTopline}>
-            <span className={styles.kpiLabel}>Net ciro</span>
-            <span className={`${styles.kpiIcon} ${styles.kpiIconBlue}`} aria-hidden="true">
-              payments
-            </span>
-          </div>
-          <strong>
-            {ordersState.status === 'loading' ? '—' : netRevenueLabel(summary, fallbackNetLabel)}
-          </strong>
-          <span className={styles.kpiHint}>İadeler düşüldükten sonra</span>
-        </article>
-        <article className={styles.kpiCard}>
-          <div className={styles.kpiTopline}>
-            <span className={styles.kpiLabel}>Ortalama sepet</span>
-            <span className={`${styles.kpiIcon} ${styles.kpiIconMuted}`} aria-hidden="true">
-              equalizer
-            </span>
-          </div>
-          <strong>{ordersState.status === 'loading' ? '—' : averageTicket}</strong>
-          <span className={styles.kpiHint}>Bugünün tamamlanan sepetleri</span>
-        </article>
-      </section>
+    <PilotPage>
+      <PageHeader
+        title="Bugünün operasyonu"
+        description={`${branchLabel} için sipariş akışı, mutfak yükü ve ticari özeti tek bakışta yönetin.`}
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => router.push('/orders')}>
+              Siparişleri aç
+            </Button>
+            <Button variant="primary" onClick={() => router.push('/kitchen')}>
+              Mutfak kuyruğu
+            </Button>
+          </>
+        }
+      />
+      <p className="flex flex-wrap items-center gap-2 text-xs text-foreground-muted">
+        <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
+        {branchLabel}
+        <span className="h-3 w-px bg-border" aria-hidden="true" />
+        {dateLabel}
+      </p>
 
       <section
-        className={`${styles.panel} ${styles.branchPanel}`}
-        aria-labelledby="branch-report-title"
+        className="grid gap-4 md:grid-cols-2 xl:grid-cols-5"
+        aria-label="Günün temel göstergeleri"
       >
-        <header className={`${styles.panelHeader} ${styles.branchPanelHeader}`}>
+        <KpiCard
+          label="Aktif sipariş"
+          value={ordersState.status === 'loading' ? '—' : String(activeCount)}
+          detail="Terminale ulaşmamış işler"
+        />
+        <KpiCard
+          label="Hazırlık kuyruğu"
+          value={ordersState.status === 'loading' ? '—' : String(prepCount)}
+          detail="Şube ataması ve mutfak"
+        />
+        <KpiCard
+          label="Teslim edilen"
+          value={summary ? String(deliveredToday) : '—'}
+          detail="Bugün tamamlanan sipariş"
+        />
+        <KpiCard
+          label="Net ciro"
+          value={
+            ordersState.status === 'loading' ? '—' : netRevenueLabel(summary, fallbackNetLabel)
+          }
+          detail="İadeler düşüldükten sonra"
+        />
+        <KpiCard
+          label="Ortalama sepet"
+          value={ordersState.status === 'loading' ? '—' : averageTicket}
+          detail="Bugünün tamamlanan sepetleri"
+        />
+      </section>
+
+      <section className={`${panelClass} ${'mt-2'}`} aria-labelledby="branch-report-title">
+        <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className={styles.panelEyebrow}>ŞUBE KARŞILAŞTIRMASI</p>
-            <h2 id="branch-report-title">Şube sipariş toplamları</h2>
-            <p className={styles.branchReportDescription}>
+            <p className="text-sm font-medium text-foreground-muted">Şube karşılaştırması</p>
+            <h2 id="branch-report-title" className={headingClass}>
+              Şube sipariş toplamları
+            </h2>
+            <p className={'text-sm text-foreground-muted'}>
               Sipariş oluşturulma gününe göre · tüm sipariş durumları · final sipariş tutarı
             </p>
           </div>
-          <label className={styles.dateField}>
+          <label className={'flex flex-col gap-1 text-xs font-medium text-foreground-muted'}>
             <span>Tarih</span>
-            <input
+            <Input
+              className="h-9 w-auto"
               type="date"
               value={reportDate}
               max={todayInIstanbul()}
               onChange={(event) => {
                 setReportDate(event.target.value || reportDate);
-                setBranchPagination((current) => ({ ...current, pageIndex: 0 }));
               }}
               aria-label="Şube sipariş raporu tarihi"
             />
           </label>
         </header>
-        <div className={styles.branchSummary}>
-          <div>
-            <span className={styles.branchSummaryLabel}>Görünen şubeler</span>
-            <strong>{branchReportState.status === 'ready' ? branchRows.length : '—'}</strong>
-          </div>
-          <div>
-            <span className={styles.branchSummaryLabel}>Sipariş adedi</span>
-            <strong>{branchReportState.status === 'ready' ? branchReportTotals.count : '—'}</strong>
-          </div>
-          <div className={styles.branchSummaryAmount}>
-            <span className={styles.branchSummaryLabel}>Toplam sipariş tutarı</span>
-            <strong>
-              {branchReportState.status === 'ready' ? formatTryMinor(grandTotalMinor, 'TRY') : '—'}
-            </strong>
-          </div>
-          <div className={styles.branchSummaryNote}>
-            İptal ve iade durumları ayrıca ayıklanmaz; değerler sipariş kayıtlarının toplamıdır.
-          </div>
-        </div>
-        <div className={styles.branchToolbar}>
-          <label className={styles.branchSearch}>
-            <span className="material-symbols-outlined" aria-hidden="true">
-              search
-            </span>
-            <input
-              type="search"
-              value={branchQuery}
-              onChange={(event) => {
-                setBranchQuery(event.target.value);
-                setBranchPagination((current) => ({ ...current, pageIndex: 0 }));
-              }}
-              placeholder="Şube adı veya koduyla ara"
-              aria-label="Şube ara"
-            />
-          </label>
-          <label className={styles.pageSizeField}>
-            <span>Sayfa başına</span>
-            <select
-              value={branchPagination.pageSize}
-              onChange={(event) =>
-                setBranchPagination({ pageIndex: 0, pageSize: Number(event.target.value) })
-              }
-              aria-label="Sayfa başına şube sayısı"
-            >
-              {[10, 20, 50].map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>
-          </label>
+        <div className="mb-4 grid gap-3 md:grid-cols-3">
+          <KpiCard
+            label="Görünen şubeler"
+            value={branchReportState.status === 'ready' ? String(branchRows.length) : '—'}
+          />
+          <KpiCard
+            label="Sipariş adedi"
+            value={branchReportState.status === 'ready' ? String(branchReportTotals.count) : '—'}
+          />
+          <KpiCard
+            label="Toplam sipariş tutarı"
+            value={
+              branchReportState.status === 'ready' ? formatTryMinor(grandTotalMinor, 'TRY') : '—'
+            }
+            detail="İptal ve iade ayrılmadan, sipariş kayıtlarının toplamı"
+          />
         </div>
         {branchReportState.status === 'loading' ? (
           <OpsLoading
@@ -484,138 +409,95 @@ export default function AdminHomePage() {
             onRetry={() => void loadBranchTotals()}
           />
         ) : branchReportState.status === 'empty' ? (
-          <div className={styles.branchEmpty}>Şube listesi boş.</div>
+          <div className={'py-8 text-center text-foreground-muted'}>Şube listesi boş.</div>
         ) : (
-          <>
-            <div className={styles.branchTableWrap}>
-              <table
-                className={styles.branchTable}
-                aria-label="Tarihe göre şube sipariş toplamları"
-              >
-                <thead>
-                  {branchTable.getHeaderGroups().map((headerGroup) => (
-                    <tr key={headerGroup.id}>
-                      {headerGroup.headers.map((header) => (
-                        <th
-                          key={header.id}
-                          aria-sort={
-                            header.column.getIsSorted() === 'asc'
-                              ? 'ascending'
-                              : header.column.getIsSorted() === 'desc'
-                                ? 'descending'
-                                : 'none'
-                          }
-                        >
-                          {header.isPlaceholder ? null : header.column.getCanSort() ? (
-                            <button type="button" onClick={header.column.getToggleSortingHandler()}>
-                              {flexRender(header.column.columnDef.header, header.getContext())}
-                              <span aria-hidden="true">
-                                {header.column.getIsSorted() === 'asc'
-                                  ? '↑'
-                                  : header.column.getIsSorted() === 'desc'
-                                    ? '↓'
-                                    : '↕'}
-                              </span>
-                            </button>
-                          ) : (
-                            flexRender(header.column.columnDef.header, header.getContext())
-                          )}
-                        </th>
-                      ))}
-                    </tr>
-                  ))}
-                </thead>
-                <tbody>
-                  {branchTable.getRowModel().rows.length ? (
-                    branchTable.getRowModel().rows.map((row) => (
-                      <tr key={row.id}>
-                        {row.getVisibleCells().map((cell) => (
-                          <td key={cell.id} data-column={cell.column.id}>
-                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                          </td>
-                        ))}
-                      </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan={branchColumns.length} className={styles.branchNoMatches}>
-                        Aramanızla eşleşen şube bulunamadı.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-            <footer className={styles.branchPagination}>
-              <span>
-                {branchTable.getFilteredRowModel().rows.length
-                  ? `${branchPagination.pageIndex * branchPagination.pageSize + 1}–${Math.min(
-                      (branchPagination.pageIndex + 1) * branchPagination.pageSize,
-                      branchTable.getFilteredRowModel().rows.length,
-                    )} / ${branchTable.getFilteredRowModel().rows.length} şube`
-                  : '0 şube'}
-              </span>
-              <div>
-                <button
-                  type="button"
-                  onClick={() => branchTable.previousPage()}
-                  disabled={!branchTable.getCanPreviousPage()}
-                  aria-label="Önceki sayfa"
-                >
-                  ‹
-                </button>
-                <span>
-                  {branchPagination.pageIndex + 1} / {Math.max(1, branchTable.getPageCount())}
+          <div className="space-y-6">
+            <div className="rounded-xl border border-border bg-surface-sunken/40 p-4">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold tracking-wider text-foreground-subtle uppercase">
+                  Şube performans dağılımı ({reportDate})
+                </p>
+                <span className="font-mono text-xs text-foreground-muted">
+                  İlk {Math.min(branchRows.length, 6)} şube
                 </span>
-                <button
-                  type="button"
-                  onClick={() => branchTable.nextPage()}
-                  disabled={!branchTable.getCanNextPage()}
-                  aria-label="Sonraki sayfa"
-                >
-                  ›
-                </button>
               </div>
-            </footer>
-          </>
+              <HorizontalBarChart
+                data={[...branchRows]
+                  .sort((a, b) => Number(BigInt(b.grossMinor) - BigInt(a.grossMinor)))
+                  .slice(0, 6)
+                  .map((row) => ({
+                    id: row.id,
+                    label: row.name,
+                    sublabel: `${row.orderCount} sipariş`,
+                    value: Number(row.grossMinor),
+                    displayValue: formatTryMinor(row.grossMinor, 'TRY'),
+                  }))}
+              />
+            </div>
+            <DataGrid
+              data={branchRows}
+              columns={branchColumns}
+              storageKey="home-branch-totals"
+              exportFileName="sube-siparis-toplamlari"
+              searchPlaceholder="Şube adı veya koduyla ara"
+              ariaLabel="Tarihe göre şube sipariş toplamları"
+              initialSorting={[{ id: 'gross', desc: true }]}
+              onRefresh={() => void loadBranchTotals()}
+              getRowId={(row) => row.id}
+            />
+          </div>
         )}
       </section>
 
-      <div className={styles.dashboardGrid}>
-        <section className={styles.panel} aria-labelledby="flow-title">
-          <header className={styles.panelHeader}>
+      <div className={'grid gap-4 xl:grid-cols-[2fr_1fr]'}>
+        <section className={panelClass} aria-labelledby="flow-title">
+          <header className={'mb-4 flex flex-wrap items-start justify-between gap-3'}>
             <div>
-              <p className={styles.panelEyebrow}>AKIŞ GÖRÜNÜMÜ</p>
-              <h2 id="flow-title">Sipariş hattı</h2>
+              <p className={'text-sm font-medium text-foreground-muted'}>
+                Akış görünümü
+              </p>
+              <h2 id="flow-title" className={headingClass}>
+                Sipariş hattı
+              </h2>
             </div>
-            <span className={styles.panelMeta}>Şube bazlı</span>
+            <span className={'text-xs text-foreground-muted'}>Şube bazlı</span>
           </header>
-          <div className={styles.flowList}>
+          <div className={'space-y-3'}>
             {statusRows.map((item) => (
-              <div className={styles.flowRow} key={item.status}>
+              <div className={'flex gap-3 items-center'} key={item.status}>
                 <div
-                  className={`${styles.flowIcon} ${styles[`flowIcon--${item.tone}`]}`}
+                  className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface-sunken text-foreground-muted"
                   aria-hidden="true"
                 >
                   <span className="material-symbols-outlined">{item.icon}</span>
                 </div>
-                <div>
-                  <div className={styles.flowTitleLine}>
+                <div className="min-w-0 flex-1">
+                  <div className={'flex w-full items-center justify-between text-sm'}>
                     <span>{item.label}</span>
-                    <strong>{item.count}</strong>
+                    <strong className="tabular-nums">{item.count}</strong>
                   </div>
-                  <div className={styles.flowTrack} aria-hidden="true">
-                    <span style={{ width: `${Math.round((item.count / maxFlowCount) * 100)}%` }} />
+                  <div
+                    className={'mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-sunken'}
+                    aria-hidden="true"
+                  >
+                    <span
+                      className="block h-full rounded-full bg-primary"
+                      style={{ width: `${Math.round((item.count / maxFlowCount) * 100)}%` }}
+                    />
                   </div>
                 </div>
               </div>
             ))}
           </div>
-          <footer className={styles.panelFooter}>
+          <footer
+            className={
+              'mt-4 flex items-center justify-between border-t border-border pt-3 text-xs text-foreground-muted'
+            }
+          >
             <span>Akış verisi sipariş özetinden hesaplanır.</span>
             <button
               type="button"
-              className={styles.textAction}
+              className={'text-sm font-medium text-primary'}
               onClick={() => router.push('/orders')}
             >
               Tüm siparişler <span aria-hidden="true">↗</span>
@@ -623,28 +505,32 @@ export default function AdminHomePage() {
           </footer>
         </section>
 
-        <aside className={styles.sideRail} aria-label="Operasyon uyarıları ve hızlı erişim">
-          <section className={`${styles.panel} ${styles.pulsePanel}`} aria-labelledby="pulse-title">
-            <header className={styles.panelHeader}>
+        <aside className={'space-y-4'} aria-label="Operasyon uyarıları ve hızlı erişim">
+          <section className={panelClass} aria-labelledby="pulse-title">
+            <header className={'mb-4 flex flex-wrap items-start justify-between gap-3'}>
               <div>
-                <p className={styles.panelEyebrow}>OPERASYON PULSU</p>
-                <h2 id="pulse-title">Dikkat gerektirenler</h2>
+                <p className={'text-sm font-medium text-foreground-muted'}>
+                  Operasyon pulsu
+                </p>
+                <h2 id="pulse-title" className={headingClass}>
+                  Dikkat gerektirenler
+                </h2>
               </div>
-              <span className={styles.pulseSignal} aria-hidden="true" />
+              <span className={'size-2 rounded-full bg-danger'} aria-hidden="true" />
             </header>
-            <div className={styles.alertList}>
-              <div className={styles.alertRow}>
+            <div className={'space-y-3'}>
+              <div className={'flex items-center gap-3 text-sm'}>
                 <span
-                  className={`${styles.alertMarker} ${styles.alertMarkerAmber}`}
+                  className={`${'size-2 shrink-0 rounded-full'} ${'bg-warning'}`}
                   aria-hidden="true"
                 />
-                <div>
+                <div className={pulseTextClass}>
                   <strong>{prepCount} sipariş</strong>
-                  <span>mutfak akışında bekliyor</span>
+                  <span className="text-xs text-foreground-muted">mutfak akışında bekliyor</span>
                 </div>
                 <button
                   type="button"
-                  className={styles.iconAction}
+                  className={'rounded-xl border border-border px-2 py-1'}
                   onClick={() => router.push('/kitchen')}
                   aria-label="Mutfak kuyruğunu aç"
                 >
@@ -653,18 +539,18 @@ export default function AdminHomePage() {
                   </span>
                 </button>
               </div>
-              <div className={styles.alertRow}>
+              <div className={'flex items-center gap-3 text-sm'}>
                 <span
-                  className={`${styles.alertMarker} ${styles.alertMarkerRed}`}
+                  className={`${'size-2 shrink-0 rounded-full'} ${'bg-danger'}`}
                   aria-hidden="true"
                 />
-                <div>
+                <div className={pulseTextClass}>
                   <strong>{cancellationRate}</strong>
-                  <span>bugünün iptal oranı</span>
+                  <span className="text-xs text-foreground-muted">bugünün iptal oranı</span>
                 </div>
                 <button
                   type="button"
-                  className={styles.iconAction}
+                  className={'rounded-xl border border-border px-2 py-1'}
                   onClick={() => router.push('/orders')}
                   aria-label="Siparişleri aç"
                 >
@@ -675,37 +561,45 @@ export default function AdminHomePage() {
               </div>
             </div>
           </section>
-          <section className={styles.panel} aria-labelledby="shortcuts-title">
-            <header className={styles.panelHeader}>
+          <section className={panelClass} aria-labelledby="shortcuts-title">
+            <header className={'mb-4 flex flex-wrap items-start justify-between gap-3'}>
               <div>
-                <p className={styles.panelEyebrow}>HIZLI ERİŞİM</p>
-                <h2 id="shortcuts-title">Operasyon araçları</h2>
+                <p className={'text-sm font-medium text-foreground-muted'}>
+                  Hızlı erişim
+                </p>
+                <h2 id="shortcuts-title" className={headingClass}>
+                  Operasyon araçları
+                </h2>
               </div>
             </header>
-            <div className={styles.shortcutGrid}>
+            <div className={'grid gap-2'}>
               <button
                 type="button"
                 onClick={() => router.push('/orders')}
-                className={styles.shortcut}
+                className={
+                  'flex items-center gap-2 rounded-xl border border-border p-3 text-left text-sm hover:bg-surface-sunken'
+                }
               >
                 <span className="material-symbols-outlined" aria-hidden="true">
                   receipt_long
                 </span>
                 <span>Sipariş merkezi</span>
-                <span className={styles.shortcutArrow} aria-hidden="true">
+                <span className={'ml-auto text-foreground-subtle'} aria-hidden="true">
                   ↗
                 </span>
               </button>
               <button
                 type="button"
                 onClick={() => router.push('/kitchen')}
-                className={styles.shortcut}
+                className={
+                  'flex items-center gap-2 rounded-xl border border-border p-3 text-left text-sm hover:bg-surface-sunken'
+                }
               >
                 <span className="material-symbols-outlined" aria-hidden="true">
                   soup_kitchen
                 </span>
                 <span>Mutfak KDS</span>
-                <span className={styles.shortcutArrow} aria-hidden="true">
+                <span className={'ml-auto text-foreground-subtle'} aria-hidden="true">
                   ↗
                 </span>
               </button>
@@ -714,15 +608,19 @@ export default function AdminHomePage() {
         </aside>
       </div>
 
-      <section className={`${styles.panel} ${styles.ordersPanel}`} aria-labelledby="orders-title">
-        <header className={styles.panelHeader}>
+      <section className={`${panelClass} ${'mt-2'}`} aria-labelledby="orders-title">
+        <header className={'mb-4 flex flex-wrap items-start justify-between gap-3'}>
           <div>
-            <p className={styles.panelEyebrow}>SON HAREKETLER</p>
-            <h2 id="orders-title">Son siparişler</h2>
+            <p className={'text-sm font-medium text-foreground-muted'}>
+              Son hareketler
+            </p>
+            <h2 id="orders-title" className={headingClass}>
+              Son siparişler
+            </h2>
           </div>
           <button
             type="button"
-            className={styles.textAction}
+            className={'text-sm font-medium text-primary'}
             onClick={() => router.push('/orders')}
           >
             Sipariş merkezine git <span aria-hidden="true">↗</span>
@@ -735,7 +633,7 @@ export default function AdminHomePage() {
           onRetry={() => void load()}
         >
           {(rows) => (
-            <div className={styles.tableFrame}>
+            <div className={'overflow-auto'}>
               <OperationalTable<Order>
                 ariaLabel="Son siparişler"
                 rowKey={(row) => row.id}
@@ -746,7 +644,7 @@ export default function AdminHomePage() {
                     header: 'Sipariş',
                     mono: true,
                     render: (row) => (
-                      <span className={styles.orderCell}>
+                      <span className={'flex flex-col'}>
                         <strong>{row.displayNumber ?? shortId(row.id)}</strong>
                         <small>{shortId(row.id)}</small>
                       </span>
@@ -756,9 +654,11 @@ export default function AdminHomePage() {
                     key: 'status',
                     header: 'Durum',
                     render: (row) => (
-                      <StatusBadge tone={orderStatusTone(normalizeOrderStatus(row.status))}>
+                      <UiStatusBadge
+                        tone={opsToneToUi(orderStatusTone(normalizeOrderStatus(row.status)))}
+                      >
                         {orderStatusLabel(normalizeOrderStatus(row.status))}
-                      </StatusBadge>
+                      </UiStatusBadge>
                     ),
                   },
                   {
@@ -788,14 +688,14 @@ export default function AdminHomePage() {
         </OpsBoundary>
       </section>
 
-      <div className={styles.footerNote}>
+      <div className={'flex items-center gap-2 text-xs text-foreground-subtle'}>
         <span className="material-symbols-outlined" aria-hidden="true">
           info
         </span>
         <span>
-          Veriler son başarılı yenilemede güncellendi. Otomatik canlı soket bağlantısı yoktur.
+          Veriler son başarılı senkronizasyonda güncellendi. Güncel veriler için üst çubuktan yenileyebilirsiniz.
         </span>
       </div>
-    </div>
+    </PilotPage>
   );
 }

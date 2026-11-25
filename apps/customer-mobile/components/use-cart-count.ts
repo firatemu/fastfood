@@ -4,29 +4,46 @@ import { AppState } from 'react-native';
 
 import { fetchCart } from '../lib/cart';
 import { cartItemCount, getCartSnapshot, subscribeCart } from '../lib/cart-events';
+import { cartLineUnitMinor } from '../lib/cart-present';
+import { multiplyMinor } from '../lib/money';
+import type { Cart } from '../lib/schemas';
 
-export function useCartCount(): number {
-  const [count, setCount] = useState(() => cartItemCount(getCartSnapshot()));
+export interface CartSummary {
+  count: number;
+  subtotalMinor: string;
+  currency: string;
+}
 
-  // fetchCart() publishes its response through notifyCartChanged, which is what
-  // drives setCount. A failed read keeps the last known count.
+function summarizeCart(cart: Cart | null): CartSummary {
+  const lines = cart?.lineItems ?? [];
+  const count = cartItemCount(cart);
+  const subtotalMinor = lines
+    .reduce(
+      (acc, line) => acc + BigInt(multiplyMinor(cartLineUnitMinor(line), line.quantity)),
+      0n,
+    )
+    .toString();
+  const currency = lines[0]?.currencySnapshot ?? 'TRY';
+  return { count, subtotalMinor, currency };
+}
+
+export function useCartSummary(): CartSummary {
+  const [summary, setSummary] = useState<CartSummary>(() => summarizeCart(getCartSnapshot()));
+
   const sync = useCallback(async () => {
     try {
       await fetchCart();
     } catch {
-      // Cart unreachable (offline / unauthenticated); keep the last known count.
+      // Cart unreachable (offline / unauthenticated); keep the last known snapshot.
     }
   }, []);
 
   useEffect(() => {
-    const unsub = subscribeCart(() => setCount(cartItemCount(getCartSnapshot())));
+    const unsub = subscribeCart(() => setSummary(summarizeCart(getCartSnapshot())));
     void sync();
     return unsub;
   }, [sync]);
 
-  // The header outlives individual screens, so the cart can change while this
-  // screen is off-focus — order placement consumes it server-side, and the cart
-  // screen can clear it — without a local cart event reaching us.
   useFocusEffect(
     useCallback(() => {
       void sync();
@@ -40,5 +57,9 @@ export function useCartCount(): number {
     return () => sub.remove();
   }, [sync]);
 
-  return count;
+  return summary;
+}
+
+export function useCartCount(): number {
+  return useCartSummary().count;
 }

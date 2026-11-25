@@ -110,7 +110,7 @@ export function ClubPage() {
               <MaterialIcon name="stars" />
               Çarkıfelek
             </Link>
-            <Link href="/" className="ff-btn ff-btn-outline">
+            <Link href="/menu" className="ff-btn ff-btn-outline">
               Puan Kazan
             </Link>
           </div>

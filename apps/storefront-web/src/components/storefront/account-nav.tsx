@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { logoutCustomer } from '../../lib/storefront/auth';
 
@@ -76,6 +76,12 @@ export function AccountNav() {
   const pathname = usePathname();
   const ui = useOptionalAccountUi();
   const [leaving, setLeaving] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const activeEl = navRef.current?.querySelector<HTMLElement>("[aria-current='page']");
+    activeEl?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }, [pathname]);
 
   const handleLogout = useCallback(async () => {
     setLeaving(true);
@@ -96,7 +102,7 @@ export function AccountNav() {
       : null;
 
   return (
-    <nav aria-label="Hesap menüsü" data-ff-account-nav>
+    <nav ref={navRef} aria-label="Hesap menüsü" data-ff-account-nav>
       {identity ? (
         <div className="ff-identity">
           <div className="ff-identity-avatar-ring">

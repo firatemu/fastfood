@@ -1,13 +1,18 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { isCustomerAuthenticated } from '../../lib/api';
 import {
   authErrorMessage,
+  createCustomerPassword,
+  fetchAuthMethods,
   loginWithPassword,
+  normalizePhoneInput,
   registerByPhoneAndPassword,
+  requestCustomerOtp,
+  verifyCustomerOtp,
 } from '../../lib/storefront/auth';
 import { BRAND_NAME, LOYALTY_PROGRAM_NAME } from '../../lib/storefront/brand-copy';
 import { useDeferredLoad } from '../../lib/use-deferred-load';
@@ -17,7 +22,10 @@ import { MaterialIcon } from './material-icon';
 import { useStorefrontChrome } from './storefront-chrome';
 
 type Tab = 'login' | 'register';
-type AuthState = 'idle' | 'loading' | 'login-failed' | 'register-failed' | 'success';
+type RegisterStep = 'form' | 'otp';
+type AuthState = 'idle' | 'loading' | 'login-failed' | 'register-failed' | 'otp-sent' | 'success';
+
+const OTP_COOLDOWN_SECONDS = 60;
 
 const CLUB_PERKS = [
   'Sipariş geçmişinize ve açık siparişlerinize her cihazdan ulaşın.',
@@ -36,6 +44,12 @@ export function AuthPage() {
   const [tab, setTab] = useState<Tab>(params.get('tab') === 'register' ? 'register' : 'login');
   const [state, setState] = useState<AuthState>('idle');
   const [message, setMessage] = useState<string | null>(null);
+  const [otpEnabled, setOtpEnabled] = useState(true);
+  const [registerStep, setRegisterStep] = useState<RegisterStep>('form');
+  const [otpCode, setOtpCode] = useState('');
+  const [resendAvailableAt, setResendAvailableAt] = useState<number>(0);
+  const [resendSecondsLeft, setResendSecondsLeft] = useState<number>(0);
+
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -49,8 +63,26 @@ export function AuthPage() {
   useDeferredLoad(() => {
     if (isCustomerAuthenticated()) {
       router.replace(next.startsWith('/') ? next : '/account');
+      return;
     }
+    void fetchAuthMethods()
+      .then((methods) => setOtpEnabled(methods.otp))
+      .catch(() => {
+        // Default to OTP enabled; server remains the authority.
+      });
   }, [next, router]);
+
+  useEffect(() => {
+    if (resendAvailableAt <= 0) return;
+    const timer = window.setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((resendAvailableAt - Date.now()) / 1000));
+      setResendSecondsLeft(remaining);
+      if (remaining === 0) {
+        window.clearInterval(timer);
+      }
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [resendAvailableAt]);
 
   async function afterAuth() {
     setState('success');
@@ -74,8 +106,27 @@ export function AuthPage() {
   async function submitRegister(event: React.FormEvent) {
     event.preventDefault();
     setMessage(null);
+    if (!kvkk) {
+      setState('register-failed');
+      setMessage('Devam etmek için KVKK onayını işaretleyin.');
+      return;
+    }
+    if (registerPassword.length < 10) {
+      setState('register-failed');
+      setMessage('Şifre en az 10 karakter olmalı.');
+      return;
+    }
     setState('loading');
     try {
+      if (otpEnabled) {
+        await requestCustomerOtp(registerPhone);
+        setOtpCode('');
+        setRegisterStep('otp');
+        setResendAvailableAt(Date.now() + OTP_COOLDOWN_SECONDS * 1000);
+        setResendSecondsLeft(OTP_COOLDOWN_SECONDS);
+        setState('otp-sent');
+        return;
+      }
       const displayName = [firstName, lastName].filter(Boolean).join(' ').trim();
       await registerByPhoneAndPassword({
         phoneRaw: registerPhone,
@@ -90,6 +141,48 @@ export function AuthPage() {
       setMessage(authErrorMessage(err));
     }
   }
+
+  async function submitRegisterOtpVerify(event: React.FormEvent) {
+    event.preventDefault();
+    setMessage(null);
+    const cleanedCode = otpCode.replace(/\D/g, '').slice(0, 6);
+    if (cleanedCode.length !== 6) {
+      setState('register-failed');
+      setMessage('6 haneli SMS doğrulama kodunu girin.');
+      return;
+    }
+    setState('loading');
+    try {
+      const displayName = [firstName, lastName].filter(Boolean).join(' ').trim();
+      await verifyCustomerOtp(registerPhone, cleanedCode, displayName || undefined);
+      try {
+        await createCustomerPassword(registerPassword);
+      } catch {
+        // Account may already have a password; session is already established.
+      }
+      await afterAuth();
+    } catch (err) {
+      setState('register-failed');
+      setMessage(authErrorMessage(err));
+    }
+  }
+
+  async function handleResendOtp() {
+    if (resendSecondsLeft > 0 || state === 'loading') return;
+    setMessage(null);
+    setState('loading');
+    try {
+      await requestCustomerOtp(registerPhone);
+      setResendAvailableAt(Date.now() + OTP_COOLDOWN_SECONDS * 1000);
+      setResendSecondsLeft(OTP_COOLDOWN_SECONDS);
+      setState('otp-sent');
+    } catch (err) {
+      setState('register-failed');
+      setMessage(authErrorMessage(err));
+    }
+  }
+
+  const normalizedRegisterPhone = normalizePhoneInput(registerPhone);
 
   return (
     <div
@@ -112,14 +205,20 @@ export function AuthPage() {
                 <button
                   type="button"
                   className={`flex-1 py-2 rounded-md font-label-lg uppercase transition-colors ${tab === 'login' ? 'bg-secondary-container text-on-secondary-container' : 'text-on-surface-variant hover:text-on-surface'}`}
-                  onClick={() => setTab('login')}
+                  onClick={() => {
+                    setMessage(null);
+                    setTab('login');
+                  }}
                 >
                   Giriş Yap
                 </button>
                 <button
                   type="button"
                   className={`flex-1 py-2 rounded-md font-label-lg uppercase transition-colors ${tab === 'register' ? 'bg-secondary-container text-on-secondary-container' : 'text-on-surface-variant hover:text-on-surface'}`}
-                  onClick={() => setTab('register')}
+                  onClick={() => {
+                    setMessage(null);
+                    setTab('register');
+                  }}
                 >
                   Kayıt Ol
                 </button>
@@ -198,6 +297,80 @@ export function AuthPage() {
                     </button>
                   </form>
                 </div>
+              ) : registerStep === 'otp' ? (
+                <form
+                  className="flex flex-col gap-4"
+                  onSubmit={(e) => void submitRegisterOtpVerify(e)}
+                  data-ff-register-otp-form
+                >
+                  <div>
+                    <h1 className="font-headline-sm text-headline-sm text-on-surface">
+                      SMS Doğrulama
+                    </h1>
+                    <p className="font-body-sm text-on-surface-variant mt-1">
+                      <strong className="text-on-surface">{normalizedRegisterPhone}</strong>{' '}
+                      numarasına gönderilen 6 haneli doğrulama kodunu girin.
+                    </p>
+                  </div>
+
+                  <label className="flex flex-col gap-1.5">
+                    <span className="font-label-md uppercase text-on-surface-variant">
+                      Doğrulama Kodu
+                    </span>
+                    <div className="relative">
+                      <MaterialIcon
+                        name="sms"
+                        size={18}
+                        className="absolute left-3 top-3 text-on-surface-variant"
+                      />
+                      <input
+                        className={`${fieldClass} tracking-[0.35em] text-center font-mono text-base`}
+                        value={otpCode}
+                        onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                        placeholder="000000"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        maxLength={6}
+                        required
+                        data-ff-otp-input
+                      />
+                    </div>
+                  </label>
+
+                  <button
+                    type="submit"
+                    disabled={state === 'loading' || otpCode.length !== 6}
+                    className="h-11 rounded-lg bg-secondary-container text-on-secondary-container font-label-lg uppercase disabled:opacity-50"
+                    data-ff-auth-submit="otp-verify"
+                  >
+                    Doğrula ve Üye Ol
+                  </button>
+
+                  <div className="flex items-center justify-between gap-3 pt-1">
+                    <button
+                      type="button"
+                      disabled={resendSecondsLeft > 0 || state === 'loading'}
+                      onClick={() => void handleResendOtp()}
+                      className="font-label-md uppercase text-secondary-container disabled:opacity-45"
+                      data-ff-otp-resend
+                    >
+                      {resendSecondsLeft > 0
+                        ? `Tekrar Gönder (${resendSecondsLeft} sn)`
+                        : 'Tekrar Kod Gönder'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMessage(null);
+                        setRegisterStep('form');
+                        setState('idle');
+                      }}
+                      className="font-label-md uppercase text-on-surface-variant hover:text-on-surface"
+                    >
+                      Numarayı Değiştir
+                    </button>
+                  </div>
+                </form>
               ) : (
                 <form
                   className="flex flex-col gap-3"
@@ -206,8 +379,9 @@ export function AuthPage() {
                 >
                   <h1 className="font-headline-sm text-headline-sm text-on-surface">Üye ol</h1>
                   <p className="font-body-sm text-on-surface-variant mb-2">
-                    Telefon numaranız ve şifrenizle hemen üye olun. SMS doğrulaması bu süreçte
-                    kapalıdır (ADR-010).
+                    {otpEnabled
+                      ? 'Bilgilerinizi girin, telefon numaranıza göndereceğimiz SMS doğrulama koduyla üyeliğinizi tamamlayın.'
+                      : 'Telefon numaranız ve şifrenizle hemen üye olun.'}
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <label className="flex flex-col gap-1.5">
@@ -287,7 +461,7 @@ export function AuthPage() {
                     className="h-11 mt-1 rounded-lg bg-secondary-container text-on-secondary-container font-label-lg uppercase disabled:opacity-50"
                     data-ff-auth-submit="register"
                   >
-                    Üye ol
+                    {otpEnabled ? 'Doğrulama Kodu Gönder' : 'Üye ol'}
                   </button>
                 </form>
               )}

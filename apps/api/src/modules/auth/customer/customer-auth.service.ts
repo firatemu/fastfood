@@ -8,8 +8,10 @@ import {
   generateRefreshToken,
   hashRefreshToken,
   InMemoryOtpChallengeStore,
+  OtpDeliveryError,
   scryptPasswordHasher,
   verifyRefreshTokenShape,
+  type OtpDeliveryProvider,
   type OtpService,
   type PasswordHasher,
 } from '../../../common/crypto/index.js';
@@ -80,7 +82,8 @@ export type OtpFailReason =
   | 'OTP_ATTEMPTS_EXHAUSTED'
   | 'OTP_MISMATCH'
   | 'OTP_COOLDOWN'
-  | 'OTP_SUSPENDED';
+  | 'OTP_SUSPENDED'
+  | 'OTP_DELIVERY_FAILED';
 
 const PASSWORD_MIN = 10;
 const PASSWORD_MAX = 128;
@@ -116,6 +119,10 @@ class HitWindow {
     if (oldest === undefined) return 0;
     return Math.max(1, Math.ceil((oldest + windowMs - now) / 1000));
   }
+
+  reset(key: string): void {
+    this.#hits.delete(key);
+  }
 }
 
 /**
@@ -124,7 +131,8 @@ class HitWindow {
  */
 @Injectable()
 export class CustomerAuthService {
-  readonly #otpService: OtpService;
+  readonly #otpStore = new InMemoryOtpChallengeStore();
+  #otpService: OtpService;
   readonly #sessions = new Map<string, CustomerSessionRecord>();
   readonly #memoryUsers = new Map<string, MemoryUser>();
   readonly #oauthState = new Map<string, OAuthStateRecord>();
@@ -140,7 +148,7 @@ export class CustomerAuthService {
   constructor(
     @Optional() @Inject(PrismaService) private readonly prisma: PrismaService | null = null,
   ) {
-    this.#otpService = createOtpService(new InMemoryOtpChallengeStore());
+    this.#otpService = createOtpService(this.#otpStore);
   }
 
   /** Test-only seams — never used by HTTP controllers. */
@@ -150,6 +158,10 @@ export class CustomerAuthService {
 
   useTestOAuthAdapters(adapters: OAuthProviderAdapter[]): void {
     this.#oauth = adapters;
+  }
+
+  useTestOtpProvider(provider: OtpDeliveryProvider): void {
+    this.#otpService = createOtpService(this.#otpStore, provider);
   }
 
   methods(): { otp: boolean; password: true; google: boolean; apple: boolean } {
@@ -212,7 +224,11 @@ export class CustomerAuthService {
     phoneNormalized: string,
   ): Promise<
     | { ok: true; expiresAt: Date }
-    | { ok: false; reason: 'OTP_COOLDOWN' | 'OTP_SUSPENDED'; retryAfterSeconds: number }
+    | {
+        ok: false;
+        reason: 'OTP_COOLDOWN' | 'OTP_SUSPENDED' | 'OTP_DELIVERY_FAILED';
+        retryAfterSeconds: number;
+      }
   > {
     if (this.#isOtpSuspended()) {
       return { ok: false, reason: 'OTP_SUSPENDED', retryAfterSeconds: 0 };
@@ -230,9 +246,20 @@ export class CustomerAuthService {
     if (wait > 0) {
       return { ok: false, reason: 'OTP_COOLDOWN', retryAfterSeconds: Math.ceil(wait / 1000) };
     }
-    const { expiresAt } = await this.#otpService.request(phoneNormalized);
-    this.#otpLastRequest.set(phoneNormalized, Date.now());
-    return { ok: true, expiresAt };
+    try {
+      const { expiresAt } = await this.#otpService.request(phoneNormalized);
+      this.#otpLastRequest.set(phoneNormalized, Date.now());
+      return { ok: true, expiresAt };
+    } catch (err) {
+      if (err instanceof OtpDeliveryError) {
+        return {
+          ok: false,
+          reason: 'OTP_DELIVERY_FAILED',
+          retryAfterSeconds: err.retryAfterSeconds,
+        };
+      }
+      throw err;
+    }
   }
 
   async verifyOtp(
@@ -297,7 +324,8 @@ export class CustomerAuthService {
   ): Promise<AuthSessionOk | { ok: false; reason: 'AUTH_INVALID_CREDENTIALS' | 'RATE_LIMITED' }> {
     const identifier = identifierRaw.trim();
     const looksLikePhone = /^\+?\d{10,15}$/.test(identifier.replace(/[\s\-()]/g, ''));
-    if (!this.#passwordWindow.allow(`pw:${identifier.toLowerCase()}`, 5)) {
+    const rateKey = `pw:${identifier.toLowerCase()}`;
+    if (!this.#passwordWindow.allow(rateKey, 5)) {
       return { ok: false, reason: 'RATE_LIMITED' };
     }
     const found = looksLikePhone
@@ -311,6 +339,7 @@ export class CustomerAuthService {
     if (!ok) {
       return { ok: false, reason: 'AUTH_INVALID_CREDENTIALS' };
     }
+    this.#passwordWindow.reset(rateKey);
     return this.#issueSession(found.userId);
   }
 

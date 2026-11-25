@@ -11,11 +11,11 @@ import { OpsIcon } from '../../../components/ops/ops-icon';
 import { useOpsSync } from '../../../components/ops/ops-sync';
 import { useOpsToast } from '../../../components/ops/ops-toast';
 import { hasStaffPermission, useStaffAccess } from '../../../components/ops/staff-access-context';
+import { serviceAreasChrome as styles, serviceAreasChromeScope } from '../../../components/pilot/corporate-legacy-styles/service-areas-chrome';
 import { createAdminClient } from '../../../lib/api';
 import { adminBranchSchema, serviceAreasSchema } from '../../../lib/schemas';
 import { useDeferredLoad } from '../../../lib/use-deferred-load';
 
-import styles from './service-areas.module.css';
 
 type Area = z.infer<typeof serviceAreasSchema>['data'][number];
 type BranchDetail = z.infer<typeof adminBranchSchema>['data'];
@@ -726,7 +726,7 @@ export default function ServiceAreasPinEditorPage() {
   }
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page} data-corporate-legacy={serviceAreasChromeScope}>
       {/* Header */}
       <header className={styles.header}>
         <div className={styles.headerTitleBlock}>
@@ -1321,6 +1321,6 @@ export default function ServiceAreasPinEditorPage() {
         onCancel={() => setDeleteTarget(null)}
         onConfirm={() => void confirmDeleteArea()}
       />
-    </main>
+    </div>
   );
 }

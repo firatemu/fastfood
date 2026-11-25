@@ -131,7 +131,8 @@ The implementation baseline is:
 - **API style:** REST + OpenAPI, versioned under `/api/v1`
 - **Object storage interface:** S3-compatible API
 - **Local object storage:** MinIO
-- **Maps:** Google Maps Platform
+- **Maps (in-app):** MapLibre GL JS + OpenFreeMap (ADR-026)
+- **Maps (courier navigation):** Google Maps deep links on device
 - **Payments:** iyzico with test credentials outside production
 - **Web E2E:** Playwright
 - **Unit/integration test runner:** Vitest

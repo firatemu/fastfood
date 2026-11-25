@@ -37,7 +37,7 @@ export function HomeCatalog({
   return (
     <section
       id="menu-catalog"
-      className="w-full max-w-7xl mx-auto px-margin-sm lg:px-margin pt-space-xl pb-space-lg flex flex-col gap-space-lg"
+      className="scroll-mt-24 w-full max-w-7xl mx-auto px-margin-sm lg:px-margin pt-space-xl pb-space-lg flex flex-col gap-space-lg"
     >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
         <div>
@@ -63,7 +63,7 @@ export function HomeCatalog({
           interaction; narrow ones keep the single-row scroll. That scroll needs inset
           padding, because its scrollbar is hidden and a chip flush against the edge
           reads as clipped rather than scrollable. */}
-      <div className="sf-chip-scroll flex w-full flex-nowrap items-center gap-2.5 overflow-x-auto px-1 pb-2 pr-space-sm lg:flex-wrap lg:overflow-x-visible lg:px-0 lg:pr-0 lg:pb-0">
+      <div className="sticky top-20 z-30 -mx-2 px-2 py-2.5 bg-[#0d0f17]/90 backdrop-blur-md sf-chip-scroll flex w-auto flex-nowrap items-center gap-2.5 overflow-x-auto pr-space-sm lg:flex-wrap lg:overflow-x-visible">
         <button
           type="button"
           onClick={() => onSelectCategory(null)}

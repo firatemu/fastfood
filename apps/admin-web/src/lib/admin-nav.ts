@@ -178,6 +178,37 @@ export function adminPagePermissionForPath(
 
 export type BreadcrumbItem = { label: string; href?: string };
 
+/** Dynamic segment titles not represented as a single nav row. */
+function detailTitleForPath(pathname: string): string | null {
+  if (pathname === '/catalog/products/new') return 'Yeni ürün (Product Studio)';
+  if (pathname.startsWith('/orders/') && pathname !== '/orders') return 'Sipariş operasyonu';
+  if (pathname.startsWith('/catalog/products/') && pathname !== '/catalog/products') {
+    return 'Ürün düzenle';
+  }
+  if (isRouteIdentifiedBranchPath(pathname)) return 'Şube kaydı';
+  if (pathname.startsWith('/customers/') && pathname !== '/customers') return 'Müşteri kaydı';
+  if (pathname.startsWith('/payments/') && pathname !== '/payments') return 'Ödeme kaydı';
+  if (pathname === '/promotions/new') return 'Yeni promosyon';
+  if (pathname.startsWith('/promotions/') && pathname !== '/promotions') return 'Promosyon kaydı';
+  if (pathname.startsWith('/notifications/') && pathname !== '/notifications') {
+    return 'Bildirim kaydı';
+  }
+  if (pathname.startsWith('/support/') && pathname !== '/support') return 'Müşteri mesajı';
+  return null;
+}
+
+/** Single page title source for shell chrome and open tabs (ADR-024 Faz 2). */
+export function adminTitleForPath(pathname: string): string {
+  const detail = detailTitleForPath(pathname);
+  if (detail) return detail;
+  for (const section of ADMIN_NAV_SECTIONS) {
+    for (const item of section.items) {
+      if (isNavActive(pathname, item)) return item.label;
+    }
+  }
+  return 'Admin';
+}
+
 export function breadcrumbsForPath(pathname: string): BreadcrumbItem[] {
   const crumbs: BreadcrumbItem[] = [{ label: 'Ops', href: '/' }];
   if (pathname === '/') {

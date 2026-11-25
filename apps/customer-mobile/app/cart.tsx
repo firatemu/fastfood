@@ -17,6 +17,7 @@ import { formatTryMinor, multiplyMinor } from '../lib/money';
 import { payableMinor, previewCouponDiscount } from '../lib/pricing-preview';
 import { validateCoupon } from '../lib/promotions';
 import type { Cart, PromotionValidate } from '../lib/schemas';
+import { trUpper } from '../lib/text';
 import { colors, fonts, hitSlop, minTouch, radius, space } from '../theme';
 
 export default function CartRoute() {
@@ -175,7 +176,7 @@ function CartScreen() {
           >
             {error ? <Text style={styles.err}>{error}</Text> : null}
             <View style={styles.rowBetween}>
-              <Text style={styles.section}>Sepetim ({itemCount} ürün)</Text>
+              <Text style={styles.section}>{trUpper(`Sepetim (${itemCount} ürün)`)}</Text>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Sepeti temizle"
@@ -198,16 +199,18 @@ function CartScreen() {
               const lineTotal = multiplyMinor(cartLineUnitMinor(line), line.quantity);
               return (
                 <View key={line.id} style={[styles.line, unavailable && styles.lineOff]}>
-                  {line.imageUrl ? (
-                    <Image
-                      source={{ uri: line.imageUrl }}
-                      style={styles.thumb}
-                      contentFit="cover"
-                      accessibilityLabel={cartLineTitle(line)}
-                    />
-                  ) : (
-                    <View style={[styles.thumb, styles.thumbFallback]} />
-                  )}
+                  <View style={styles.thumbPedestal}>
+                    {line.imageUrl ? (
+                      <Image
+                        source={{ uri: line.imageUrl }}
+                        style={styles.thumb}
+                        contentFit="contain"
+                        accessibilityLabel={cartLineTitle(line)}
+                      />
+                    ) : (
+                      <View style={[styles.thumb, styles.thumbFallback]} />
+                    )}
+                  </View>
                   <View style={styles.lineBody}>
                     <View style={styles.rowBetween}>
                       <Text style={styles.lineName} numberOfLines={2}>
@@ -269,7 +272,7 @@ function CartScreen() {
             })}
 
             <View style={styles.card}>
-              <Text style={styles.section}>Kupon</Text>
+              <Text style={styles.section}>{trUpper('Kupon')}</Text>
               <View style={styles.couponRow}>
                 <TextInput
                   value={code}
@@ -288,7 +291,7 @@ function CartScreen() {
                   style={styles.couponBtn}
                 >
                   <Text style={styles.couponBtnText}>
-                    {couponStatus === 'validating' ? '…' : 'Uygula'}
+                    {trUpper(couponStatus === 'validating' ? '…' : 'Uygula')}
                   </Text>
                 </Pressable>
               </View>
@@ -300,7 +303,7 @@ function CartScreen() {
             </View>
 
             <View style={styles.card}>
-              <Text style={styles.section}>Sipariş özeti</Text>
+              <Text style={styles.section}>{trUpper('Sipariş özeti')}</Text>
               <View style={styles.sumRow}>
                 <Text style={styles.sumLabel}>Ürünler toplamı</Text>
                 <Text style={styles.sumValue}>{formatTryMinor(merchandiseMinor, currency)}</Text>
@@ -319,7 +322,7 @@ function CartScreen() {
                 <Text style={styles.hint}>Teslimat ücreti ödeme adımında hesaplanır.</Text>
               )}
               <View style={styles.payable}>
-                <Text style={styles.kdv}>Ödenecek (ürünler)</Text>
+                <Text style={styles.kdv}>{trUpper('Ödenecek (ürünler)')}</Text>
                 <Text style={styles.payableValue}>{formatTryMinor(payable, currency)}</Text>
               </View>
             </View>
@@ -348,9 +351,8 @@ const styles = StyleSheet.create({
   },
   section: {
     fontFamily: fonts.jakartaBold,
-    fontSize: 18,
+    fontSize: 16,
     color: colors.onSurface,
-    textTransform: 'uppercase',
   },
   clear: { fontFamily: fonts.jakartaBold, fontSize: 13, color: colors.flame },
   err: { fontFamily: fonts.jakarta, fontSize: 13, color: colors.error },
@@ -358,14 +360,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: space.sm,
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     padding: space.md,
     borderWidth: 1,
     borderColor: colors.hairline,
   },
   lineOff: { opacity: 0.55 },
-  thumb: { width: 80, height: 80, borderRadius: radius.md, backgroundColor: colors.surfaceHigh },
-  thumbFallback: { backgroundColor: colors.surfaceLow },
+  thumbPedestal: {
+    width: 82,
+    height: 82,
+    borderRadius: radius.lg,
+    backgroundColor: colors.pedestal,
+    padding: 4,
+    overflow: 'hidden',
+  },
+  thumb: { width: '100%', height: '100%' },
+  thumbFallback: { backgroundColor: colors.pedestalSoft, borderRadius: radius.md },
   lineBody: { flex: 1, minWidth: 0, gap: 6 },
   lineName: { flex: 1, fontFamily: fonts.jakartaBold, fontSize: 14, color: colors.onSurface },
   remove: { fontFamily: fonts.jakartaBold, fontSize: 12, color: colors.ash },
@@ -382,7 +392,6 @@ const styles = StyleSheet.create({
   },
   chipPriced: { color: colors.mustard },
   unavailable: { fontFamily: fonts.jakarta, fontSize: 12, color: colors.error },
-  /** 30dp visual + hitSlop keeps the effective target at 46dp, over the 44 minimum. */
   customize: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -405,7 +414,7 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     padding: space.md,
     gap: space.sm,
     borderWidth: 1,
@@ -436,14 +445,23 @@ const styles = StyleSheet.create({
     fontFamily: fonts.jakartaBold,
     fontSize: 12,
     color: colors.onMustard,
-    textTransform: 'uppercase',
   },
   couponOk: { fontFamily: fonts.jakarta, fontSize: 13, color: colors.mustard },
   couponBad: { fontFamily: fonts.jakarta, fontSize: 13, color: colors.error },
   sumRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  sumLabel: { fontFamily: fonts.jakarta, fontSize: 15, color: colors.ash },
-  sumValue: { fontFamily: fonts.jakartaBold, fontSize: 15, color: colors.onSurface },
-  sumDiscount: { fontFamily: fonts.jakartaBold, fontSize: 15, color: colors.flame },
+  sumLabel: { fontFamily: fonts.jakarta, fontSize: 14, color: colors.ash },
+  sumValue: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 14,
+    color: colors.onSurface,
+    fontVariant: ['tabular-nums'],
+  },
+  sumDiscount: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 14,
+    color: colors.flame,
+    fontVariant: ['tabular-nums'],
+  },
   hint: { fontFamily: fonts.jakarta, fontSize: 13, color: colors.ash },
   payable: {
     marginTop: 8,
@@ -455,7 +473,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.jakartaBold,
     fontSize: 11,
     letterSpacing: 0.7,
-    textTransform: 'uppercase',
     color: colors.ash,
   },
   payableValue: {

@@ -61,7 +61,8 @@
     "controller:transition-to-phase": "pnpm --filter @fastfood/dev-controller exec tsx src/cli.ts transition-to-phase",
     "customer-ui:sync:plan": "node scripts/customer-ui-sync-check.mjs",
     "controller:test": "pnpm --filter @fastfood/dev-controller test:unit",
-    "check:customer-platform": "pnpm --filter @fastfood/contracts build && pnpm --filter @fastfood/contracts typecheck && pnpm --filter @fastfood/contracts run check:customer-platform && pnpm --filter @fastfood/storefront-web typecheck && pnpm --filter @fastfood/customer-mobile typecheck"
+    "check:customer-platform": "pnpm --filter @fastfood/contracts build && pnpm --filter @fastfood/contracts typecheck && pnpm --filter @fastfood/contracts run check:customer-platform && pnpm --filter @fastfood/storefront-web typecheck && pnpm --filter @fastfood/customer-mobile typecheck",
+    "maps:vendor": "node scripts/copy-maplibre-vendor.mjs"
   },
   "devDependencies": {
     "@types/node": "22.20.3",

@@ -5,12 +5,16 @@ import { View } from 'react-native';
 
 import { ProductConfigure } from '../../components/product-configure';
 import { StackHeader } from '../../components/stack-header';
+import { stickyCtaReserve } from '../../components/sticky-cta';
+import { ToastBanner } from '../../components/toast-banner';
 import { ErrorBlock, LoadingBlock } from '../../components/ui';
 import { formatApiError } from '../../lib/api';
+import { authRouteParams } from '../../lib/auth-nav';
 import { addConfiguredProductToCart, addProductToCart } from '../../lib/cart';
 import { fetchProductDetail } from '../../lib/catalog';
 import { favoriteForProduct } from '../../lib/engagement-map';
 import { addFavorite, fetchFavorites, removeFavorite } from '../../lib/favorites';
+import { haptic } from '../../lib/haptics';
 import type { Favorite, ProductDetail } from '../../lib/schemas';
 import { useCustomerSession } from '../../lib/use-session';
 import { colors } from '../../theme';
@@ -24,6 +28,7 @@ export default function ProductDetailRoute() {
   const [nonce, setNonce] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
   const [favorites, setFavorites] = useState<Favorite[]>([]);
   const [favoriteBusy, setFavoriteBusy] = useState(false);
   const [upsellBusyId, setUpsellBusyId] = useState<string | null>(null);
@@ -70,6 +75,20 @@ export default function ProductDetailRoute() {
       alive = false;
     };
   }, [session, id]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const handle = setTimeout(() => setToast(null), 3200);
+    return () => clearTimeout(handle);
+  }, [toast]);
+
+  function openCart() {
+    if (session) {
+      router.push('/cart');
+    } else {
+      router.push({ pathname: '/auth', params: authRouteParams('/cart') });
+    }
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.canvas }}>
@@ -143,8 +162,8 @@ export default function ProductDetailRoute() {
                   unitPriceMinorSnapshot: rec.basePriceMinor,
                   currencySnapshot: rec.currency,
                 });
-                setFeedback('Sepete eklendi');
-                router.push('/cart');
+                haptic.medium();
+                setToast(`${rec.name} sepete eklendi.`);
               } catch (err) {
                 setFeedback(formatApiError(err));
               } finally {
@@ -173,8 +192,8 @@ export default function ProductDetailRoute() {
                   selectedByGroup: input.selectedByGroup,
                   removalIngredientIds: input.removals,
                 });
-                setFeedback('Sepete eklendi');
-                router.push('/cart');
+                haptic.medium();
+                setToast(`${input.quantity}× ${product.name} sepete eklendi.`);
               } catch (err) {
                 setFeedback(formatApiError(err));
               } finally {
@@ -184,6 +203,13 @@ export default function ProductDetailRoute() {
           }}
         />
       ) : null}
+
+      <ToastBanner
+        message={toast}
+        actionLabel={toast ? 'Sepete Git' : undefined}
+        onAction={toast ? openCart : undefined}
+        bottom={stickyCtaReserve + 12}
+      />
     </View>
   );
 }

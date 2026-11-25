@@ -1,0 +1,210 @@
+/*
+ * One admin surface. Loaded after corporate-legacy so semantic light/dark tokens
+ * win over per-page KPI strips, kickers, and micro-label table headers.
+ */
+
+html[data-color-mode='dark'] [data-admin-theme='fastfood-navy'] {
+  --ff-surface: var(--color-surface);
+  --ff-surface-container-lowest: var(--color-surface);
+  --ff-surface-container-low: var(--color-surface-raised);
+  --ff-surface-container: var(--color-surface-raised);
+  --ff-surface-container-high: #19243d;
+  --ff-surface-container-highest: #22304f;
+  --catalog-canvas: var(--color-surface);
+  --catalog-surface: var(--color-surface-raised);
+  --catalog-surface-raised: #19243d;
+  --catalog-line: var(--color-border);
+  --catalog-ink: var(--color-foreground);
+  --catalog-ink-muted: var(--color-foreground-muted);
+  --catalog-radius-sm: 10px;
+  --catalog-radius-md: 12px;
+  --catalog-radius-lg: 14px;
+}
+
+html[data-color-mode='light'] [data-admin-theme='fastfood-navy'] {
+  --catalog-canvas: var(--color-surface);
+  --catalog-surface: var(--color-surface-raised);
+  --catalog-surface-raised: var(--color-surface-sunken);
+  --catalog-line: var(--color-border);
+  --catalog-ink: var(--color-foreground);
+  --catalog-ink-muted: var(--color-foreground-muted);
+  --catalog-radius-sm: 10px;
+  --catalog-radius-md: 12px;
+  --catalog-radius-lg: 14px;
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy].summary,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy] .summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy].summary > div,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy] .summary > div {
+  min-height: 112px;
+  padding: 16px 18px;
+  border: 1px solid var(--color-border);
+  border-left: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface-raised);
+  color: var(--color-foreground);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy].summary dt,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy] .summary dt {
+  font: 500 13px/1.3 var(--font-ibm-plex-sans), var(--font-ibm-plex-sans-ext), 'IBM Plex Sans', ui-sans-serif, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-foreground-muted);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy].summary dd,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy] .summary dd,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy] .summary .activeValue,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy] .summary .archiveValue {
+  font-family: var(--font-ibm-plex-sans), var(--font-ibm-plex-sans-ext), 'IBM Plex Sans', ui-sans-serif, sans-serif;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-foreground);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy] .summary .averageValue {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-foreground);
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy].kicker,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy] .kicker {
+  font: 500 13px/1.3 var(--font-ibm-plex-sans), var(--font-ibm-plex-sans-ext), 'IBM Plex Sans', ui-sans-serif, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-foreground-muted);
+}
+
+@media (max-width: 1023px) {
+  [data-admin-theme='fastfood-navy'] [data-corporate-legacy].summary,
+  [data-admin-theme='fastfood-navy'] [data-corporate-legacy] .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy] thead th,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy] .table th,
+[data-admin-theme='fastfood-navy'] [data-corporate-legacy] th {
+  font-family: var(--font-ibm-plex-sans), var(--font-ibm-plex-sans-ext), 'IBM Plex Sans', ui-sans-serif, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Preserve Inter exclusively for the left vertical sidebar menu */
+#admin-rail,
+.pr-rail,
+.ops-side {
+  --ff-font-headline: var(--font-inter, Inter), ui-sans-serif, sans-serif;
+  --ff-font-body: var(--font-inter, Inter), ui-sans-serif, sans-serif;
+  --ff-font-label: var(--font-inter, Inter), ui-sans-serif, sans-serif;
+  --ops-font-sans: var(--font-inter, Inter), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-inter, Inter), ui-sans-serif, sans-serif;
+  font-family: var(--font-inter, Inter), ui-sans-serif, sans-serif;
+}
+
+/* Harmonize legacy product dialogs with active dark/light theme tokens */
+html[data-color-mode='dark'] [data-corporate-legacy='product-workspace'] .dialog,
+html[data-color-mode='dark'] [data-corporate-legacy='product-workspace'] .createModal,
+html[data-color-mode='dark'] [data-corporate-legacy='product-workspace'] .createPreviewCard,
+html[data-color-mode='dark'] [data-corporate-legacy='product-workspace'] .formCard,
+html[data-color-mode='dark'] [data-corporate-legacy='product-workspace'] .dialogHeader,
+html[data-color-mode='dark'] [data-corporate-legacy='product-workspace'] .dialogFooter {
+  background: var(--color-surface-raised);
+  color: var(--color-foreground);
+  border-color: var(--color-border);
+}
+
+html[data-color-mode='dark'] [data-corporate-legacy='product-workspace'] .dialogBody,
+html[data-color-mode='dark'] [data-corporate-legacy='product-workspace'] .createBody,
+html[data-color-mode='dark'] [data-corporate-legacy='product-workspace'] .createPreviewPane {
+  background: var(--color-surface);
+  color: var(--color-foreground);
+}
+
+html[data-color-mode='dark'] [data-corporate-legacy='product-workspace'] input,
+html[data-color-mode='dark'] [data-corporate-legacy='product-workspace'] select,
+html[data-color-mode='dark'] [data-corporate-legacy='product-workspace'] textarea {
+  background: var(--color-surface-sunken);
+  color: var(--color-foreground);
+  border-color: var(--color-border-strong);
+}
+
+/* Keep multi-tab bar smoothly scrollable when 7+ tabs are open */
+.ops-tabs {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.ops-tab {
+  flex: 0 0 auto;
+  max-width: 220px;
+}
+
+/* Ensure DataGrid tables scroll cleanly inside their container instead of overflowing viewport */
+.ops-main table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* Unified theme-aware scrollbars (eliminates dark/black OS scrollbars in Light mode) */
+html[data-color-mode='light'],
+html[data-color-mode='light'] * {
+  color-scheme: light;
+  scrollbar-color: #c7c1b5 transparent;
+  scrollbar-width: thin;
+}
+
+html[data-color-mode='dark'],
+html[data-color-mode='dark'] * {
+  color-scheme: dark;
+  scrollbar-color: rgb(148 163 184 / 32%) transparent;
+  scrollbar-width: thin;
+}
+
+/* Unified corporate window framing for remaining legacy modal dialogs */
+[data-corporate-legacy] .dialog,
+[data-corporate-legacy] .editDialog,
+[data-corporate-legacy] .createModal,
+[data-corporate-legacy] .confirmDialog {
+  border: 1px solid var(--color-border-strong);
+  border-radius: 16px;
+  box-shadow:
+    0 24px 60px -16px rgb(0 0 0 / 0.45),
+    0 0 0 1px rgb(255 255 255 / 0.06);
+  overflow: hidden;
+  max-height: 84vh;
+}
+
+html[data-color-mode='light'] [data-corporate-legacy] .dialog,
+html[data-color-mode='light'] [data-corporate-legacy] .editDialog,
+html[data-corporate-legacy] [data-corporate-legacy] .createModal,
+html[data-color-mode='light'] [data-corporate-legacy] .confirmDialog {
+  box-shadow:
+    0 24px 60px -16px rgb(15 23 42 / 0.22),
+    0 0 0 1px rgb(15 23 42 / 0.06);
+}
+
+[data-corporate-legacy] .dialogBackdrop,
+[data-corporate-legacy] .backdrop {
+  background: rgb(5 10 22 / 0.58);
+  backdrop-filter: blur(3px);
+}

@@ -1,18 +1,22 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ApiError } from '@fastfood/api-client';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FloatingMiniCart } from '../../components/floating-mini-cart';
 import { ScrollToTopFab, useScrollToTop } from '../../components/scroll-to-top';
+import { ToastBanner } from '../../components/toast-banner';
 import { EmptyBlock, ErrorBlock, LoadingBlock, MustardButton } from '../../components/ui';
+import { useCartCount } from '../../components/use-cart-count';
 import { formatApiError } from '../../lib/api';
 import { haptic } from '../../lib/haptics';
 import { formatTryMinor } from '../../lib/money';
 import { isNegativeTrackerKind } from '../../lib/order-status';
-import { fetchMyOrders } from '../../lib/orders';
+import { fetchMyOrders, reorderOrder } from '../../lib/orders';
 import type { CustomerOrder } from '../../lib/schemas';
+import { trUpper } from '../../lib/text';
 import { formatStorefrontDateTime } from '../../lib/tracking-map';
 import { useAuthBootstrap, useCustomerSession } from '../../lib/use-session';
 import { colors, fonts, minTouch, radius, space } from '../../theme';
@@ -24,9 +28,13 @@ export default function OrdersTabRoute() {
   const router = useRouter();
   const session = useCustomerSession();
   const bootstrap = useAuthBootstrap();
+  const cartCount = useCartCount();
+
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [error, setError] = useState<string | null>(null);
+  const [reorderBusyId, setReorderBusyId] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; tone: 'ok' | 'error' } | null>(null);
 
   const load = useCallback(() => {
     if (!session) {
@@ -61,6 +69,48 @@ export default function OrdersTabRoute() {
     }, [load]),
   );
 
+  useEffect(() => {
+    if (!toast) return;
+    const id = setTimeout(() => setToast(null), 3200);
+    return () => clearTimeout(id);
+  }, [toast]);
+
+  async function onReorder(order: CustomerOrder) {
+    if (reorderBusyId) return;
+    setReorderBusyId(order.id);
+    haptic.medium();
+    try {
+      const result = await reorderOrder(order.id);
+      if (result.restoredCount > 0) {
+        setToast({
+          message:
+            result.status === 'partial'
+              ? `${result.restoredCount} ürün sepete eklendi (bazı ürünler stok dışı).`
+              : `${result.restoredCount} ürün sepetine eklendi.`,
+          tone: 'ok',
+        });
+      } else {
+        setToast({
+          message: 'Bu siparişteki ürünler şu an siparişe kapalı.',
+          tone: 'error',
+        });
+      }
+    } catch (err) {
+      setToast({ message: formatApiError(err), tone: 'error' });
+    } finally {
+      setReorderBusyId(null);
+    }
+  }
+
+  const activeOrder = useMemo(
+    () => orders.find((o) => o.status !== 'DELIVERED' && !isNegativeTrackerKind(o.trackerKind)),
+    [orders],
+  );
+  const otherOrders = useMemo(
+    () => (activeOrder ? orders.filter((o) => o.id !== activeOrder.id) : orders),
+    [activeOrder, orders],
+  );
+
   if (bootstrap === 'pending') {
     return (
       <View style={[styles.root, { paddingTop: insets.top }]}>
@@ -72,13 +122,13 @@ export default function OrdersTabRoute() {
   if (!session) {
     return (
       <View style={styles.screenRoot}>
-        <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
-          <Text style={styles.headline}>SİPARİŞLERİM</Text>
+        <View style={[styles.header, { paddingTop: insets.top + 14 }]}>
+          <Text style={styles.headline}>{trUpper('Siparişlerim')}</Text>
         </View>
         <ScrollView
           contentContainerStyle={[
             styles.scroll,
-            { paddingTop: space.lg, paddingBottom: insets.bottom + 24 },
+            { paddingTop: space.lg, paddingBottom: cartCount > 0 ? 104 : 28 },
           ]}
         >
           <View style={styles.guestCard}>
@@ -103,6 +153,7 @@ export default function OrdersTabRoute() {
             </View>
           </View>
         </ScrollView>
+        <FloatingMiniCart bottom={12} />
       </View>
     );
   }
@@ -129,9 +180,12 @@ export default function OrdersTabRoute() {
 
   return (
     <View style={styles.screenRoot}>
-      <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
+      <View style={[styles.header, { paddingTop: insets.top + 14 }]}>
         <View style={styles.titleRow}>
-          <Text style={styles.headline}>Siparişlerim</Text>
+          <View>
+            <Text style={styles.eyebrow}>{trUpper('BURGER HOME')}</Text>
+            <Text style={styles.headline}>{trUpper('Siparişlerim')}</Text>
+          </View>
           <View style={styles.orderCountBadge}>
             <Text style={styles.orderCountText}>{orders.length} Sipariş</Text>
           </View>
@@ -143,7 +197,7 @@ export default function OrdersTabRoute() {
         onScroll={top.onScroll}
         contentContainerStyle={[
           styles.scroll,
-          { paddingTop: space.md, paddingBottom: insets.bottom + 32 },
+          { paddingTop: space.md, paddingBottom: cartCount > 0 ? 104 : 32 },
         ]}
       >
         {orders.length === 0 ? (
@@ -155,94 +209,183 @@ export default function OrdersTabRoute() {
             onAction={() => router.replace('/')}
           />
         ) : (
-          orders.map((order) => {
-            const negative = isNegativeTrackerKind(order.trackerKind);
-            const isDelivered = order.status === 'DELIVERED';
-            const pickup = order.fulfillmentMode === 'PICKUP';
-            return (
+          <>
+            {activeOrder ? (
               <Pressable
-                key={order.id}
                 accessibilityRole="button"
-                accessibilityLabel={`${order.displayNumber ?? order.id} ${order.statusLabel ?? order.status}`}
                 onPress={() => {
                   haptic.light();
-                  router.push(`/orders/${order.id}`);
+                  router.push(`/orders/${activeOrder.id}`);
                 }}
-                style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
+                style={({ pressed }) => [styles.activeHeroCard, pressed && styles.cardPressed]}
               >
                 <View style={styles.row}>
-                  <View style={styles.orderNoRow}>
-                    <MaterialCommunityIcons
-                      name={pickup ? 'shopping' : 'motorbike'}
-                      size={18}
-                      color={colors.mustard}
-                    />
-                    <Text style={styles.number}>
-                      {order.displayNumber ?? order.id.slice(0, 8).toUpperCase()}
-                    </Text>
+                  <View style={styles.liveTag}>
+                    <View style={styles.livePulseDot} />
+                    <Text style={styles.liveTagText}>{trUpper('Aktif Sipariş')}</Text>
                   </View>
-                  <View
-                    style={[
-                      styles.statusPill,
-                      isDelivered
-                        ? styles.statusPillOk
-                        : negative
-                          ? styles.statusPillDanger
-                          : styles.statusPillActive,
-                    ]}
-                  >
-                    {!isDelivered && !negative ? <View style={styles.livePulseDot} /> : null}
-                    <Text
-                      style={[
-                        styles.statusText,
-                        isDelivered
-                          ? styles.statusTextOk
-                          : negative
-                            ? styles.statusTextDanger
-                            : styles.statusTextActive,
-                      ]}
-                    >
-                      {order.statusLabel ?? order.status}
-                    </Text>
-                  </View>
+                  <Text style={styles.activeNumber}>
+                    {activeOrder.displayNumber ?? activeOrder.id.slice(0, 8).toUpperCase()}
+                  </Text>
                 </View>
 
+                <Text style={styles.activeStatus}>
+                  {activeOrder.statusLabel ?? activeOrder.status}
+                </Text>
                 <Text style={styles.meta}>
-                  {pickup ? 'Gel-Al Şube' : 'Adrese Teslimat'}
-                  {order.branch?.name ? ` · ${order.branch.name}` : ''}
+                  {activeOrder.fulfillmentMode === 'PICKUP' ? 'Gel-Al Şube' : 'Adrese Teslimat'}
+                  {activeOrder.branch?.name ? ` · ${activeOrder.branch.name}` : ''}
                 </Text>
 
-                {order.itemSummary ? (
+                {activeOrder.itemSummary ? (
                   <Text style={styles.summary} numberOfLines={2}>
-                    {order.itemSummary}
+                    {activeOrder.itemSummary}
                   </Text>
                 ) : null}
 
-                <View style={styles.divider} />
-
-                <View style={styles.row}>
-                  <Text style={styles.when}>
-                    {order.createdAt ? formatStorefrontDateTime(order.createdAt) : ''}
+                <View style={styles.activeCtaRow}>
+                  <Text style={styles.total}>
+                    {activeOrder.finalPayableMinor
+                      ? formatTryMinor(
+                          activeOrder.finalPayableMinor,
+                          activeOrder.currency ?? 'TRY',
+                        )
+                      : '—'}
                   </Text>
-                  <View style={styles.priceRow}>
-                    {order.finalPayableMinor ? (
-                      <Text style={styles.total}>
-                        {formatTryMinor(order.finalPayableMinor, order.currency ?? 'TRY')}
-                      </Text>
-                    ) : null}
-                    <MaterialCommunityIcons
-                      name="chevron-right"
-                      size={20}
-                      color={colors.onSurfaceVariant}
-                    />
+                  <View style={styles.trackPill}>
+                    <Text style={styles.trackPillText}>{trUpper('Canlı Takip Et')}</Text>
+                    <MaterialCommunityIcons name="arrow-right" size={14} color={colors.onMustard} />
                   </View>
                 </View>
               </Pressable>
-            );
-          })
+            ) : null}
+
+            {otherOrders.map((order) => {
+              const negative = isNegativeTrackerKind(order.trackerKind);
+              const isDelivered = order.status === 'DELIVERED';
+              const pickup = order.fulfillmentMode === 'PICKUP';
+              const canReorder = Boolean(order.reorderAvailable);
+              const busy = reorderBusyId === order.id;
+
+              return (
+                <View key={order.id} style={styles.card}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${order.displayNumber ?? order.id} ${order.statusLabel ?? order.status}`}
+                    onPress={() => {
+                      haptic.light();
+                      router.push(`/orders/${order.id}`);
+                    }}
+                    style={({ pressed }) => [styles.cardPressBody, pressed && styles.cardPressed]}
+                  >
+                    <View style={styles.row}>
+                      <View style={styles.orderNoRow}>
+                        <MaterialCommunityIcons
+                          name={pickup ? 'shopping' : 'motorbike'}
+                          size={18}
+                          color={colors.mustard}
+                        />
+                        <Text style={styles.number}>
+                          {order.displayNumber ?? order.id.slice(0, 8).toUpperCase()}
+                        </Text>
+                      </View>
+                      <View
+                        style={[
+                          styles.statusPill,
+                          isDelivered
+                            ? styles.statusPillOk
+                            : negative
+                              ? styles.statusPillDanger
+                              : styles.statusPillActive,
+                        ]}
+                      >
+                        {!isDelivered && !negative ? <View style={styles.livePulseDot} /> : null}
+                        <Text
+                          style={[
+                            styles.statusText,
+                            isDelivered
+                              ? styles.statusTextOk
+                              : negative
+                                ? styles.statusTextDanger
+                                : styles.statusTextActive,
+                          ]}
+                        >
+                          {trUpper(order.statusLabel ?? order.status)}
+                        </Text>
+                      </View>
+                    </View>
+
+                    <Text style={styles.meta}>
+                      {pickup ? 'Gel-Al Şube' : 'Adrese Teslimat'}
+                      {order.branch?.name ? ` · ${order.branch.name}` : ''}
+                    </Text>
+
+                    {order.itemSummary ? (
+                      <Text style={styles.summary} numberOfLines={2}>
+                        {order.itemSummary}
+                      </Text>
+                    ) : null}
+
+                    <View style={styles.divider} />
+
+                    <View style={styles.row}>
+                      <Text style={styles.when}>
+                        {order.createdAt ? formatStorefrontDateTime(order.createdAt) : ''}
+                      </Text>
+                      <View style={styles.priceRow}>
+                        {order.finalPayableMinor ? (
+                          <Text style={styles.total}>
+                            {formatTryMinor(order.finalPayableMinor, order.currency ?? 'TRY')}
+                          </Text>
+                        ) : null}
+                        <MaterialCommunityIcons
+                          name="chevron-right"
+                          size={20}
+                          color={colors.onSurfaceVariant}
+                        />
+                      </View>
+                    </View>
+                  </Pressable>
+
+                  {canReorder ? (
+                    <View style={styles.reorderFooter}>
+                      <Pressable
+                        accessibilityRole="button"
+                        disabled={busy || reorderBusyId !== null}
+                        onPress={() => void onReorder(order)}
+                        style={({ pressed }) => [
+                          styles.reorderBtn,
+                          pressed && styles.reorderBtnPressed,
+                          busy && styles.reorderBtnBusy,
+                        ]}
+                      >
+                        <MaterialCommunityIcons
+                          name="replay"
+                          size={15}
+                          color={colors.onMustard}
+                        />
+                        <Text style={styles.reorderBtnText}>
+                          {trUpper(busy ? 'Sepete Ekleniyor…' : 'Tekrar Sipariş Ver')}
+                        </Text>
+                      </Pressable>
+                    </View>
+                  ) : null}
+                </View>
+              );
+            })}
+          </>
         )}
       </ScrollView>
-      <ScrollToTopFab visible={top.visible} scrollRef={scrollRef} bottom={insets.bottom + 88} />
+
+      <ToastBanner
+        message={toast?.message ?? null}
+        tone={toast?.tone}
+        actionLabel={toast?.tone === 'ok' ? 'Sepete Git' : undefined}
+        onAction={toast?.tone === 'ok' ? () => router.push('/cart') : undefined}
+        bottom={cartCount > 0 ? 78 : 16}
+      />
+      <FloatingMiniCart bottom={12} />
+      <ScrollToTopFab visible={top.visible} scrollRef={scrollRef} bottom={cartCount > 0 ? 78 : 16} />
     </View>
   );
 }
@@ -251,8 +394,8 @@ const styles = StyleSheet.create({
   screenRoot: { flex: 1, backgroundColor: colors.canvas },
   header: {
     paddingHorizontal: space.gutter,
-    paddingBottom: space.md,
-    backgroundColor: 'rgba(15, 16, 20, 0.98)',
+    paddingBottom: 12,
+    backgroundColor: 'rgba(9, 10, 13, 0.98)',
     borderBottomWidth: 1,
     borderBottomColor: colors.hairline,
   },
@@ -261,19 +404,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  eyebrow: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 10,
+    letterSpacing: 1.2,
+    color: colors.mustard,
+  },
   root: { flex: 1, backgroundColor: colors.canvas, justifyContent: 'center' },
   scroll: { paddingHorizontal: space.gutter, gap: 12 },
   headline: {
     fontFamily: fonts.anton,
-    fontSize: 28,
-    color: colors.mustard,
-    textTransform: 'uppercase',
+    fontSize: 26,
+    color: colors.onSurface,
     letterSpacing: 0.5,
   },
   orderCountBadge: {
-    backgroundColor: colors.surfaceHigh,
+    backgroundColor: colors.surface,
     paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingVertical: 5,
     borderRadius: radius.full,
     borderWidth: 1,
     borderColor: colors.outlineVariant,
@@ -282,8 +430,9 @@ const styles = StyleSheet.create({
     fontFamily: fonts.jakartaBold,
     fontSize: 11,
     color: colors.onSurface,
+    fontVariant: ['tabular-nums'],
   },
-  body: { fontFamily: fonts.jakarta, fontSize: 14, color: colors.ash, lineHeight: 20 },
+  body: { fontFamily: fonts.jakarta, fontSize: 14, color: colors.ash, lineHeight: 20, textAlign: 'center' },
   guestCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.xl,
@@ -307,22 +456,84 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: colors.onSurface,
   },
-  card: {
+
+  activeHeroCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.xl,
     padding: space.md,
     gap: 8,
-    minHeight: minTouch,
+    borderWidth: 1.5,
+    borderColor: colors.mustard,
+  },
+  liveTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.goldSoft,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: colors.goldBorder,
+  },
+  liveTagText: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 10,
+    letterSpacing: 0.6,
+    color: colors.mustard,
+  },
+  activeNumber: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 13,
+    color: colors.onSurfaceVariant,
+  },
+  activeStatus: {
+    fontFamily: fonts.anton,
+    fontSize: 22,
+    color: colors.onSurface,
+  },
+  activeCtaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 4,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: colors.hairline,
+  },
+  trackPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.mustard,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: radius.md,
+  },
+  trackPillText: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 11,
+    color: colors.onMustard,
+  },
+
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
     borderWidth: 1,
     borderColor: colors.hairlineBright,
+    overflow: 'hidden',
+  },
+  cardPressBody: {
+    padding: space.md,
+    gap: 8,
+    minHeight: minTouch,
   },
   cardPressed: {
     backgroundColor: colors.surfaceHigh,
-    transform: [{ scale: 0.98 }],
   },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
   orderNoRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  number: { fontFamily: fonts.jakartaBold, fontSize: 16, color: colors.onSurface },
+  number: { fontFamily: fonts.jakartaBold, fontSize: 15, color: colors.onSurface },
   statusPill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -353,8 +564,7 @@ const styles = StyleSheet.create({
   statusText: {
     fontFamily: fonts.jakartaBold,
     fontSize: 10,
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
+    letterSpacing: 0.4,
   },
   statusTextOk: { color: colors.ok },
   statusTextDanger: { color: colors.danger },
@@ -373,5 +583,31 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: colors.mustard,
     fontVariant: ['tabular-nums'],
+  },
+  reorderFooter: {
+    paddingHorizontal: space.md,
+    paddingBottom: space.md,
+    paddingTop: 2,
+  },
+  reorderBtn: {
+    minHeight: 38,
+    borderRadius: radius.md,
+    backgroundColor: colors.mustard,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  reorderBtnPressed: {
+    backgroundColor: colors.mustardPressed,
+  },
+  reorderBtnBusy: {
+    opacity: 0.55,
+  },
+  reorderBtnText: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 11.5,
+    letterSpacing: 0.4,
+    color: colors.onMustard,
   },
 });

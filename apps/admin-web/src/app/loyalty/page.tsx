@@ -19,6 +19,7 @@ import type { z } from 'zod';
 
 import { errorMessage, type LoadState } from '../../components/async-boundary';
 import { useOpsSync } from '../../components/ops/ops-sync';
+import { loyaltyGrid as styles, loyaltyGridScope } from '../../components/pilot/corporate-legacy-styles/loyalty-grid';
 import { createAdminClient } from '../../lib/api';
 import { keepTabInsideDialog } from '../../lib/dialog-focus';
 import { accountStatusLabel, isFinanceUuid } from '../../lib/finance-ops';
@@ -29,7 +30,6 @@ import {
 } from '../../lib/schemas';
 import { useDeferredLoad } from '../../lib/use-deferred-load';
 
-import styles from './loyalty.module.css';
 
 type Customer = z.infer<typeof adminCustomersSchema>['data'][number];
 type CustomerDetail = z.infer<typeof adminCustomerSchema>['data'];
@@ -463,7 +463,7 @@ function LoyaltyInner() {
   const selectedTitle = selectedName || customerDetail?.displayName || 'Müşteri Club kaydı';
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page} data-corporate-legacy={loyaltyGridScope}>
       <header className={styles.pageHeader}>
         <div>
           <div className={styles.breadcrumb}>
@@ -911,13 +911,13 @@ function LoyaltyInner() {
           </section>
         </div>
       )}
-    </main>
+    </div>
   );
 }
 
 export default function LoyaltyPage() {
   return (
-    <Suspense fallback={<div className={styles.page}>Sadakat sayfası yükleniyor…</div>}>
+    <Suspense fallback={<div className={styles.page} data-corporate-legacy={loyaltyGridScope}>Sadakat sayfası yükleniyor…</div>}>
       <LoyaltyInner />
     </Suspense>
   );

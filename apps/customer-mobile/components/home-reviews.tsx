@@ -3,6 +3,7 @@ import type { z } from 'zod';
 
 import type { homeReviewSchema } from '../lib/schemas';
 import { formatRatingBps, formatRelativeTr, starRow } from '../lib/social-proof';
+import { trUpper } from '../lib/text';
 import { colors, radius, space, type } from '../theme';
 
 type Review = z.infer<typeof homeReviewSchema>;
@@ -29,9 +30,9 @@ export function HomeReviews({ reviews, averageRatingBps, reviewCount }: HomeRevi
 
   return (
     <View style={styles.section}>
-      <Text style={styles.eyebrow}>GERÇEK DENEYİMLER</Text>
+      <Text style={styles.eyebrow}>{trUpper('Gerçek Deneyimler')}</Text>
       <View style={styles.headingRow}>
-        <Text style={styles.heading}>MİSAFİRLERİMİZİN SÖZLERİ</Text>
+        <Text style={styles.heading}>{trUpper('Misafirlerimizin Sözleri')}</Text>
         {rating ? (
           <View style={styles.ratingRow} accessibilityLabel={`Ortalama puan ${rating} / 5`}>
             <Text style={styles.stars}>{starRow(Number(averageRatingBps ?? 0) / 100)}</Text>
@@ -81,7 +82,7 @@ export function HomeReviews({ reviews, averageRatingBps, reviewCount }: HomeRevi
 
 const styles = StyleSheet.create({
   section: { gap: space.sm, paddingHorizontal: space.gutter, paddingVertical: space.lg },
-  eyebrow: { ...type.labelSm, color: colors.mustard, textTransform: 'uppercase' },
+  eyebrow: { ...type.labelSm, color: colors.mustard },
   headingRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',

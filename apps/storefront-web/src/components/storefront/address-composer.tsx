@@ -335,12 +335,12 @@ export function AddressComposer(props: {
                   <fieldset className="ff-fieldset">
                     <legend className="ff-fieldset-label">Tarif</legend>
                     <label className="ff-field">
-                      <span className="ff-field-label">Adres tarif olarak</span>
+                      <span className="ff-field-label">Adres tarifi</span>
                       <textarea
                         className="ff-textarea"
                         style={{ minHeight: '4.25rem' }}
                         placeholder="Zil çalışmıyor, kapıda bırak…"
-                        aria-label="Adres tarif olarak"
+                        aria-label="Adres tarifi"
                         value={props.form.deliveryNote}
                         onChange={(event) => set('deliveryNote', event.target.value)}
                       />

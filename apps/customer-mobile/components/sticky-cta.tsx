@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { haptic } from '../lib/haptics';
+import { trUpper } from '../lib/text';
 import { colors, fonts, minTouch, radius, space } from '../theme';
 
 export function StickyCta(props: {
@@ -42,7 +43,7 @@ export function StickyCta(props: {
           style={styles.btn}
         >
           <Text style={styles.label}>
-            {props.loading ? (props.loadingLabel ?? 'Ekleniyor…') : props.label}
+            {trUpper(props.loading ? (props.loadingLabel ?? 'Ekleniyor…') : props.label)}
           </Text>
           <Text style={styles.price}>{props.priceLabel}</Text>
         </LinearGradient>
@@ -62,7 +63,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     paddingHorizontal: space.gutter,
     paddingTop: space.sm,
-    backgroundColor: 'rgba(15, 16, 20, 0.98)',
+    backgroundColor: 'rgba(9, 10, 13, 0.98)',
     borderTopWidth: 1,
     borderTopColor: colors.hairline,
     gap: 8,
@@ -85,9 +86,8 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: fonts.jakartaBold,
-    fontSize: 14,
+    fontSize: 13,
     letterSpacing: 0.6,
-    textTransform: 'uppercase',
     color: colors.onMustard,
   },
   price: {

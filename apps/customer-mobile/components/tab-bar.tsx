@@ -13,10 +13,30 @@ const ITEMS: {
   iconActive: ComponentProps<typeof MaterialCommunityIcons>['name'];
   iconInactive: ComponentProps<typeof MaterialCommunityIcons>['name'];
 }[] = [
-  { name: 'index', label: 'Menü', iconActive: 'silverware-fork-knife', iconInactive: 'silverware-fork-knife' },
-  { name: 'search', label: 'Arama', iconActive: 'magnify', iconInactive: 'magnify' },
-  { name: 'orders', label: 'Siparişler', iconActive: 'receipt-text', iconInactive: 'receipt-text-outline' },
-  { name: 'account', label: 'Profil', iconActive: 'account', iconInactive: 'account-outline' },
+  {
+    name: 'index',
+    label: 'Menü',
+    iconActive: 'silverware-fork-knife',
+    iconInactive: 'silverware-fork-knife',
+  },
+  {
+    name: 'deals',
+    label: 'Fırsatlar',
+    iconActive: 'ticket-percent',
+    iconInactive: 'ticket-percent-outline',
+  },
+  {
+    name: 'orders',
+    label: 'Siparişler',
+    iconActive: 'receipt-text',
+    iconInactive: 'receipt-text-outline',
+  },
+  {
+    name: 'account',
+    label: 'Hesabım',
+    iconActive: 'account',
+    iconInactive: 'account-outline',
+  },
 ];
 
 const FALLBACK_TAB = ITEMS[0];
@@ -29,7 +49,7 @@ export function BurgerTabBar({ state, navigation }: TabBarProps): ReactElement {
     return <View />;
   }
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 12) + 4 }]}>
       {state.routes.map((route, index) => {
         const meta = ITEMS.find((item) => item.name === route.name) ?? FALLBACK_TAB;
         const focused = state.index === index;
@@ -50,20 +70,23 @@ export function BurgerTabBar({ state, navigation }: TabBarProps): ReactElement {
             accessibilityRole="button"
             accessibilityState={{ selected: focused }}
             onPress={onPress}
-            style={({ pressed }) => [
-              styles.item,
-              pressed && styles.itemPressed,
-            ]}
+            style={({ pressed }) => [styles.item, pressed && styles.itemPressed]}
           >
+            <View style={[styles.topRule, focused && styles.topRuleActive]} />
             <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
               <MaterialCommunityIcons
                 name={focused ? meta.iconActive : meta.iconInactive}
-                size={22}
+                size={21}
                 color={focused ? colors.mustard : colors.onSurfaceVariant}
               />
             </View>
-            <Text style={[styles.label, focused && styles.labelActive]}>{meta.label}</Text>
-            {focused ? <View style={styles.activeDot} /> : null}
+            <Text
+              numberOfLines={1}
+              ellipsizeMode="clip"
+              style={[styles.label, focused && styles.labelActive]}
+            >
+              {meta.label}
+            </Text>
           </Pressable>
         );
       })}
@@ -74,51 +97,60 @@ export function BurgerTabBar({ state, navigation }: TabBarProps): ReactElement {
 const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-around',
-    minHeight: 74,
-    paddingTop: 8,
-    backgroundColor: 'rgba(15, 16, 20, 0.96)',
+    minHeight: 68,
+    paddingTop: 0,
+    backgroundColor: 'rgba(9, 10, 13, 0.98)',
     borderTopWidth: 1,
     borderTopColor: colors.hairline,
   },
   item: {
     flex: 1,
-    minHeight: minTouch + 14,
+    minHeight: minTouch + 12,
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
-    position: 'relative',
+    justifyContent: 'flex-start',
+    paddingTop: 6,
+    paddingHorizontal: 2,
+    gap: 3,
   },
   itemPressed: {
-    opacity: 0.82,
+    opacity: 0.84,
     transform: [{ scale: 0.96 }],
+  },
+  topRule: {
+    width: 28,
+    height: 2.5,
+    borderRadius: 2,
+    backgroundColor: 'transparent',
+    marginBottom: 2,
+  },
+  topRuleActive: {
+    backgroundColor: colors.mustard,
   },
   iconWrap: {
     width: 44,
-    height: 30,
+    height: 28,
     borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
   iconWrapActive: {
-    backgroundColor: colors.mustardBloom,
+    backgroundColor: colors.goldSoft,
   },
   label: {
-    fontFamily: fonts.jakartaBold,
+    width: '100%',
+    textAlign: 'center',
+    fontFamily: fonts.jakartaSemibold,
     fontSize: 11,
-    letterSpacing: 0.3,
+    lineHeight: 15,
+    letterSpacing: 0,
+    includeFontPadding: false,
+    paddingHorizontal: 2,
     color: colors.onSurfaceVariant,
   },
   labelActive: {
     color: colors.mustard,
     fontFamily: fonts.jakartaBold,
-  },
-  activeDot: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.mustard,
-    marginTop: 1,
   },
 });

@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
     />
     <title>Teslimat konumu seç</title>
-    <link href="https://unpkg.com/maplibre-gl@6.11.2/dist/maplibre-gl.css" rel="stylesheet" />
+    <link href="/vendor/maplibre-gl/maplibre-gl.css" rel="stylesheet" />
     <style>
       html,
       body,
@@ -61,7 +61,7 @@
   <body>
     <div id="map" aria-label="Teslimat konumu haritası"></div>
     <script type="module">
-      import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.11.2/dist/maplibre-gl.mjs';
+      import * as maplibregl from '/vendor/maplibre-gl/maplibre-gl.mjs';
 
       const params = new URLSearchParams(window.location.search);
       const latitude = Number(params.get('lat'));
@@ -97,7 +97,7 @@
         center,
         zoom: initialPoint ? 16 : 12,
         scrollZoom: true,
-        attributionControl: false,
+        attributionControl: { compact: true },
       });
 
       // Zoom In, Zoom Out, Compass / Reset North

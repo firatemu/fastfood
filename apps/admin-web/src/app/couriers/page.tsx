@@ -2,15 +2,20 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { errorMessage, type LoadState } from '../../components/async-boundary';
+import { type LoadState } from '../../components/async-boundary';
 import { useBranchContext } from '../../components/ops/branch-context';
 import { ConfirmDialog } from '../../components/ops/confirm-dialog';
 import { OpsBoundary } from '../../components/ops/ops-boundary';
 import { OpsIcon } from '../../components/ops/ops-icon';
 import { useOpsSync } from '../../components/ops/ops-sync';
 import { useOpsToast } from '../../components/ops/ops-toast';
-import { ActionButton } from '../../components/ops/ops-ui';
 import { useStaffAccess } from '../../components/ops/staff-access-context';
+import { PilotListPageHeader, PilotPage } from '../../components/pilot/list-page-chrome';
+import { Button } from '../../components/ui/button';
+import { Dialog, DialogContent } from '../../components/ui/dialog';
+import { Field } from '../../components/ui/field';
+import { Input } from '../../components/ui/input';
+import { KpiCard } from '../../components/ui/kpi-card';
 import { createAdminClient } from '../../lib/api';
 import {
   createRequestFromDraft,
@@ -34,37 +39,12 @@ import { useDeferredLoad } from '../../lib/use-deferred-load';
 import { CourierCreateDialog } from './courier-create-dialog';
 import { CourierDetail } from './courier-detail';
 import { CourierRoster } from './courier-roster';
-import styles from './couriers.module.css';
 
 const EMPTY_METRICS: Record<string, CourierMetrics> = {};
 const EMPTY_ROSTER: Courier[] = [];
 
-type MetricTone = 'ready' | 'paused' | 'muted';
-
-const METRIC_TONE_CLASS: Record<MetricTone, string> = {
-  ready: 'metricReady',
-  paused: 'metricPaused',
-  muted: 'metricMuted',
-};
-
-function MetricCell(props: {
-  label: string;
-  value: number;
-  hint: string;
-  tone?: MetricTone;
-  testId?: string;
-}) {
-  const toneClass = props.tone ? styles[METRIC_TONE_CLASS[props.tone]] : undefined;
-  return (
-    <div
-      className={toneClass ? `${styles.metricCell} ${toneClass}` : styles.metricCell}
-      data-ff-metric={props.testId}
-    >
-      <dt>{props.label}</dt>
-      <dd>{props.value}</dd>
-      <span>{props.hint}</span>
-    </div>
-  );
+function couriersActionError(toast: ReturnType<typeof useOpsToast>): void {
+  toast.error('İşlem tamamlanamadı. Bağlantıyı kontrol edip tekrar deneyin.');
 }
 
 function PasswordDialog(props: {
@@ -80,94 +60,58 @@ function PasswordDialog(props: {
   const ready = state.met && !mismatch && password === confirmation;
 
   return (
-    <div className={styles.modalBackdrop} role="presentation" onMouseDown={props.onCancel}>
-      <section
-        className={`${styles.modal} ${styles.modalNarrow}`}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="courier-password-title"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <header className={styles.modalHeader}>
-          <div>
-            <span className={styles.kicker}>GİRİŞ BİLGİSİ</span>
-            <h2 id="courier-password-title">Şifre sıfırla</h2>
-            <p>
-              {props.courier.displayName} · @{props.courier.username}
-            </p>
-          </div>
-          <button
-            type="button"
-            className={styles.iconButton}
-            aria-label="Pencereyi kapat"
-            onClick={props.onCancel}
-            disabled={props.busy}
-          >
-            <OpsIcon name="close" />
-          </button>
-        </header>
-        <div className={styles.modalBody}>
-          <div className={styles.field}>
-            <label className={styles.fieldLabel} htmlFor="courier-new-password">
-              Yeni şifre
-            </label>
-            <input
-              id="courier-new-password"
-              className={styles.input}
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoComplete="new-password"
-              aria-describedby="courier-new-password-hint"
-            />
-            <span
-              className={state.met ? styles.fieldHintOk : styles.fieldHint}
-              id="courier-new-password-hint"
+    <Dialog open onOpenChange={(open) => !open && !props.busy && props.onCancel()}>
+      <DialogContent
+        title="Şifre sıfırla"
+        description={`${props.courier.displayName} · ${props.courier.username.includes('@') ? props.courier.username : `@${props.courier.username}`}`}
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="secondary" onClick={props.onCancel} disabled={props.busy}>
+              Vazgeç
+            </Button>
+            <Button
+              type="button"
+              disabled={props.busy || !ready}
+              onClick={() => props.onSubmit(password)}
             >
-              {state.met
-                ? 'Uzunluk kuralı karşılandı.'
-                : `En az 12 karakter · ${state.remaining} eksik`}
-            </span>
+              {props.busy ? 'Sıfırlanıyor' : 'Şifreyi kaydet'}
+            </Button>
           </div>
-          <div className={styles.field}>
-            <label className={styles.fieldLabel} htmlFor="courier-new-password-confirm">
-              Yeni şifre tekrar
-            </label>
-            <input
-              id="courier-new-password-confirm"
-              className={styles.input}
-              type="password"
-              value={confirmation}
-              onChange={(event) => setConfirmation(event.target.value)}
-              autoComplete="new-password"
-              aria-describedby={mismatch ? 'courier-new-password-confirm-hint' : undefined}
-            />
-            {mismatch ? (
-              <span className={styles.fieldHint} id="courier-new-password-confirm-hint">
-                Şifreler aynı değil.
-              </span>
-            ) : null}
-          </div>
-        </div>
-        <footer className={styles.modalFooter}>
-          <button
-            type="button"
-            className={styles.cancelButton}
-            onClick={props.onCancel}
-            disabled={props.busy}
-          >
-            Vazgeç
-          </button>
-          <ActionButton
-            variant="primary"
-            disabled={props.busy || !ready}
-            onClick={() => props.onSubmit(password)}
-          >
-            {props.busy ? 'Sıfırlanıyor' : 'Şifreyi kaydet'}
-          </ActionButton>
-        </footer>
-      </section>
-    </div>
+        }
+      >
+        <Field
+          id="courier-new-password"
+          label="Yeni şifre"
+          hint={
+            state.met
+              ? 'Uzunluk kuralı karşılandı.'
+              : `En az 12 karakter · ${state.remaining} eksik`
+          }
+        >
+          <Input
+            id="courier-new-password"
+            type="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            autoComplete="new-password"
+          />
+        </Field>
+        <Field
+          id="courier-new-password-confirm"
+          label="Yeni şifre tekrar"
+          error={mismatch ? 'Şifreler aynı değil.' : undefined}
+          className="mt-4"
+        >
+          <Input
+            id="courier-new-password-confirm"
+            type="password"
+            value={confirmation}
+            onChange={(event) => setConfirmation(event.target.value)}
+            autoComplete="new-password"
+          />
+        </Field>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -217,8 +161,8 @@ export default function CouriersPage() {
       setSelectedId((previous) => previous || roster.data[0]?.id || '');
       setState(roster.data.length ? { status: 'ready', data: roster.data } : { status: 'empty' });
       markSynced();
-    } catch (error) {
-      setState({ status: 'error', error });
+    } catch {
+      setState({ status: 'error', error: new Error('load_failed') });
       markStale();
     }
   }, [markStale, markSynced]);
@@ -236,10 +180,6 @@ export default function CouriersPage() {
     () => filterCouriers(rows, { query, filter, branchId: branchScope }),
     [branchScope, filter, query, rows],
   );
-  // The detail column must always describe a row the operator can actually see.
-  // Searching or filtering can hide the previously selected courier; falling
-  // through to the first visible row keeps the two columns in step instead of
-  // showing a profile that is not in the list.
   const selected = useMemo(() => {
     const stillVisible = visible.find((courier) => courier.id === selectedId);
     return stillVisible ?? visible[0] ?? rows[0];
@@ -256,8 +196,8 @@ export default function CouriersPage() {
     try {
       toast.success(await task());
       await load();
-    } catch (error) {
-      toast.error(errorMessage(error));
+    } catch {
+      couriersActionError(toast);
     } finally {
       setBusyAction(null);
     }
@@ -338,62 +278,33 @@ export default function CouriersPage() {
   }
 
   return (
-    <div className={styles.page}>
-      <header className={styles.pageHeader}>
-        <div>
-          <div className={styles.eyebrow}>
-            <OpsIcon name="two_wheeler" /> Operasyon / Teslimat
-          </div>
-          <h1>Kurye filosu</h1>
-          <p>
-            Her kurye bir hesaptır: giriş bilgileri, şube ataması ve anlık yükü tek ekrandan
-            yönetin.
-          </p>
-        </div>
-        <div className={styles.headerActions}>
-          <span className={styles.liveState}>
-            <i /> Canlı filo görünümü
+    <PilotPage>
+      <PilotListPageHeader
+        title="Kurye filosu"
+        description="Her kurye bir hesaptır: giriş bilgileri, şube ataması ve anlık yükü tek ekrandan yönetin."
+        meta={
+          <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs text-foreground-muted">
+            <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden /> Canlı filo görünümü
           </span>
-          <ActionButton variant="primary" onClick={() => setCreateOpen(true)}>
-            Yeni kurye
-          </ActionButton>
-        </div>
-      </header>
+        }
+        actions={
+          <Button type="button" onClick={() => setCreateOpen(true)}>
+            <OpsIcon name="two_wheeler" /> Yeni kurye
+          </Button>
+        }
+      />
 
-      <dl className={styles.metricRail} aria-label="Kurye özet metrikleri">
-        <MetricCell
-          label="Toplam kurye"
-          value={summary.total}
-          hint="kayıtlı hesap"
-          testId="total"
-        />
-        <MetricCell
-          label="Uygun"
-          value={summary.ready}
-          hint="girişe hazır"
-          tone="ready"
-          testId="ready"
-        />
-        <MetricCell
-          label="Beklemede"
-          value={summary.paused}
-          hint="duraklatılmış"
-          tone="paused"
-          testId="paused"
-        />
-        <MetricCell
-          label="Şubesiz"
-          value={summary.unassigned}
-          hint="atanması gerekiyor"
-          testId="unassigned"
-        />
-        <MetricCell
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-5" aria-label="Kurye özet metrikleri">
+        <KpiCard label="Toplam kurye" value={String(summary.total)} detail="kayıtlı hesap" />
+        <KpiCard label="Uygun" value={String(summary.ready)} detail="girişe hazır" />
+        <KpiCard label="Beklemede" value={String(summary.paused)} detail="duraklatılmış" />
+        <KpiCard label="Şubesiz" value={String(summary.unassigned)} detail="atanması gerekiyor" />
+        <KpiCard
           label="Aktif görev"
-          value={summary.activeDeliveries}
-          hint={`${summary.capacity} toplam kapasite`}
-          testId="load"
+          value={String(summary.activeDeliveries)}
+          detail={`${summary.capacity} toplam kapasite`}
         />
-      </dl>
+      </div>
 
       <OpsBoundary
         state={state}
@@ -402,7 +313,7 @@ export default function CouriersPage() {
         onRetry={() => void load()}
       >
         {() => (
-          <div className={styles.workspace}>
+          <div className="grid items-start gap-4 lg:grid-cols-[1.55fr_0.95fr]">
             <CourierRoster
               couriers={visible}
               metrics={metrics}
@@ -452,9 +363,7 @@ export default function CouriersPage() {
         <PasswordDialog
           courier={passwordFor}
           busy={busyAction === 'password'}
-          onCancel={() => {
-            setPasswordFor(null);
-          }}
+          onCancel={() => setPasswordFor(null)}
           onSubmit={resetPassword}
         />
       ) : null}
@@ -472,6 +381,6 @@ export default function CouriersPage() {
         onCancel={() => setDeliveryFor(null)}
         onConfirm={assignDelivery}
       />
-    </div>
+    </PilotPage>
   );
 }

@@ -30,7 +30,7 @@ export function ScrollToTopButton() {
     <button
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      className="fixed bottom-6 right-6 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-secondary-container text-on-secondary-container shadow-2xl hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary-container"
+      className="fixed bottom-24 right-4 lg:bottom-8 lg:right-4 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-secondary-container text-on-secondary-container shadow-2xl hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary-container"
       aria-label="Sayfanın başına dön"
       data-ff-scroll-to-top
     >
