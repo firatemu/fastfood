@@ -163,6 +163,17 @@
 - **Context:** Google Play Store guidelines require functional account deletion and closed track testing before public release.
 - **Decision:** Customer mobile app permitted for Google Play Internal / Closed Testing tracks (signed AAB). Self-service account deletion implemented in app (`Hesabım > Güvenlik > Hesabı Sil`) and web (`/hesap-silme`).
 
+### ADR-027: AI Waiter Order Assistant (Gemini Adapter + Multimodal Voice)
+
+- **Status:** Accepted (2026-11-26)
+- **Context:** Customers on both Web (`storefront-web`) and Mobile (`customer-mobile`) need a conversational waiter experience that recommends items, asks for portion/variant choices, ingredient removals, modifiers, and drinks, supports voice input/output, and adds confirmed items safely into the cart.
+- **Decision:**
+  - **Backend Adapter:** Add `apps/api/src/modules/ai-waiter` with an `AiWaiterProvider` interface backed by `GeminiWaiterAdapter` (Node 22 native `fetch` calling Gemini REST API `gemini-3.1-flash-lite`, zero new backend npm dependencies) and `FakeWaiterAdapter` for deterministic tests.
+  - **Server-Authoritative Pricing & Cart Safety:** AI output is validated against live branch catalog IDs (`CatalogService`) and priced/mutated exclusively through `CartPricingAuthorityService` and `CartService`. AI never computes authoritative totals or writes directly to the database.
+  - **Multimodal Voice:** Web uses native `MediaRecorder` / `Web Speech API` + `speechSynthesis` (zero new packages). Mobile (`apps/customer-mobile`) adds Expo SDK 57 aligned `expo-audio` (recording sent to Gemini multimodal endpoint) and `expo-speech` (optional spoken replies).
+  - **Secrets:** `GEMINI_API_KEY` lives exclusively in gitignored environment configuration and is never logged or committed.
+- **Consequences:** Adds `ai-waiter-assistant` to `CUSTOMER_CAPABILITY_REGISTRY` (`CHANGE_REQUIRED` on both Web and Mobile) and updates both customer clients in the same pass.
+
 ---
 
 ## 3. Policy for New Architecture Decisions

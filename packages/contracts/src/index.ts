@@ -8,3 +8,4 @@ export * from './customer-money.js';
 export * from './customer-order-status.js';
 export * from './customer-payment-status.js';
 export * from './courier.js';
+export * from './ai-waiter.js';

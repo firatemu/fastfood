@@ -2,6 +2,9 @@
 export const ApiPaths = {
   storefrontServiceability: 'storefront/serviceability',
   storefrontPromotionValidate: 'storefront/promotions/validate',
+  storefrontAiWaiterChat: 'storefront/ai-waiter/chat',
+  storefrontAiWaiterConfirm: 'storefront/ai-waiter/confirm',
+  storefrontAiWaiterSpeak: 'storefront/ai-waiter/speak',
   checkoutQuote: 'checkout/quote',
   checkoutPaymentInitialize: 'checkout/payment/initialize',
   meLoyalty: 'me/loyalty',

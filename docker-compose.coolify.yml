@@ -145,6 +145,11 @@ services:
       JWT_PUBLIC_KEY_B64: ${JWT_PUBLIC_KEY_B64:?set JWT_PUBLIC_KEY_B64 in Coolify}
       OUTBOX_CONSUMER_ENABLED: 'true'
       OTEL_ENABLED: 'false'
+      AI_WAITER_PROVIDER: ${AI_WAITER_PROVIDER:-fake}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.1-flash-lite}
+      GEMINI_TTS_MODEL: ${GEMINI_TTS_MODEL:-gemini-2.5-flash-preview-tts}
+      GEMINI_TTS_VOICE: ${GEMINI_TTS_VOICE:-Aoede}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
 
   storefront:
     build:

@@ -2,7 +2,7 @@
   "expo": {
     "name": "BURGER HOME",
     "slug": "fastfood-customer",
-    "version": "1.0.5",
+    "version": "1.0.7",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "userInterfaceStyle": "dark",
@@ -28,6 +28,12 @@
         {
           "locationWhenInUsePermission": "Adresinizi haritada göstermek ve teslimat noktanızı belirlemek için konum izni gerekir."
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "AI Garson ile sesli sipariş vermek için mikrofon izni gerekir."
+        }
       ]
     ],
     "experiments": {
@@ -40,7 +46,7 @@
     },
     "android": {
       "package": "com.azemyazilim.fastfoodcustomer",
-      "versionCode": 7,
+      "versionCode": 9,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#121316"
@@ -50,8 +56,7 @@
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.USE_BIOMETRIC",
-        "android.permission.USE_FINGERPRINT",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.USE_FINGERPRINT"
       ],
       "userInterfaceStyle": "dark",
       "intentFilters": [

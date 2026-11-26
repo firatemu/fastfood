@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 
+import { AiWaiterWidget } from './ai-waiter-widget';
 import { DiningContextBanner } from './dining-context-banner';
 import { FavoritesProvider } from './favorites-provider';
 import { ScrollToTopButton } from './scroll-to-top';
@@ -25,6 +26,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
       />
       <DiningContextBanner />
       <div id="storefront-main">{children}</div>
+      <AiWaiterWidget />
       <ScrollToTopButton />
       <StorefrontFooter home={home} homeStatus={status} />
     </>

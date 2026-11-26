@@ -5,6 +5,7 @@ import { AppExceptionFilter } from './common/http/app-exception.filter.js';
 import { RequestIdMiddleware } from './common/http/request-id.middleware.js';
 import { InfrastructureModule } from './common/infrastructure.module.js';
 import { AdminModule } from './modules/admin/admin.module.js';
+import { AiWaiterModule } from './modules/ai-waiter/ai-waiter.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { CustomerAuthModule } from './modules/auth/customer/customer-auth.module.js';
 import { BranchModule } from './modules/branch/branch.module.js';
@@ -57,6 +58,7 @@ import { TelegramModule } from './modules/telegram/telegram.module.js';
     DiningModule,
     SupportModule,
     TelegramModule,
+    AiWaiterModule,
   ],
 })
 export class AppModule implements NestModule {

@@ -689,4 +689,15 @@ export const CUSTOMER_CAPABILITY_REGISTRY: readonly CustomerCapabilityEntry[] = 
     mobileStatus: 'EXTERNAL_PROVIDER_BLOCKED',
     notes: 'No customer device-token API. In-app inbox is customer-inbox.',
   },
+  {
+    id: 'ai-waiter-assistant',
+    name: 'AI Waiter voice & chat ordering',
+    backend: 'POST /storefront/ai-waiter/chat + /confirm',
+    webImpact: 'CHANGE_REQUIRED',
+    webStatus: 'IMPLEMENTED',
+    mobileImpact: 'CHANGE_REQUIRED',
+    mobileStatus: 'IMPLEMENTED',
+    notes:
+      'ADR-027: Conversational waiter with Gemini adapter, server-authoritative pricing, cart actions, and voice input/output on Web and Mobile.',
+  },
 ];

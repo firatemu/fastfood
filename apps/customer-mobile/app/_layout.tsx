@@ -80,6 +80,7 @@ export default function RootLayout() {
           }}
         >
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="assistant" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="search" />
           <Stack.Screen name="cart" />
           <Stack.Screen name="checkout" />
