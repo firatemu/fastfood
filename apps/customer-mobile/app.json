@@ -2,7 +2,7 @@
   "expo": {
     "name": "BURGER HOME",
     "slug": "fastfood-customer",
-    "version": "1.0.7",
+    "version": "1.0.8",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "userInterfaceStyle": "dark",
@@ -46,7 +46,7 @@
     },
     "android": {
       "package": "com.azemyazilim.fastfoodcustomer",
-      "versionCode": 9,
+      "versionCode": 10,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#121316"
