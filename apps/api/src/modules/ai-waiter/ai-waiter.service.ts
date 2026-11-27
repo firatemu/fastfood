@@ -16,6 +16,7 @@ import { CartPricingService } from '../cart/cart-pricing.service.js';
 import { CartService, type CartDto } from '../cart/cart.service.js';
 import { CatalogService } from '../catalog/catalog.service.js';
 
+import { AiWaiterTtsService } from './ai-waiter-tts.service.js';
 import {
   AI_WAITER_PROVIDER_TOKEN,
   type AiWaiterCandidateItem,
@@ -50,6 +51,7 @@ export class AiWaiterService {
     @Inject(CartPricingAuthorityService)
     private readonly pricingAuthority: CartPricingAuthorityService,
     @Inject(CartPricingService) private readonly pricingService: CartPricingService,
+    @Inject(AiWaiterTtsService) private readonly ttsService?: AiWaiterTtsService,
   ) {}
 
   async chat(
@@ -242,10 +244,14 @@ export class AiWaiterService {
     text: string,
   ): Promise<AiWaiterSpeakResponse | null> {
     this.#enforceRateLimit(principal);
-    if (!this.provider.synthesizeSpeech) {
-      return null;
+    const synthFn = this.provider.synthesizeSpeech;
+    const geminiSynth = synthFn
+      ? (spoken: string) => synthFn.call(this.provider, spoken)
+      : undefined;
+    if (this.ttsService) {
+      return this.ttsService.synthesize(text, geminiSynth);
     }
-    return this.provider.synthesizeSpeech(text);
+    return geminiSynth ? geminiSynth(text) : null;
   }
 
   async #addCandidateToCart(

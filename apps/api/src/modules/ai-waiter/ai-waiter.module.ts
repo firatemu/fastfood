@@ -4,6 +4,7 @@ import { CustomerAuthModule } from '../auth/customer/customer-auth.module.js';
 import { CartApiModule } from '../cart/cart-api.module.js';
 import { CatalogModule } from '../catalog/catalog.module.js';
 
+import { AiWaiterTtsService } from './ai-waiter-tts.service.js';
 import { AiWaiterController } from './ai-waiter.controller.js';
 import { AI_WAITER_PROVIDER_TOKEN, type AiWaiterProvider } from './ai-waiter.provider.js';
 import { AiWaiterService } from './ai-waiter.service.js';
@@ -29,6 +30,7 @@ function createAiWaiterProvider(): AiWaiterProvider {
       provide: AI_WAITER_PROVIDER_TOKEN,
       useFactory: createAiWaiterProvider,
     },
+    AiWaiterTtsService,
     AiWaiterService,
   ],
   exports: [AiWaiterService],

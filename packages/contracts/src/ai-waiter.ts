@@ -114,6 +114,6 @@ export type AiWaiterSpeakRequest = z.infer<typeof aiWaiterSpeakRequestSchema>;
 
 export const aiWaiterSpeakResponseSchema = z.object({
   audioBase64: z.string().min(1),
-  mimeType: z.literal('audio/wav'),
+  mimeType: z.enum(['audio/wav', 'audio/mpeg']),
 });
 export type AiWaiterSpeakResponse = z.infer<typeof aiWaiterSpeakResponseSchema>;

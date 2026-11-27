@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import { AiWaiterService } from '../../src/modules/ai-waiter/ai-waiter.service.js';
 import { FakeWaiterAdapter } from '../../src/modules/ai-waiter/fake-waiter.adapter.js';
+import {
+  normalizeTurkishForSpeech,
+  splitSpeechChunks,
+} from '../../src/modules/ai-waiter/speech-normalizer.js';
 import { CartPricingAuthorityService } from '../../src/modules/cart/cart-pricing-authority.service.js';
 import { CartPricingService } from '../../src/modules/cart/cart-pricing.service.js';
 import { CartService } from '../../src/modules/cart/cart.service.js';
@@ -102,5 +106,19 @@ describe('AiWaiterService (ADR-027)', () => {
     expect(res.cartChanged).toBe(true);
     expect(res.cartItemCount).toBe(3);
     expect(res.cartSubtotalMinor).toBe('47900');
+  });
+
+  it('normalizes Turkish menu abbreviations and all-caps names for fluent speech', () => {
+    const out = normalizeTurkishForSpeech(
+      '1x HOME CLASSIC BURGER (130 gr) + COCA COLA — ₺549,90 🍔',
+    );
+    expect(out).toBe('1 adet Home Klasik Burger (130 gram) + Koka Kola — 549 lira 90 kuruş');
+
+    const chunks = splitSpeechChunks(
+      'Harika seçim! Home Klasik Burger için 100 gram mı yoksa 130 gram mı olsun? Yanına soğuk bir içecek de ekleyelim mi?',
+      80,
+    );
+    expect(chunks.length).toBeGreaterThanOrEqual(2);
+    expect(chunks.every((c) => c.length <= 80)).toBe(true);
   });
 });

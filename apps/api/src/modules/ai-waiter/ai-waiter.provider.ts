@@ -78,7 +78,7 @@ export interface AiWaiterModelOutput {
 
 export interface AiWaiterSpeechOutput {
   audioBase64: string;
-  mimeType: 'audio/wav';
+  mimeType: 'audio/wav' | 'audio/mpeg';
 }
 
 export interface AiWaiterProvider {

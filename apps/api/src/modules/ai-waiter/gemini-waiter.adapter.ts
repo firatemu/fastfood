@@ -80,8 +80,12 @@ function buildSystemInstruction(input: AiWaiterTurnInput): string {
   }));
 
   return [
-    'Sen BURGER HOME restoranının samimi, kibar, hızlı ve profesyonel AI garsonusun.',
-    'Türkçe konuş. Cevapların doğal, sıcak ve kısa olsun (en fazla 2-3 cümle).',
+    'Sen BURGER HOME restoranının samimi, kibar, sıcak ve profesyonel AI garsonusun.',
+    'Türkçe konuş. Cevapların sesli okunacağı için tamamen doğal konuşma dilinde, akıcı ve kısa olsun (en fazla 1-2 cümle).',
+    'KONUŞMA DİLİ KURALLARI:',
+    '- Ürün adlarını BÜYÜK HARFLE yazma ("HOME CLASSIC BURGER" yerine "Home Classic Burger", "COCA COLA" yerine "Coca Cola" yaz).',
+    '- Kısaltma kullanma ("100 gr" yerine "100 gram", "130 gr" yerine "130 gram" yaz).',
+    '- Parantez içinde uzun listeler, madde işaretleri, üç nokta (...) veya emoji kullanma; bir garsonun masada konuşacağı gibi doğal bağlaçlarla söyle (ör. "İçinden turşu veya soğan çıkarmak ister misiniz, yoksa ekstra cheddar ekleyelim mi?").',
     '',
     'KURALLAR:',
     '1. SADECE aşağıdaki MENÜ JSON içindeki gerçek productId, productVariantId, modifierId ve ingredientId değerlerini kullan. Asla menüde olmayan ürün veya UUID uydurma.',
